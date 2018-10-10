@@ -153,6 +153,11 @@ void RPC_comapp1_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 		SRPCSignalClass::Instance().toLog("AbImitatorsListUpdate connected");
 		emit connect_signal("AbImitatorsListUpdate(QVariantList)", true);
 	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_comapp1_SIGNAL_Object::hasNewTdData)) {
+		SRPCSignalClass::Instance().toLog("hasNewTdData connected");
+		emit connect_signal("hasNewTdData(QVariantList)", true);
+	}
 }
 
 void RPC_comapp1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
@@ -245,6 +250,11 @@ void RPC_comapp1_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	if (signal == QMetaMethod::fromSignal(&RPC_comapp1_SIGNAL_Object::AbImitatorsListUpdate)) {
 		SRPCSignalClass::Instance().toLog("AbImitatorsListUpdate disconnected");
 		//emit connect_signal("AbImitatorsListUpdate(QVariantList)", false);
+	}
+	else
+	if (signal == QMetaMethod::fromSignal(&RPC_comapp1_SIGNAL_Object::hasNewTdData)) {
+		SRPCSignalClass::Instance().toLog("hasNewTdData disconnected");
+		//emit connect_signal("hasNewTdData(QVariantList)", false);
 	}
 }
 
@@ -565,6 +575,21 @@ void RPC_comapp1_SIGNAL_Object::read_data()
 				QVariantList ab_list;
 				tmp_stream >> ab_list;
 				emit AbImitatorsListUpdate(ab_list);
+				QByteArray tmp_arr2;
+				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+				tmp_stream2 << op_name;
+				QByteArray tmp_arr3;
+				QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
+				tmp_stream3 << tmp_arr2.size();
+				_sock->write(tmp_arr3 + tmp_arr2);
+				_sock->waitForBytesWritten(3000);
+				SRPCSignalClass::Instance().toLog("comapp1 signal finished " + op_name);
+			}
+			if (op_name == "hasNewTdData(QVariantList)")
+			{
+				QVariantList data;
+				tmp_stream >> data;
+				emit hasNewTdData(data);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 				tmp_stream2 << op_name;
@@ -2201,6 +2226,26 @@ int RPC_comapp1_SLOT_Object::KONTROL_TD_BAO(int FLAG)
 	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call KONTROL_TD_BAO");
 	dynamic_call("KONTROL_TD_BAO(int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished KONTROL_TD_BAO");
+	return res.toInt();
+}
+int RPC_comapp1_SLOT_Object::ZADAT_TIP_BAO(QString TIP)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(TIP);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call ZADAT_TIP_BAO");
+	dynamic_call("ZADAT_TIP_BAO(QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished ZADAT_TIP_BAO");
+	return res.toInt();
+}
+int RPC_comapp1_SLOT_Object::KONTROL_ANALOGOVYX_TD(int FLAG)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(FLAG);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call KONTROL_ANALOGOVYX_TD");
+	dynamic_call("KONTROL_ANALOGOVYX_TD(int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comapp1 dynamic_call finished KONTROL_ANALOGOVYX_TD");
 	return res.toInt();
 }
 int RPC_comapp1_SLOT_Object::USTANOVIT_REZHIM_KPI(QString REZH)

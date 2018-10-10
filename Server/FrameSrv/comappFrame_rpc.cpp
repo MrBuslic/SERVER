@@ -1008,6 +1008,18 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantLis
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished KONTROL_SI_SPO_BO");
 	return res.toInt();
 }
+int RPC_comappFrame_SLOT_Object::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_DIR);
+	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(POROG_KANALA);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call KONTROL_R1");
+	dynamic_call("KONTROL_R1(QString, QString, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished KONTROL_R1");
+	return res.toInt();
+}
 int RPC_comappFrame_SLOT_Object::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS)
 {
 	if(!connected) return 1;
@@ -1048,6 +1060,35 @@ int RPC_comappFrame_SLOT_Object::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ET
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished POBIT_SRAVN_KADR");
 	return res.toInt();
 }
+int RPC_comappFrame_SLOT_Object::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_DIR);
+	tmp_list << QVariant(GAS);
+	tmp_list << QVariant(REZIM);
+	tmp_list << QVariant(AMIN);
+	tmp_list << QVariant(AMAX);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call OBRABOTKA_SI_BAO");
+	dynamic_call("OBRABOTKA_SI_BAO(QString, QString, QString, int, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished OBRABOTKA_SI_BAO");
+	return res.toInt();
+}
+int RPC_comappFrame_SLOT_Object::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, int MO, double SKO, int MERTV)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_DIR1);
+	tmp_list << QVariant(IMYA_DIR2);
+	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(MO);
+	tmp_list << QVariant(SKO);
+	tmp_list << QVariant(MERTV);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call SRAVNIT_SI_BAO");
+	dynamic_call("SRAVNIT_SI_BAO(QString, QString, QString, int, double, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished SRAVNIT_SI_BAO");
+	return res.toInt();
+}
 int RPC_comappFrame_SLOT_Object::VYVESTI_VCH(QString SOOBSHHENIE)
 {
 	if(!connected) return 1;
@@ -1081,6 +1122,35 @@ int RPC_comappFrame_SLOT_Object::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call SRAVN_SI_BKOI");
 	dynamic_call("SRAVN_SI_BKOI(QString, QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished SRAVN_SI_BKOI");
+	return res.toInt();
+}
+int RPC_comappFrame_SLOT_Object::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_DIR);
+	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(IMYA_FAJLA_GAS);
+	tmp_list << QVariant(N_STR);
+	tmp_list << QVariant(N_OTS);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call POSTR_SPEKTR_SI_BAO");
+	dynamic_call("POSTR_SPEKTR_SI_BAO(QString, QString, QString, int, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished POSTR_SPEKTR_SI_BAO");
+	return res.toInt();
+}
+int RPC_comappFrame_SLOT_Object::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_DIR1);
+	tmp_list << QVariant(IMYA_DIR2);
+	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(MIN_CHAST);
+	tmp_list << QVariant(MAX_CHAST);
+	tmp_list << QVariant(OTL);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call SRAVN_SPEKTR_SI_BAO");
+	dynamic_call("SRAVN_SPEKTR_SI_BAO(QString, QString, QString, double, double, double)", tmp_list);
+	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished SRAVN_SPEKTR_SI_BAO");
 	return res.toInt();
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)

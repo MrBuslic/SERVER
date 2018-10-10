@@ -19,7 +19,7 @@ double Mko_Monitor::onboardTimeStamp(QDateTime* utcStamp)
 		timeOffset = (static_cast<double>(current.QuadPart - latestOnboardTimestamp.QuadPart))\
 			/(referenceFreq.QuadPart);
 
-		if (timeOffset > 4.0 + TIME_EPSILON)
+		if (timeOffset > 4.0 - TIME_EPSILON)
 		{
 			/*emit toLogList(QVariantList() <<
 				QString("Mko_Monitor::onboardTimeStamp: превышено максимальное время "

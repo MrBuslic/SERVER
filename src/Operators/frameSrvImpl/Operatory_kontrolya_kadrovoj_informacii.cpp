@@ -1,6 +1,8 @@
 #include <application.h>
 #include <tuple>
 #include "msg_data.h"
+#include "fftw_wrapper.hpp"
+
 
 void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& N)
 {
@@ -2079,12 +2081,100 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 	return res;
 }
 
+int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
+{
+	int res = SUCCESS;
+	//REZHIM = "ШПК";
+	if (REZHIM == "УПК")
+		REZHIM = "UPK";
+	if (REZHIM == "ШПК")
+		REZHIM = "SPK";
+	if (REZHIM == "ФКПЧ")
+		REZHIM = "FKPCH";
+		
+	
+
+
+	QString cur_mode = (frame_source == MKI) ?
+		(*getModuleReference<MKIModule>())->get_mode()
+		: (*getModuleReference<MKPRMModule>())->get_mode();
+
+	//if (cur_mode.isEmpty() || (cur_mode == "ВТФ"))
+		//throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. Контроль невозможен.");
+
+	if (!FrameConverter::checkDirPath(IMYA_DIR))
+		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
+
+	QDir dir(IMYA_DIR);
+	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"),
+		QDir::NoDotAndDotDot | QDir::Files)
+		)
+	{
+		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
+		if (!file.open(QIODevice::ReadOnly))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+			continue;
+		}
+
+		QByteArray ba = file.readAll();
+		file.close();
+
+		if (ba.isEmpty())
+			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
+
+		ProcessFrameInf& pfi = (frame_source == MKI) ?
+			(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+			: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+		BKOIInfDescriptor bkoi_desc = pfi.getBKOIDesc();
+
+		QString bkoi_str;
+		QVector<BitStruct> R1PointVector;
+		QVector<QPair<quint16, quint16>> XYPairVector;
+		bool r = bkoi_desc.checkR1(ba, bkoi_str, TextInfo::R1_INF, REZHIM, R1PointVector, XYPairVector);
+		if (!r)
+		{
+			toProtocol(file.fileName() + "\n" + bkoi_str);
+			res = LOGIC_ERROR;
+		}
+
+		int count = 0;
+		bool previshenie = false;
+		if (r)
+			foreach(BitStruct point, R1PointVector)
+			{
+				if (point.kn > POROG_KANALA)
+				{
+					res = OTHER_ERROR;
+					previshenie = true;
+					++count;
+				}
+			}
+		if (previshenie)
+		{
+			toProtocol(file.fileName() + "\n" + QString("Превышение порога канала! Количество привышений %1").arg(count));
+		}
+
+		/*QString bkoi_str;
+		if (!bkoi_desc.checkTextInf(ba, bkoi_str, TextInfo::R1_INF))
+		{
+
+			toProtocol(file.fileName() + "\n" + bkoi_str);
+			res = LOGIC_ERROR;
+		}*/
+
+	}
+
+	return res;
+}
+
 bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 {
 	err.clear();
 	if(fname.isEmpty())
 	{
-		err = "КОнтроль без учета \"гасящего\" кадра: имя файла не задано";
+		err = "Контроль без учета \"гасящего\" кадра: имя файла не задано";
 		return false;
 	}
 	if(!FrameConverter::checkDirPath(fname))
@@ -2356,6 +2446,9 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 			continue;
 		}
 
+		if (vci->array_video.size() != et_inf.array_video.size())
+			LOG_AND_RETURN("Размер информации в кадре и эталона не совпадает.", LOGIC_ERROR);
+
 		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : "УПК"));
 
 		QString ret_str = "";
@@ -2402,6 +2495,376 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 	
 	return res;
 }
+
+
+int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX)
+{
+	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
+	int string_count, col_count;
+	int iNstr = 2020;
+	int iAmpG = 1;
+	double fThreshold;
+
+	ProcessFrameInf& pfi = (frame_source == MKI) ?
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+		: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+	if (REZIM == "ШПК")
+	{
+		REZIM = "SPK";
+		string_count = 2038;
+		col_count = 4608;
+	}
+	else if (REZIM == "УПК")
+	{
+		REZIM = "UPK";
+		string_count = 1528;
+		col_count = 4608;
+	}
+	else if (REZIM == "ФКПЧ")
+	{
+		REZIM = "FKPCH";
+		string_count = 489;
+		col_count = 1328;
+	}
+	else
+		LOG_AND_RETURN("Передано неверное имя режима.", ARGUMENT_ERROR);
+	
+	QVector<double> TMP_SRED, TMP_SKO;
+	QVector<unsigned short> TMP_DEAD;
+	TMP_SRED.resize(string_count*col_count);
+	TMP_SKO.resize(string_count*col_count);
+	TMP_DEAD.resize(string_count*col_count);
+
+	
+	//проверяем существует ли путь к папке
+	if (!FrameConverter::checkDirPath(IMYA_DIR))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR));
+		return LOGIC_ERROR;
+	}
+
+	int max = -1;
+	QDir vx_dir(IMYA_DIR);
+	QString in_path = vx_dir.absolutePath();
+	//создаем список файлов и вычисляем их количество
+	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*%1.q10").arg(REZIM), QDir::NoDotAndDotDot | QDir::Files);
+	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
+	fThreshold = double(1) / (double(2) * double(end));
+	
+	
+	QByteArray g_ba;
+	QString err_str = "";
+	readGMatrix(GAS, g_ba, err_str);
+
+	QStringList err_list;
+	QByteArray mask = g_ba;
+	bool res = BKOIMath::calcGeneralMask(IMYA_DIR, REZIM, mask, err_list);
+
+	
+	toProtocol("Вычисляем МО и СКО");
+	
+	//цикл по все файлики, end - количество файлов - ПЕРВЫЙ ЦИКЛ ДЛЯ СУММИРОВАНИЯ
+	for (int i = 0; i < end; ++i)
+	{
+
+
+		const QString& fname = files.at(i);
+		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
+		QByteArray h_ba;
+		VideoCadrInfo w_inf;
+		BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
+
+
+		for (int j = 0; j < w_inf.kadr_number; j++)
+		{
+			for (int l = 0; l < (string_count*col_count); ++l)
+			{
+				TMP_SRED[l] = TMP_SRED[l] + w_inf.sub_frames[j][l];
+				TMP_SKO[l] = TMP_SKO[l] + (w_inf.sub_frames[j][l] * w_inf.sub_frames[j][l]);
+			}
+		}
+	}
+	if (REZIM == "FKPCH")
+		end *= 8;
+	for (int i = 0; i < (string_count*col_count); i++)
+	{
+		TMP_SRED[i] = TMP_SRED[i] / double(end);
+		TMP_SKO[i] = sqrt(double(1) / double((end - 1)) * double((TMP_SKO[i] - end * TMP_SRED[i] * TMP_SRED[i])));
+	}
+	
+	toProtocol("Вычисляем мёртвые пиксели");
+	int dead_count = 0;
+	for (int i = 0; i < (string_count*col_count); ++i)
+	{
+		if ((mask.at(i) == 0) && ( (i / col_count)<= iNstr ))
+			if ((AMIN < TMP_SRED[i]) && (TMP_SRED[i] < AMAX))
+				if (TMP_SKO[i] <= fThreshold)
+				{
+				TMP_DEAD[i] = 1;
+				++dead_count;
+				}
+	}
+	byte tmpb = 0;
+
+	toProtocol("Сохраняем результат");
+	QFile MOfile(QString("%1/MO_%2.map").arg(IMYA_DIR).arg(REZIM));
+	MOfile.open(QIODevice::WriteOnly);
+	QDataStream outMO(&MOfile);
+	outMO.setByteOrder(QDataStream::LittleEndian);
+	outMO.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	outMO << col_count;
+	outMO << string_count;
+	
+	for (int i = 0; i < (string_count*col_count); ++i)
+	{
+		outMO << float(TMP_SRED[i]);
+	}
+	MOfile.close();
+
+	QFile SKOfile(QString("%1/SKO_%2.map").arg(IMYA_DIR).arg(REZIM));
+	SKOfile.open(QIODevice::WriteOnly);
+	QDataStream outSKO(&SKOfile);
+	outSKO.setByteOrder(QDataStream::LittleEndian);
+	outSKO.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	outSKO << col_count;
+	outSKO << string_count;
+	
+	for (int i = 0; i < (string_count*col_count); ++i)
+	{
+		outSKO << float(TMP_SKO[i]);
+	}
+	SKOfile.close();
+
+	QFile DEADfile(QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR).arg(REZIM));
+	DEADfile.open(QIODevice::WriteOnly);
+	QDataStream outDEAD(&DEADfile);
+	outDEAD.setByteOrder(QDataStream::LittleEndian);
+	outDEAD.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	outDEAD << tmpb;
+	outDEAD << string_count;
+	outDEAD << col_count;
+
+	for (int i = 0; i < 39; ++i)
+		outDEAD << tmpb;
+	
+	for (int i = 0; i < (string_count*col_count); ++i)
+	{
+		if (TMP_DEAD[i] == 1)
+			outDEAD << unsigned short(1000 * TMP_DEAD[i]);
+		else
+			outDEAD << unsigned short(TMP_DEAD[i]);
+		
+	}
+	DEADfile.close();
+
+	toProtocol(QString("Обнаружено %1 мёртвых пикселей").arg(dead_count));
+	
+	//toProtocol("Сохраняем результат");
+	//QFile out_file(QString("c:/tmp/%1_mid.bin").arg(REZIM));
+	//QDataStream out_stream(&out_file);
+	//out_file.open(QIODevice::WriteOnly);
+
+
+	return 0;
+}
+int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, int MO, double SKO, int MERTV)
+{
+	int string_count, column_count;
+	if (REZIM == "ШПК")
+	{
+		REZIM = "SPK";
+		string_count = 2038;
+		column_count = 4608;
+	}
+	else if (REZIM == "УПК")
+	{
+		REZIM = "UPK";
+		string_count = 1528;
+		column_count = 4608;
+	}
+	else if (REZIM == "ФКПЧ")
+	{
+		REZIM = "FKPCH";
+		string_count = 489;
+		column_count = 1328;
+	}
+	else
+		LOG_AND_RETURN("Передано неверное имя режима.", ARGUMENT_ERROR);
+
+	int col_countET = 0;
+	int str_countET = 0;
+	int col_count = 0;
+	int str_count = 0;
+	byte tmpb;
+
+	toProtocol("Сравниваем МО");
+	QString tmpET_fname = QString("%1/MO_%2.map").arg(IMYA_DIR1).arg(REZIM);
+	QFile fileMOET(tmpET_fname);
+	fileMOET.open(QIODevice::ReadOnly);
+	QDataStream inMOET(&fileMOET);
+	inMOET.setByteOrder(QDataStream::LittleEndian);
+	inMOET.setFloatingPointPrecision(QDataStream::SinglePrecision);
+
+	inMOET >> col_countET;
+	inMOET >> str_countET;
+
+	int MOerr = 0, SKOerr = 0, DEADerr = 0;
+	QString tmp_fname = QString("%1/MO_%2.map").arg(IMYA_DIR2).arg(REZIM);
+	QFile fileMO(tmp_fname);
+	fileMO.open(QIODevice::ReadOnly);
+	QDataStream inMO(&fileMO);
+	inMO.setByteOrder(QDataStream::LittleEndian);
+	inMO.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	inMO >> col_count;
+	inMO >> str_count;
+
+		if ((col_countET != col_count) || (str_countET != str_count))
+		{
+			toProtocol("Размеры файлов МО не совпадают");
+			return 1;
+		}
+		float valET, val;
+	while (!inMO.atEnd())
+	{
+		inMO >> val;
+		inMOET >> valET;
+		if (qFabs(val - valET) > MO)
+			MOerr++;
+	}
+		toProtocol(QString("Количество ошибок сравнения МО равно %1").arg(MOerr));
+
+	fileMO.close();
+	fileMOET.close();
+
+
+	toProtocol("Сравниваем СКО");
+	QString skoET_fname = QString("%1/SKO_%2.map").arg(IMYA_DIR1).arg(REZIM);
+	QFile fileSKOET(skoET_fname);
+	fileSKOET.open(QIODevice::ReadOnly);
+	QDataStream inSKOET(&fileSKOET);
+	inSKOET.setByteOrder(QDataStream::LittleEndian);
+	inSKOET.setFloatingPointPrecision(QDataStream::SinglePrecision);
+
+	inSKOET >> col_countET;
+	inSKOET >> str_countET;
+
+	QString sko_fname = QString("%1/SKO_%2.map").arg(IMYA_DIR2).arg(REZIM);
+	QFile fileSKO(sko_fname);
+	fileSKO.open(QIODevice::ReadOnly);
+	QDataStream inSKO(&fileSKO);
+	inSKO.setByteOrder(QDataStream::LittleEndian);
+	inSKO.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	inSKO >> col_count;
+	inSKO >> str_count;
+
+	if ((col_countET != col_count) || (str_countET != str_count))
+	{
+		toProtocol("Размеры файлов СКО не совпадают");
+		return 1;
+	}
+	float SKOvalET, SKOval;
+	while (!inSKO.atEnd())
+	{
+		inSKO >> SKOval;
+		inSKOET >> SKOvalET;
+		if (((SKOval / SKOvalET) > SKO) || ((SKOvalET / SKOval) > SKO))
+			SKOerr++;
+	}
+
+		toProtocol(QString("Количество ошибок сравнения СКО равно %1").arg(SKOerr));
+
+		fileSKO.close();
+		fileSKOET.close();
+
+
+		toProtocol("Сравниваем массивы мёртвых пикселей");
+		QString deadET_fname = QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR1).arg(REZIM);
+		QFile filedeadET(deadET_fname);
+		filedeadET.open(QIODevice::ReadOnly);
+		QDataStream indeadET(&filedeadET);
+		indeadET.setByteOrder(QDataStream::LittleEndian);
+		indeadET.setFloatingPointPrecision(QDataStream::SinglePrecision);
+		indeadET >> tmpb;
+		indeadET >> col_countET;
+		indeadET >> str_countET;
+		for (int i = 0; i < 39; ++i)
+		{
+			indeadET >> tmpb;
+		}
+
+
+		QString dead_fname = QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR2).arg(REZIM);
+		QFile filedead(dead_fname);
+		filedead.open(QIODevice::ReadOnly);
+		QDataStream indead(&filedead);
+		indead.setByteOrder(QDataStream::LittleEndian);
+		indead.setFloatingPointPrecision(QDataStream::SinglePrecision);
+		indead >> tmpb;
+		indead >> col_count;
+		indead >> str_count;
+		for (int i = 0; i < 39; ++i)
+		{
+			indead >> tmpb;
+		}
+
+
+		if ((col_countET != col_count) || (str_countET != str_count))
+		{
+			toProtocol("Размеры файлов мёртвых пикселей не совпадают");
+			return 1;
+		}
+		float deadvalET, deadval;
+		while (!indead.atEnd())
+		{
+			indead >> deadval;
+			indeadET >> deadvalET;
+			if (deadvalET != deadval)
+				DEADerr++;
+		}
+
+		toProtocol(QString("Количество ошибок сравнения мёртвых пикселей равно %1").arg(DEADerr));
+
+		filedead.close();
+		filedeadET.close();
+
+
+	return 0;
+
+}
+
+
+void MApplication::GetVideoFromFile(QString fname, QLinkedList<VideoCadrInfo*>& vect)
+{
+
+	ProcessFrameInf& pfi = (frame_source == MKI) ?
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+		: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+
+	QFile file(fname);
+	if (!file.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка чтения файла %1").arg(fname));
+		return;
+	}
+	QByteArray ba = file.readAll();
+	file.close();// считали весь файлик в ba
+
+	//QLinkedList<VideoCadrInfo*> tmp_vect; //создали темповский вектор
+	QString tmp_str = "";
+	if (!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, vect)) //загоняем в темповский вектор инфу из файлика ba
+	{
+		toProtocol(QString("Ошибка преобразования файла %1").arg(fname));
+		return;
+	}//тут кончается конвертация
+
+
+
+}
+
 
 int MApplication::VYVESTI_VCH(QString SOOBSHHENIE)
 {
@@ -2769,4 +3232,288 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 													.arg(tmp_et.count())
 													.arg(unknown_aims_count));
 	return res;
+}
+
+void fill_data(const std::vector<double>& src, fftw::Value_array& dest)
+{
+	if (src.size() != dest.size())
+		throw std::exception("Array size mismatch!");
+
+	std::transform(src.cbegin(), src.cend(), dest.as_std(), [](const double val){
+		return fftw::stdcomplex{ val, 0 };
+	});
+
+	//std::transform(src.cbegin(), src.cend(), &dest[0], [](const uint16_t val){
+	//	return fftw::complex{ static_cast<double>(val), 0 };
+	//});
+}
+
+std::vector<double> get_magnitudes(fftw::Value_array& src, uint32_t num_freq = 0)
+{
+	std::vector<double> ret;
+	if (num_freq == 0)
+		num_freq = src.size();
+
+	ret.reserve(num_freq);
+
+	std::transform(&(src.as_std()[0]), &(src.as_std()[0]) + num_freq, std::back_inserter(ret), [](const fftw::stdcomplex& val){
+		return std::abs(val);
+	});
+
+	return std::move(ret);
+}
+
+int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS)
+{
+	int string_count, col_count;
+	ProcessFrameInf& pfi = (frame_source == MKI) ?
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+		: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+	if (REZHIM == "ШПК")
+	{
+		REZHIM = "SPK";
+		string_count = 2038;
+		col_count = 4608;
+	}
+	else if (REZHIM == "УПК")
+	{
+		REZHIM = "UPK";
+		string_count = 1528;
+		col_count = 4608;
+	}
+	else if (REZHIM == "ФКПЧ")
+	{
+		REZHIM = "FKPCH";
+		string_count = 489;
+		col_count = 1328;
+	}
+	else
+		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
+
+	//проверяем существует ли путь к папке
+	if (!FrameConverter::checkDirPath(IMYA_DIR))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR));
+		return LOGIC_ERROR;
+	}
+
+	QVector<double> TMP_SRED;
+	TMP_SRED.resize(string_count*col_count);
+
+	int max = -1;
+	QDir vx_dir(IMYA_DIR);
+	QString in_path = vx_dir.absolutePath();
+	//создаем список файлов и вычисляем их количество
+	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*%1.q10").arg(REZHIM), QDir::NoDotAndDotDot | QDir::Files);
+	int n_files = ((max == -1) || (files.count() < max)) ? files.count() : max;
+
+	int total_frame_count = n_files;
+	if (REZHIM == "FKPCH")
+		total_frame_count *= 8;
+
+	prependDirToFileNames(files, IMYA_DIR);
+	QByteArray frames_sig = getFileListDTSHash(files);
+
+	QByteArray g_ba;
+	QString err_str = "";
+	readGMatrix(IMYA_FAJLA_GAS, g_ba, err_str);
+
+	QStringList err_list;
+	QByteArray mask = g_ba;
+	bool res = BKOIMath::calcGeneralMask(IMYA_DIR, REZHIM, mask, err_list);
+
+	int count_mark = std::count(mask.begin()+N_STR*col_count, mask.end(), 0);
+
+	if (count_mark < N_OTS)
+	{
+		LOG_AND_RETURN("Недостаточно эффективных пикселей. Измените номер строки или число отсчетов.", LOGIC_ERROR);
+	}
+
+	toProtocol("Вычисляем МО и СКО");
+	QString avg_file_sig_name = QString("%1/_frame_avg_%2.sig").arg(in_path).arg(REZHIM);
+	QString avg_file_name = QString("%1/frame_avg_%2.bin").arg(in_path).arg(REZHIM);
+	try
+	{
+		QByteArray avg_file_sig = getFileContents(avg_file_sig_name);
+		if (avg_file_sig != frames_sig)
+			throw std::exception("Invalid cache file");
+
+		QFile in_file(avg_file_name);
+		in_file.open(QIODevice::ReadOnly);
+		QDataStream in_stream(&in_file);
+
+		for (int i = 0, max_sz = TMP_SRED.size(); i < max_sz; ++i)
+			in_stream >> TMP_SRED[i];
+
+		in_file.close();
+	}
+	catch (std::exception& e)
+	{
+		// Необходимо вычислить средний кадр заново
+
+		//цикл по все файлики, n_files - количество файлов - ПЕРВЫЙ ЦИКЛ ДЛЯ СУММИРОВАНИЯ
+		for (int i = 0; i < n_files; ++i)
+		{
+			const QString& tmp_fname = files.at(i);
+			QByteArray h_ba;
+			VideoCadrInfo w_inf;
+			BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
+
+
+			for (int j = 0; j < w_inf.kadr_number; j++)
+			{
+				for (int l = N_STR*col_count; l < (string_count*col_count); ++l)
+				{
+					TMP_SRED[l] += w_inf.sub_frames[j][l];
+				}
+			}
+		}
+
+		for (int i = N_STR*col_count; i < (string_count*col_count); i++)
+		{
+			TMP_SRED[i] = TMP_SRED[i] / double(total_frame_count);
+		}
+
+		// Сохраняем средний кадр
+		QFile out_file(avg_file_name);
+		out_file.open(QIODevice::WriteOnly);
+		QDataStream out_stream(&out_file);
+
+		for (auto itr = TMP_SRED.cbegin(), end_itr = TMP_SRED.cend(); itr != end_itr; ++itr)
+			out_stream << *itr;
+		out_file.close();
+
+		// Сохраняем подпись файла
+		setFileContents(avg_file_sig_name, frames_sig);
+	}
+
+	std::vector<double> synth_str;
+	std::vector<double> res_str;
+	synth_str.resize(N_OTS);
+	int out_N = N_OTS / 2;
+	res_str.resize(out_N);
+
+	fftw::Value_array in{ N_OTS }, out{ N_OTS };
+	static const char WISDOM_CACHE[] = "fftwisdom.bin";
+
+	if (fftw::Wisdom::load_from_filename(WISDOM_CACHE))
+		toProtocol("Загрузка кэша прошла успешно");
+	else
+		toProtocol("Кэш не найден");
+
+	fftw::Plan_1d plan{ N_OTS, in, out, FFTW_FORWARD, FFTW_MEASURE };
+	fftw::Wisdom::save_to_filename(WISDOM_CACHE);
+
+
+	static const double fT_cadr = 4.104;
+	double fFs = 2 * string_count*col_count / fT_cadr;
+	double fTpix = 1 / fFs;
+
+
+
+	for (int i = 0; i < n_files; ++i)
+	{
+		const QString& tmp_fname = files.at(i);
+		QByteArray h_ba;
+		VideoCadrInfo w_inf;
+		BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
+
+
+		for (int j = 0; j < w_inf.kadr_number; j++)
+		{
+			int synth_ind = 0;
+			for (int l = N_STR*col_count; l < (string_count*col_count); l++)
+			{
+				if (synth_ind == N_OTS)
+					break;
+				if (!mask[l])
+				{
+					synth_str[synth_ind++] = static_cast<double>(TMP_SRED[l]) - static_cast<double>(w_inf.sub_frames[j][l]);
+				}
+			}
+			/////////////////////////////
+			fill_data(synth_str, in);
+			plan.execute();
+			out.normalize();
+			auto res = get_magnitudes(out, out_N);
+
+			assert(res.size() == res_str.size());
+			std::transform(res_str.begin(), res_str.end(), res.begin(), res_str.begin(), [](const double& accum, const double& add){
+				return (accum + add);
+			});
+		}
+	}
+
+	const double total_frame_div = static_cast<double>(total_frame_count);
+	std::for_each(res_str.begin(), res_str.end(), [&](double& _val){
+		_val /= total_frame_div;
+	});
+
+	if (res_str.size() > 4)
+		toProtocol(QString("Частоты: %1, %2, %3, %4, %5").arg(res_str[0]).arg(res_str[1]).arg(res_str[2]).arg(res_str[3]).arg(res_str[4]));
+	
+	QFile out_file(QString("%1/fft_%2.bin").arg(IMYA_DIR).arg(REZHIM));
+	out_file.open(QIODevice::WriteOnly);
+	QDataStream out_stream(&out_file);
+
+	for (std::vector<double>::iterator itr = res_str.begin(); itr != res_str.end(); ++itr)
+		out_stream << *itr;
+	out_file.close();
+
+	QFile out_file_csv(QString("%1/fft_%2.csv").arg(IMYA_DIR).arg(REZHIM));
+	out_file_csv.open(QIODevice::WriteOnly | QIODevice::Text);
+	QTextStream out_stream_csv(&out_file_csv);
+	out_stream_csv.setRealNumberNotation(QTextStream::ScientificNotation);
+	out_stream_csv.setRealNumberPrecision(20);
+
+	int freq_count = 0;
+	for (std::vector<double>::iterator itr = res_str.begin(); itr != res_str.end(); ++itr, ++freq_count)
+	{
+		out_stream_csv << freq_count * fTpix << ";" << *itr << "\r\n";
+	}
+	out_file_csv.close();
+
+	return SUCCESS;
+}
+
+int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL)
+{
+	QFile in_file1(QString("%1/fft_%2.bin").arg(IMYA_DIR1).arg(REZHIM));
+	if (!in_file1.open(QIODevice::ReadOnly))
+		LOG_AND_RETURN("Для первой серии спектр не обнаружен", ARGUMENT_ERROR);
+	QDataStream in_stream1(&in_file1);
+
+	QFile in_file2(QString("%1/fft_%2.bin").arg(IMYA_DIR2).arg(REZHIM));
+	if (!in_file2.open(QIODevice::ReadOnly))
+		LOG_AND_RETURN("Для второй серии спектр не обнаружен", ARGUMENT_ERROR);
+	QDataStream in_stream2(&in_file2);
+
+	if (in_file1.size() != in_file2.size())
+		LOG_AND_RETURN("Размер вычисленного спектра не совпадает", ARGUMENT_ERROR);
+
+	double tmp_double1;
+	double tmp_double2;
+	int n = 0;
+	bool no_error = true;
+	while (!in_file1.atEnd())
+	{
+		if (n >= MAX_CHAST)
+			break;
+		in_stream1 >> tmp_double1;
+		in_stream2 >> tmp_double2;
+		if (n >= MIN_CHAST)
+		{
+			if (std::abs(tmp_double1 - tmp_double2) > OTL)
+			{
+				no_error = false;
+				break;
+			}
+		}
+		n++;
+	}
+	in_file1.close();
+	in_file2.close();
+	return no_error ? SUCCESS : LOGIC_ERROR;
 }

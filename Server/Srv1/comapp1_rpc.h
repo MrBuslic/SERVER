@@ -166,6 +166,8 @@ public slots:
 	int KONTROL_TD_UKP(double STD_NIZH, double STD_VERX, QVariantList& STD_VYX);
 	int KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX);
 	int KONTROL_TD_BAO(int FLAG);
+	int ZADAT_TIP_BAO(QString TIP);
+	int KONTROL_ANALOGOVYX_TD(int FLAG);
 	int USTANOVIT_REZHIM_KPI(QString REZH);
 	int USTANOVIT_SKOROST_KPI(QString SK);
 	int USTANOVIT_DLINA_KPI(QString D);
@@ -502,6 +504,7 @@ signals:
 	void keepAlive();
 	void NPKError(int code, QString msg);
 	void AbImitatorsListUpdate(QVariantList ab_list);
+	void hasNewTdData(QVariantList data);
 };
 
 class RPC_comapp1_SIGNAL_Thread : public RPC_SIGNAL_Thread

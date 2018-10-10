@@ -230,6 +230,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_TD_UKP(double, double, QVariantList&)"] = &Socket_RPC_SLOT_Object::KONTROL_TD_UKP;
 		operators_map["KONTROL_NAGREVATELEJ(int, int, QVariantList&)"] = &Socket_RPC_SLOT_Object::KONTROL_NAGREVATELEJ;
 		operators_map["KONTROL_TD_BAO(int)"] = &Socket_RPC_SLOT_Object::KONTROL_TD_BAO;
+		operators_map["ZADAT_TIP_BAO(QString)"] = &Socket_RPC_SLOT_Object::ZADAT_TIP_BAO;
+		operators_map["KONTROL_ANALOGOVYX_TD(int)"] = &Socket_RPC_SLOT_Object::KONTROL_ANALOGOVYX_TD;
 		operators_map["USTANOVIT_REZHIM_KPI(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_REZHIM_KPI;
 		operators_map["USTANOVIT_SKOROST_KPI(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_SKOROST_KPI;
 		operators_map["USTANOVIT_DLINA_KPI(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_DLINA_KPI;
@@ -569,6 +571,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		disconnect(app, SIGNAL(keepAlive()), this, SLOT(keepAlive()));
 		disconnect(app, SIGNAL(NPKError(int, QString)), this, SLOT(NPKError(int, QString)));
 		disconnect(app, SIGNAL(AbImitatorsListUpdate(QVariantList)), this, SLOT(AbImitatorsListUpdate(QVariantList)));
+		disconnect(app, SIGNAL(hasNewTdData(QVariantList)), this, SLOT(hasNewTdData(QVariantList)));
 	}
 	void Socket_RPC_SIGNAL_Object::set_app(MApplication* _app)
 	{
@@ -609,6 +612,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		data_map.insert("NPKError(int, QString)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(AbImitatorsListUpdate(QVariantList)), this, SLOT(AbImitatorsListUpdate(QVariantList)), Qt::DirectConnection);
 		data_map.insert("AbImitatorsListUpdate(QVariantList)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(hasNewTdData(QVariantList)), this, SLOT(hasNewTdData(QVariantList)), Qt::DirectConnection);
+		data_map.insert("hasNewTdData(QVariantList)", std::shared_ptr<SignalData>(new SignalData()));
 
 	}
 
@@ -1125,6 +1130,27 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		descriptor.mutex.lock();
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal AbImitatorsListUpdate finished").arg(objectName()));
+	}
+	void Socket_RPC_SIGNAL_Object::hasNewTdData(QVariantList data)
+	{
+		auto& descriptor = *data_map["hasNewTdData(QVariantList)"].get();
+		if (!descriptor.signal_needed)
+			return;
+		QByteArray tmp_arr;
+		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
+		tmp_stream << QString("hasNewTdData(QVariantList)");
+		tmp_stream << data;
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal hasNewTdData").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		QByteArray tmp_arr2;
+		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
+		tmp_stream2 << tmp_arr.size();
+		tmp_arr2 += tmp_arr;
+		descriptor.mutex.lock();
+		send_signal_func(&tmp_arr2);
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal hasNewTdData sended").arg(objectName()));
+		descriptor.mutex.lock();
+		descriptor.mutex.unlock();
+		SRPCSignalClass::Instance().toLog(QString("%1 send_signal hasNewTdData finished").arg(objectName()));
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -4196,6 +4222,44 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		{
 			int FLAG = _values.at(0).value<int>();
 			int res = app->KONTROL_TD_BAO(FLAG);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::ZADAT_TIP_BAO(QVariantList& _values)
+	{
+		try
+		{
+			QString TIP = _values.at(0).value<QString>();
+			int res = app->ZADAT_TIP_BAO(TIP);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::KONTROL_ANALOGOVYX_TD(QVariantList& _values)
+	{
+		try
+		{
+			int FLAG = _values.at(0).value<int>();
+			int res = app->KONTROL_ANALOGOVYX_TD(FLAG);
 			return res;
 		}
 		catch(std::exception &err)

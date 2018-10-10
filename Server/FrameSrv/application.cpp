@@ -4,6 +4,7 @@
 #pragma warning (push, 0)
 #include <QDialog>
 #include <QDir>
+#include <QMessageAuthenticationCode>
 #pragma warning (pop)
 #include "comappFrame_socket_rpc.h"
 
@@ -132,36 +133,40 @@ MApplication::MApplication(QObject *parent)
 		addModule<MBKUPIModule>();
 
 		MKIModule* mki_module = addModule<MKIModule>(false);
-		auto& mki_receiver = (**mki_module)->getFrameReceiver();
+		if (mki_module)
+		{
+			auto& mki_receiver = (**mki_module)->getFrameReceiver();
 
-		disconnect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+			disconnect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)),
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
-		disconnect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
-								SLOT(infToFile(QString)));
+			disconnect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this,
+				SLOT(infToFile(QString)));
 
-		connect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+			connect(&mki_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)),
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
-		connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this, 
-								SLOT(infToFile(QString)));
-
+			connect(&mki_receiver, SIGNAL(frameInfToFile(QString)), this,
+				SLOT(infToFile(QString)));
+		}
 		
 		MKPRMModule* mkprm_module = addModule<MKPRMModule>();
-		auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
+		if (mkprm_module)
+		{
+			auto& mkprm_receiver = (**mkprm_module)->getFrameReceiver();
 
-		disconnect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+			disconnect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)),
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
-		disconnect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
-								SLOT(infToFile(QString)));
+			disconnect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this,
+				SLOT(infToFile(QString)));
 
-		connect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)), 
+			connect(&mkprm_receiver.getCBKInfDescriptor(), SIGNAL(frameReceived(FrameInf*, bool)),
 				this, SLOT(fullKontrolInf(FrameInf*, bool)));
 
-		connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this, 
-								SLOT(infToFile(QString)));
-
+			connect(&mkprm_receiver, SIGNAL(frameInfToFile(QString)), this,
+				SLOT(infToFile(QString)));
+		}
 		
 	}
 	catch (std::exception& err)
@@ -740,8 +745,8 @@ void MApplication::imitInfUpdate(QVariantList new_inf, int type)
 void VciDataInQ10Header(const VideoCadrInfo* vci, const int q10_header_size, QByteArray& ba)
 {
 	std::fill_n(ba.begin(), q10_header_size, 0);
-	BA_Inserter::numberIntoBA<quint32>(ba, vci->count_number, 1);
-	BA_Inserter::numberIntoBA<quint32>(ba, vci->string_number, 5);
+	BA_Inserter::numberIntoBA<quint32>(ba, vci->string_number, 1);
+	BA_Inserter::numberIntoBA<quint32>(ba, vci->count_number, 5);
 
 	int i = q10_header_size - 1;
 	foreach(quint16 val, vci->array_video)
@@ -980,3 +985,56 @@ void ReadFramesThread::run()
 	}
 }
 
+QByteArray MApplication::getFileListDTSHash(const QStringList& fnames)
+{
+	//quint64 ret = 0LL;
+	QByteArray key = "frame";
+
+	QMessageAuthenticationCode hasher(QCryptographicHash::Sha1, key);
+	QFileInfo srcInfo;
+	foreach(const QString& fname, fnames)
+	{
+		srcInfo.setFile(fname);
+		if (!srcInfo.exists())
+			throw std::exception("Файл не существует!");
+
+		qint64 modStamp = srcInfo.lastModified().toMSecsSinceEpoch();
+		qint64 fileSize = srcInfo.size();
+		
+		hasher.addData(reinterpret_cast<char*>(&modStamp), sizeof(modStamp));
+		hasher.addData(reinterpret_cast<char*>(&fileSize), sizeof(fileSize));
+	}
+
+	return hasher.result();
+}
+
+QByteArray MApplication::getFileContents(const QString& fname)
+{
+	QFile in_file(fname);
+
+	if (!in_file.open(QIODevice::ReadOnly))
+		throw std::exception("Ошибка открытия файла!");
+
+	QByteArray ret = in_file.readAll();
+	in_file.close();
+
+	return ret;
+}
+
+void MApplication::setFileContents(const QString& fname, const QByteArray& data)
+{
+	QFile out_file(fname);
+
+	if (!out_file.open(QIODevice::WriteOnly))
+		throw std::exception("Ошибка открытия файла!");
+
+	out_file.write(data);
+	out_file.close();
+}
+
+void MApplication::prependDirToFileNames(QStringList& in_files, const QString& dirname)
+{
+	std::for_each(in_files.begin(), in_files.end(), [&](QString& fn){
+		fn.prepend(QString("%1/").arg(dirname));
+	});
+}

@@ -167,12 +167,17 @@ public:
 	QVariant KONTROL_STR_GAS(QVariantList& _values);
 	QVariant KONTROL_SI_BAO(QVariantList& _values);
 	QVariant KONTROL_SI_SPO_BO(QVariantList& _values);
+	QVariant KONTROL_R1(QVariantList& _values);
 	QVariant KONTROL_BAO_DEFEKT(QVariantList& _values);
 	QVariant PREOBRAZ_KADR_V_KU10(QVariantList& _values);
 	QVariant POBIT_SRAVN_KADR(QVariantList& _values);
+	QVariant OBRABOTKA_SI_BAO(QVariantList& _values);
+	QVariant SRAVNIT_SI_BAO(QVariantList& _values);
 	QVariant VYVESTI_VCH(QVariantList& _values);
 	QVariant KONTROL_INF_KADRA(QVariantList& _values);
 	QVariant SRAVN_SI_BKOI(QVariantList& _values);
+	QVariant POSTR_SPEKTR_SI_BAO(QVariantList& _values);
+	QVariant SRAVN_SPEKTR_SI_BAO(QVariantList& _values);
 	QVariant KONTROL_MCHI(QVariantList& _values);
 	QVariant KONTROL_MASSIVA_VCH(QVariantList& _values);
 	QVariant KONTROL_MASSIVA_UFK_VCH(QVariantList& _values);

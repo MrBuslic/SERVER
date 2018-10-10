@@ -155,6 +155,11 @@ public:
 	static int decode_bv_to_tick(const QString& bv);
 private:
 	QMutex vch_mtx;
+	void prependDirToFileNames(QStringList& in_files, const QString& dirname);
+	QByteArray getFileListDTSHash(const QStringList& fnames);
+	QByteArray getFileContents(const QString& fname);
+	void setFileContents(const QString& fname, const QByteArray& data);
+
 	QVariantList getOKKData(const QVariantList& NOMER1);
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
@@ -301,12 +306,17 @@ public slots:
 	int KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON);
 	int KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS);
 	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
+	int KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA);
 	int KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS);
 	int PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
 	int POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
+	int OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX);
+	int SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, int MO, double SKO, int MERTV);
 	int VYVESTI_VCH(QString SOOBSHHENIE);
 	int KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON, QVariantList TIP_INF1, QVariantList ETALON1, int CHBN);
 	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
+	int POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS);
+	int SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL);
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI);
@@ -412,6 +422,8 @@ private:
 	bool compare_MKO_UFK(const QVariantList& mkoData, const QVariantList& ufkData);
 	bool compare_UFK_VCH(const QVariantList& mkoData_full, const QMap<WORD, WORD>& vchData, \
 									const ProcessFrameInf& pfi, int arrID);
+	void GetVideoFromFile(QString fname, QLinkedList<VideoCadrInfo*>& vect);
+
 	/*typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
 	COUNTER_MAP m_counters;*/
 	

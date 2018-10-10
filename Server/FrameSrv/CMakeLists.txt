@@ -26,7 +26,7 @@ include_directories(${Qt5Widgets_INCLUDES})
 
 
 SET(SERV_SOURCES main.cpp application.cpp)
-SET(SERV_HEADERS application.h FrameReadThread.h)
+SET(SERV_HEADERS application.h FrameReadThread.h fftw_wrapper.hpp)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
@@ -53,7 +53,7 @@ fullyremove_impl(frame FRAMEModule.h)
 fullyremove_impl(Generated_tables kiak_table.h)
 fullyremove_impl(frame syncframes.h)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include)
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/fftw/api)
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS})
 
 SET(OPERATORS)
@@ -89,7 +89,7 @@ source_group(MOC FILES ${MOC_SOURCES})
 include_directories(fpo ifunc ifunc/comp4 ifunc/snprintf pk_ooi_o1 spo_soi spo_soi/test_app tpo upr_fpo upr_fpo/Random uvp)	
 add_executable(comappFrame WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comappFrame.rc)
 target_link_libraries (comappFrame ${Boost_LIBRARIES} socket_rpc unmbase_32.lib unmbkupi_32.lib unmbkoi_32.lib
-											  VISA32.lib unmkprm_32.lib frame_converter fm_o1_dll.lib)
+											  VISA32.lib unmkprm_32.lib frame_converter fm_o1_dll.lib fftw3.lib)
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
