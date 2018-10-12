@@ -2555,9 +2555,13 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	//создаем список файлов и вычисляем их количество
 	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*%1.q10").arg(REZIM), QDir::NoDotAndDotDot | QDir::Files);
 	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
+	
+	if (files.isEmpty())
+	{
+		toProtocol(QString("Ошибка: кадров режима %1 нет в данной папке.").arg(REZIM));
+		return LOGIC_ERROR;
+	}
 	fThreshold = double(1) / (double(2) * double(end));
-	
-	
 	QByteArray g_ba;
 	QString err_str = "";
 	readGMatrix(GAS, g_ba, err_str);
