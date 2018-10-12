@@ -223,10 +223,17 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 		bool is_shpk = vci->type.contains("SPK");
 
 		QByteArray header;
-		QVector<quint16> et_vect;
-		if (!BKOIMath::fileQ10ToWordVect(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_vect))
+		VideoCadrInfo et_inf;
+		if (!BKOIMath::fileQ10ToVideoInf(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_inf))
 		{
 			toProtocol(QString("Ошибка чтения файла %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
+			res = OTHER_FAILURE;
+			continue;
+		}
+
+		if (vci->array_video.size() != et_inf.array_video.size())
+		{
+			toProtocol("Размер информации в кадре и в эталоне не совпадает.");
 			res = OTHER_FAILURE;
 			continue;
 		}
@@ -237,8 +244,8 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 		//if (vci->compression)   !!!!!!!
 		{
 			//подсчет и замена запрещенного числа 1023(при сжатии запрещено, т.к. окончания информации считается)
-			int count_1023 = std::count(et_vect.begin(), et_vect.end(), 1023);
-			std::replace(et_vect.begin(), et_vect.end(), 1023, 1022);
+			int count_1023 = std::count(et_inf.array_video.begin(), et_inf.array_video.end(), 1023);
+			std::replace(et_inf.array_video.begin(), et_inf.array_video.end(), 1023, 1022);
 			if (count_1023)
 				ret_str += QString("количество отсчетов со значением 1023 для эталонного кадра(с сжатием) %1\n").arg(count_1023);
 		}
@@ -259,7 +266,7 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 		{
 			if (!vci->mask[i])
 			{
-				quint16 et = et_vect[i];
+				quint16 et = et_inf.array_video[i];
 				quint16 val = vci->array_video[i];
 				err_count += (et != val);
 			}
@@ -278,6 +285,134 @@ int MApplication::POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK,
 	return res;
 }
 
+int MApplication::KONTROL_SP_TEST_BKOI(QString IMYA_DIR, QString REZHIM,
+	int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT)
+{
+
+	if (REZHIM.isEmpty() || (REZHIM == "ВТФ"))
+		throw std::logic_error("Режим приема МКПА не ПИ15 и не ПИ8. "
+		"Контроль невозможен.");
+
+	int res = SUCCESS;
+	int must_miss = 1;
+	QString cur_mode = "";
+	int frame_count = 0;
+	QList<int> par_rez = FrameParams().getParams().value(REZHIM, QList<int>());
+
+	
+
+	if ((STR_NACH > STR_KON) || (STR_NACH < par_rez[2]) || (STR_KON > par_rez[2] + par_rez[3] - 1))
+		throw std::logic_error((QString("Ошибка: номера строк не соотвествуют режиму приема. ") +
+		"Заданные - нач. %1 кон. %2 , требуемые - нач. %3 кон. %4")
+		.arg(STR_NACH)
+		.arg(STR_KON)
+		.arg(par_rez[2])
+		.arg(par_rez[2] + par_rez[3] - 1)
+		.toStdString());
+	if ((TAKT >= (par_rez[5] + par_rez[4] - 1)) || (TAKT < 0))
+		throw std::logic_error((QString("Параметр смещения %1 не соотвествует допустимому ") +
+		"диапазону от 0 до %2 ").arg(TAKT).arg(par_rez[5] + par_rez[4] - 1).toStdString());
+
+	if (ETALON1.isEmpty())
+		throw std::logic_error("Ошибка: массив эталонов пуст");
+
+	int cur_CHBN = 0, five_errors_byte = 0, bytes_in_str = par_rez[1];
+
+	if (!FrameConverter::checkDirPath(IMYA_DIR))
+		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
+
+	QDir dir(IMYA_DIR);
+	int frame_num = 0;
+	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"),
+		QDir::NoDotAndDotDot | QDir::Files)
+		)
+	{
+		frame_num++;
+		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
+		if (!file.open(QIODevice::ReadOnly))
+		{
+			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
+			continue;
+		}
+
+		QByteArray ba = file.readAll();
+		file.close();
+
+		if (ba.isEmpty())
+			throw std::logic_error(QString("Ошибка: открытия файла %1").arg(f_name).toLocal8Bit());
+
+		QByteArray vals;
+
+
+		for (int j = STR_NACH; j < STR_KON + 1; ++j)
+			vals += ba.mid(j * par_rez[1] + par_rez[4] - 1 + ((j == 0) ? TAKT : 0), par_rez[5]);
+
+		int ind = TAKT, et_ind = 0;
+		for (auto itr(vals.begin()), end(vals.end()); itr != end; ++itr, ++ind, ++et_ind)
+		{
+			if (ind == par_rez[5])
+				ind = 0;
+
+			if (et_ind == ETALON1.count())
+				et_ind = 0;
+
+			std::bitset<8> val = *itr;
+			std::bitset<8> et = BYTE(ETALON1[et_ind].toUInt());
+			int tmp = (et ^ val).count();
+			if (tmp)
+			{
+				cur_CHBN += tmp;
+
+				if (five_errors_byte++ < 10)
+					toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 "\
+					"эталон(№%5) 0x%6 несовпадение бит данных")
+					.arg(frame_num)
+					.arg(int(std::distance(vals.begin(), itr) / par_rez[1]) + 2)
+					.arg(ind + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0'))
+					.arg(et_ind)
+					.arg(et.to_ulong(), 2, 16, QChar('0'))
+					);
+			}
+		}
+	}
+
+	if (cur_CHBN > CHBN)
+		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 вместо %2)")
+		.arg(cur_CHBN)
+		.arg(CHBN).toStdString().c_str());
+
+	return res;
+}
+
+int MApplication::KONTROL_SP_TEST_BKOI_FAJL(QString IMYA_DIR, QString REZHIM,
+	int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT)
+{
+	int res = SUCCESS;
+
+	if (IMYA_FAJLA.isEmpty())
+		throw std::logic_error("Ошибка: пустое имя файла");
+
+	QString path = QString("%1/%2").arg(QCoreApplication::applicationDirPath())\
+		.arg(IMYA_FAJLA);
+	QFile file(path);
+	if (!file.exists())
+		throw std::logic_error("Ошибка: файл не существует");
+
+	if (!file.open(QIODevice::ReadOnly))
+		throw std::logic_error("Ошибка открытия файла");
+
+	if (file.size() > 0xA00000)
+		throw std::logic_error("Ошибка: размер файла эталона не может превышать"
+		" 10 мегабайт");
+	QByteArray ba = file.readAll();
+	file.close();
+
+	QVariantList vals;
+	std::copy(ba.begin(), ba.end(), std::back_inserter(vals));
+
+	return KONTROL_SP_TEST_BKOI(IMYA_DIR, REZHIM, STR_NACH,
+		STR_KON, CHBN, vals, TAKT);
+}
 
 int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 {
