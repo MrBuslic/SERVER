@@ -8,7 +8,7 @@
 BAO_Listener::BAO_Listener(MonitorServicesInterface* _pService)
 	: MonitorServicesConsumer(_pService),
 	work_bao(QCoreApplication::applicationDirPath() + "/work_BAO.ini"), flag_control_BAO(false), warm_BAO(false)
-//	list_work_bao("work", "BAO")
+
 {
 	time_SHPK = new QTimer();
 	time_UPK = new QTimer();
@@ -18,8 +18,6 @@ BAO_Listener::BAO_Listener(MonitorServicesInterface* _pService)
 	connect(this, SIGNAL(time_start_UPK(int)), time_UPK, SLOT(start(int)));
 	connect(this, SIGNAL(time_stop_SHPK()), time_SHPK, SLOT(stop()));
 	connect(this, SIGNAL(time_stop_UPK()), time_UPK, SLOT(stop()));
-
-//	read_work_bao();
 }
 
 
@@ -30,7 +28,7 @@ void BAO_Listener::Commit(const OMNI_msg& mko_msg)
 
 	if (((mko_msg.addr == BAO_ADDR) &&
 		(mko_msg.saddr == BAO_SADDR)) &&
-		(!mko_msg.receive))
+		(!mko_msg.receive) && (mko_msg.swd == 0x8000))
 	{
 		if (mko_msg.words[0] == SZK_1)
 		{
@@ -42,8 +40,6 @@ void BAO_Listener::Commit(const OMNI_msg& mko_msg)
 			pService->SetBAOData("SZK", SZK);
 			open_SZK = false;
 		}
-			//emit connect_BAO("SZK", SZK);
-			//QString str = QString().setNum(SZK++);
 		if ((mko_msg.words[0] == turret_SHPK_1) || (mko_msg.words[0] == turret_SHPK_2))
 		{
 			turret_SHPK++;
@@ -70,22 +66,21 @@ void BAO_Listener::Commit(const OMNI_msg& mko_msg)
 			pService->SetBAOData("USD_SHPK", USD_SHPK);
 		}
 	}
-	if ((mko_msg.addr == 14) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == time_SHPK_1))
+	if ((mko_msg.addr == 14) && (mko_msg.swd == 0x7000) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == time_SHPK_1))
 	{
 		emit time_start_SHPK(60000);
-		
 	}
-	if (((mko_msg.addr == 14) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == 0x0002)) ||
-		((mko_msg.addr == 4) && (mko_msg.saddr == 28) && (!mko_msg.receive) && ((mko_msg.words[0] == 0x3001) || (mko_msg.words[0] == 0x3020))))
+	if (((mko_msg.addr == 14) && (mko_msg.swd == 0x7000) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == 0x0002)) ||
+		((mko_msg.addr == 4) && (mko_msg.swd == 0x2000) && (mko_msg.saddr == 28) && (!mko_msg.receive) && ((mko_msg.words[0] == 0x3001) || (mko_msg.words[0] == 0x3020))))
 	{
 		emit time_stop_SHPK();
 	}
-	if ((mko_msg.addr == 15) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == time_UPK_1))
+	if ((mko_msg.addr == 15) && (mko_msg.swd == 0x7800) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == time_UPK_1))
 	{
 		emit time_start_UPK(60000);
 	}
-	if (((mko_msg.addr == 15) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == 0x0002)) ||
-		((mko_msg.addr == 4) && (mko_msg.saddr == 28) && (!mko_msg.receive) && ((mko_msg.words[0] == 0x3002) || (mko_msg.words[0] == 0x3020))))
+	if (((mko_msg.addr == 15) && (mko_msg.swd == 0x7800) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == 0x0002)) ||
+		((mko_msg.addr == 4) && (mko_msg.swd == 0x2000) && (mko_msg.saddr == 28) && (!mko_msg.receive) && ((mko_msg.words[0] == 0x3002) || (mko_msg.words[0] == 0x3020))))
 	{
 		emit time_stop_UPK();
 	}
@@ -105,26 +100,8 @@ void BAO_Listener::time_work_UPK()
 
 BAO_Listener::~BAO_Listener()
 {
-//	write_work_bao();
+
 }
-
-/*void BAO_Listener::write_work_bao()
-{
-	QSettings list_work_bao(work_bao, QSettings::IniFormat);
-	list_work_bao.remove("");
-	list_work_bao.beginGroup("");
-	list_work_bao.setValue("SZK", SZK);
-	list_work_bao.setValue("open_SZK", open_SZK);
-	list_work_bao.setValue("turret_SHPK", turret_SHPK);
-	list_work_bao.setValue("turret_UPK", turret_UPK);
-	list_work_bao.setValue("OF_SHPK", OF_SHPK);
-	list_work_bao.setValue("OF_UPK", OF_UPK);
-	list_work_bao.setValue("USD_SHPK", USD_SHPK);
-	list_work_bao.setValue("t_SHPK", t_SHPK);  
-	list_work_bao.setValue("t_UPK", t_UPK); 
-	list_work_bao.endGroup();
-}*/
-
 void BAO_Listener::read_work_bao()
 {
 //	work_bao = QCoreApplication::applicationDirPath() + "/work_BAO.ini";
