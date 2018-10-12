@@ -28,7 +28,7 @@ void BAO_Listener::Commit(const OMNI_msg& mko_msg)
 
 	if (((mko_msg.addr == BAO_ADDR) &&
 		(mko_msg.saddr == BAO_SADDR)) &&
-		(!mko_msg.receive))
+		(!mko_msg.receive) && (mko_msg.swd == 0x8000))
 	{
 		if (mko_msg.words[0] == SZK_1)
 		{
