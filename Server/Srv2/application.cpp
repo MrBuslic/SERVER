@@ -361,7 +361,7 @@ void MApplication::keepClientAlive(int& _code)
 
 void MApplication::newPI8datas(QVariant new_data)
 {
-
+	SFRAMEModule::Instance().new_mt_data(new_data.toByteArray());
 }
 
 void MApplication::TestModules(QVariantList modules)

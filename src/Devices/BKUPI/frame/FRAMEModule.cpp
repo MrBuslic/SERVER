@@ -34,6 +34,7 @@ void FRAMEModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
 {
 	dev_map[i] = boost::dynamic_pointer_cast<OLSModuleDevice, HWDevice>(_dev);
 	dev_map[i]->frame_init();
+	frame_thread->set_ols(i, dev_map[i]);
 }
 
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
@@ -479,7 +480,7 @@ void FrameThread::new_mt_data(QByteArray new_data)
 		mt_data.append(new_data);
 		SRPCSignalClass::Instance().toLog(QString("new mt data: %1. full size: %2").arg(new_data.size()).arg(mt_data.size()));
 	}
-	if (!this->isRunning() && (mt_data.size() > 2000))
+	if (!this->isRunning() && (mt_data.size() > 10000))
 	{
 		set_mt_flag(true);
 		start();
@@ -530,7 +531,7 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 			}
 			for (int i = 0; i < bytes_in_str; i++)
 				for (int j = 0; j < 8; j++)
-					if (str_arr[i] & (1 << j))
+					if (static_cast<unsigned char>(str_arr[i]) & (1 << j))
 						chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i * 8 + j));
 
 		}
