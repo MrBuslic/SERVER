@@ -531,7 +531,7 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 			}
 			for (int i = 0; i < bytes_in_str; i++)
 				for (int j = 0; j < 8; j++)
-					if (static_cast<unsigned char>(str_arr[i]) & (1 << j))
+					if (static_cast<unsigned char>(str_arr[i]) & (1 << (7-j)))
 						chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i * 8 + j));
 
 		}
