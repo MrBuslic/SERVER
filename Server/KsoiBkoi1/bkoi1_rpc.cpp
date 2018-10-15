@@ -738,6 +738,38 @@ int RPC_bkoi1_SLOT_Object::POBIT_SRAVN_FAJLY_BKOI(QString IMYA_FAJLA1, QString I
 	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished POBIT_SRAVN_FAJLY_BKOI");
 	return res.toInt();
 }
+int RPC_bkoi1_SLOT_Object::KONTROL_SP_TEST_BKOI(QString IMYA_DIR, QString REZHIM, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_DIR);
+	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(STR_NACH);
+	tmp_list << QVariant(STR_KON);
+	tmp_list << QVariant(CHBN);
+	tmp_list << QVariant(ETALON1);
+	tmp_list << QVariant(TAKT);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call KONTROL_SP_TEST_BKOI");
+	dynamic_call("KONTROL_SP_TEST_BKOI(QString, QString, int, int, int, QVariantList, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished KONTROL_SP_TEST_BKOI");
+	return res.toInt();
+}
+int RPC_bkoi1_SLOT_Object::KONTROL_SP_TEST_BKOI_FAJL(QString IMYA_DIR, QString REZHIM, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_DIR);
+	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(STR_NACH);
+	tmp_list << QVariant(STR_KON);
+	tmp_list << QVariant(CHBN);
+	tmp_list << QVariant(IMYA_FAJLA);
+	tmp_list << QVariant(TAKT);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call KONTROL_SP_TEST_BKOI_FAJL");
+	dynamic_call("KONTROL_SP_TEST_BKOI_FAJL(QString, QString, int, int, int, QString, int)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished KONTROL_SP_TEST_BKOI_FAJL");
+	return res.toInt();
+}
 int RPC_bkoi1_SLOT_Object::REZHIM_PRIYOM_BKOI(QString REZHIM)
 {
 	if(!connected) return 1;

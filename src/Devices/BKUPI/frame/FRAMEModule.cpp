@@ -34,6 +34,7 @@ void FRAMEModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
 {
 	dev_map[i] = boost::dynamic_pointer_cast<OLSModuleDevice, HWDevice>(_dev);
 	dev_map[i]->frame_init();
+	frame_thread->set_ols(i, dev_map[i]);
 }
 
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
@@ -212,6 +213,7 @@ void FRAMEModule::stop_imit()
 {
   frame_thread->turn_off();
   frame_thread->wait();
+  set_mt_flag(false);
  	running = false;
 	//dev_map[0]->stop_ols(GENERATOR);
 	//dev_map[1]->stop_ols(GENERATOR);
@@ -471,6 +473,21 @@ void FrameThread::turn_off()
   on = false;
 }
 
+void FrameThread::new_mt_data(QByteArray new_data)
+{
+	{
+		QMutexLocker lock(&mt_mutex);
+		mt_data.append(new_data);
+		SRPCSignalClass::Instance().toLog(QString("new mt data: %1. full size: %2").arg(new_data.size()).arg(mt_data.size()));
+	}
+	if (!this->isRunning() && (mt_data.size() > 10000))
+	{
+		set_mt_flag(true);
+		start();
+		turn_on();
+	}
+}
+
 void FrameThread::set_channels(int i, const Chan_group& chan_group)
 {
 	SErrorLog::Instance().writeln("set_channels begin");
@@ -499,6 +516,23 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 		int bytes_in_str = params[1] + params[26];
 		if (mt_flag)
 		{
+			QByteArray str_arr;
+			{
+				QMutexLocker lock(&mt_mutex);
+
+				if (mt_data.size() < bytes_in_str)
+				{
+					turn_off();
+					return;
+				}
+				str_arr = mt_data.left(bytes_in_str);
+				mt_data.remove(0, bytes_in_str);
+				SRPCSignalClass::Instance().toLog(QString("mt_data left %1").arg(mt_data.size()));
+			}
+			for (int i = 0; i < bytes_in_str; i++)
+				for (int j = 0; j < 8; j++)
+					if (static_cast<unsigned char>(str_arr[i]) & (1 << j))
+						chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i * 8 + j));
 
 		}
 		else

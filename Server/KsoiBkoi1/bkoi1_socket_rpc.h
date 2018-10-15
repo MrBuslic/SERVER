@@ -142,6 +142,8 @@ public:
 	QVariant KONTROL_SI_SPO_BO(QVariantList& _values);
 	QVariant SRAVN_SI_BKOI(QVariantList& _values);
 	QVariant POBIT_SRAVN_FAJLY_BKOI(QVariantList& _values);
+	QVariant KONTROL_SP_TEST_BKOI(QVariantList& _values);
+	QVariant KONTROL_SP_TEST_BKOI_FAJL(QVariantList& _values);
 	QVariant REZHIM_PRIYOM_BKOI(QVariantList& _values);
 	QVariant ZAPUSK_PRIYOM_BKOI(QVariantList& _values);
 	QVariant VYGRUZKA_PRIYOM_BKOI(QVariantList& _values);

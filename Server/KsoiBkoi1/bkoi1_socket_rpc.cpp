@@ -105,6 +105,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_SI_SPO_BO(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_SI_SPO_BO;
 		operators_map["SRAVN_SI_BKOI(QString, QString)"] = &Socket_RPC_SLOT_Object::SRAVN_SI_BKOI;
 		operators_map["POBIT_SRAVN_FAJLY_BKOI(QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_BKOI;
+		operators_map["KONTROL_SP_TEST_BKOI(QString, QString, int, int, int, QVariantList, int)"] = &Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI;
+		operators_map["KONTROL_SP_TEST_BKOI_FAJL(QString, QString, int, int, int, QString, int)"] = &Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI_FAJL;
 		operators_map["REZHIM_PRIYOM_BKOI(QString)"] = &Socket_RPC_SLOT_Object::REZHIM_PRIYOM_BKOI;
 		operators_map["ZAPUSK_PRIYOM_BKOI(QString, int)"] = &Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_BKOI;
 		operators_map["VYGRUZKA_PRIYOM_BKOI(QString)"] = &Socket_RPC_SLOT_Object::VYGRUZKA_PRIYOM_BKOI;
@@ -1185,6 +1187,56 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString IMYA_FAJLA2 = _values.at(1).value<QString>();
 			int NOMER = _values.at(2).value<int>();
 			int res = app->POBIT_SRAVN_FAJLY_BKOI(IMYA_FAJLA1, IMYA_FAJLA2, NOMER);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_DIR = _values.at(0).value<QString>();
+			QString REZHIM = _values.at(1).value<QString>();
+			int STR_NACH = _values.at(2).value<int>();
+			int STR_KON = _values.at(3).value<int>();
+			int CHBN = _values.at(4).value<int>();
+			QVariantList ETALON1 = _values.at(5).value<QVariantList>();
+			int TAKT = _values.at(6).value<int>();
+			int res = app->KONTROL_SP_TEST_BKOI(IMYA_DIR, REZHIM, STR_NACH, STR_KON, CHBN, ETALON1, TAKT);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI_FAJL(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_DIR = _values.at(0).value<QString>();
+			QString REZHIM = _values.at(1).value<QString>();
+			int STR_NACH = _values.at(2).value<int>();
+			int STR_KON = _values.at(3).value<int>();
+			int CHBN = _values.at(4).value<int>();
+			QString IMYA_FAJLA = _values.at(5).value<QString>();
+			int TAKT = _values.at(6).value<int>();
+			int res = app->KONTROL_SP_TEST_BKOI_FAJL(IMYA_DIR, REZHIM, STR_NACH, STR_KON, CHBN, IMYA_FAJLA, TAKT);
 			return res;
 		}
 		catch(std::exception &err)

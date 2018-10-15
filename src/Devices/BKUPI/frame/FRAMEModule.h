@@ -119,18 +119,11 @@ public:
 	void set_mt_flag(bool flag)
 	{
 		mt_flag = flag;
+		if (!flag)
+			mt_data = QByteArray();
 	}
 public slots:
-	void new_my_data(QByteArray new_data)
-	{
-		QMutexLocker lock(&mt_mutex);
-		mt_data.append(new_data);
-		if (!this->isRunning() && (mt_data.size() > 2000))
-		{
-			start();
-			turn_on();
-		}
-	}
+	void new_mt_data(QByteArray new_data);
 public:
 	//Кадровый мьютекс
 	QMutex frame_mutex;
@@ -295,6 +288,11 @@ public:
 	void set_mt_flag(bool flag)
 	{
 		frame_thread->set_mt_flag(flag);
+	}
+
+	void new_mt_data(QByteArray new_data)
+	{
+		frame_thread->new_mt_data(new_data);
 	}
 	///Режим
 	QString rezh;
