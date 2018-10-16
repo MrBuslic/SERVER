@@ -2710,7 +2710,11 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	toProtocol("Сравниваем МО");
 	QString tmpET_fname = QString("%1/MO_%2.map").arg(IMYA_DIR1).arg(REZIM);
 	QFile fileMOET(tmpET_fname);
-	fileMOET.open(QIODevice::ReadOnly);
+	if (!fileMOET.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка открытия файла МО в папке %1").arg(IMYA_DIR1));
+		return LOGIC_ERROR;
+	}
 	QDataStream inMOET(&fileMOET);
 	inMOET.setByteOrder(QDataStream::LittleEndian);
 	inMOET.setFloatingPointPrecision(QDataStream::SinglePrecision);
@@ -2721,19 +2725,23 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	int MOerr = 0, SKOerr = 0, DEADerr = 0;
 	QString tmp_fname = QString("%1/MO_%2.map").arg(IMYA_DIR2).arg(REZIM);
 	QFile fileMO(tmp_fname);
-	fileMO.open(QIODevice::ReadOnly);
+	if (!fileMO.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка открытия файла МО в папке %1").arg(IMYA_DIR2));
+		return LOGIC_ERROR;
+	}
 	QDataStream inMO(&fileMO);
 	inMO.setByteOrder(QDataStream::LittleEndian);
 	inMO.setFloatingPointPrecision(QDataStream::SinglePrecision);
 	inMO >> col_count;
 	inMO >> str_count;
 
-		if ((col_countET != col_count) || (str_countET != str_count))
-		{
-			toProtocol("Размеры файлов МО не совпадают");
-			return 1;
-		}
-		float valET, val;
+	if ((col_countET != col_count) || (str_countET != str_count))
+	{
+		toProtocol("Размеры файлов МО не совпадают");
+		return 1;
+	}
+	float valET, val;
 	while (!inMO.atEnd())
 	{
 		inMO >> val;
@@ -2741,7 +2749,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 		if (qFabs(val - valET) > MO)
 			MOerr++;
 	}
-		toProtocol(QString("Количество ошибок сравнения МО равно %1").arg(MOerr));
+	toProtocol(QString("Количество ошибок сравнения МО равно %1").arg(MOerr));
 
 	fileMO.close();
 	fileMOET.close();
@@ -2750,7 +2758,11 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	toProtocol("Сравниваем СКО");
 	QString skoET_fname = QString("%1/SKO_%2.map").arg(IMYA_DIR1).arg(REZIM);
 	QFile fileSKOET(skoET_fname);
-	fileSKOET.open(QIODevice::ReadOnly);
+	if (!fileSKOET.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка открытия файла СКО в папке %1").arg(IMYA_DIR1));
+		return LOGIC_ERROR;
+	}
 	QDataStream inSKOET(&fileSKOET);
 	inSKOET.setByteOrder(QDataStream::LittleEndian);
 	inSKOET.setFloatingPointPrecision(QDataStream::SinglePrecision);
@@ -2760,7 +2772,11 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 
 	QString sko_fname = QString("%1/SKO_%2.map").arg(IMYA_DIR2).arg(REZIM);
 	QFile fileSKO(sko_fname);
-	fileSKO.open(QIODevice::ReadOnly);
+	if (!fileSKO.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка открытия файла СКО в папке %1").arg(IMYA_DIR2));
+		return LOGIC_ERROR;
+	}
 	QDataStream inSKO(&fileSKO);
 	inSKO.setByteOrder(QDataStream::LittleEndian);
 	inSKO.setFloatingPointPrecision(QDataStream::SinglePrecision);
@@ -2781,64 +2797,72 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 			SKOerr++;
 	}
 
-		toProtocol(QString("Количество ошибок сравнения СКО равно %1").arg(SKOerr));
+	toProtocol(QString("Количество ошибок сравнения СКО равно %1").arg(SKOerr));
 
-		fileSKO.close();
-		fileSKOET.close();
+	fileSKO.close();
+	fileSKOET.close();
 
 
-		toProtocol("Сравниваем массивы мёртвых пикселей");
-		QString deadET_fname = QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR1).arg(REZIM);
-		QFile filedeadET(deadET_fname);
-		filedeadET.open(QIODevice::ReadOnly);
-		QDataStream indeadET(&filedeadET);
-		indeadET.setByteOrder(QDataStream::LittleEndian);
-		indeadET.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	toProtocol("Сравниваем массивы мёртвых пикселей");
+	QString deadET_fname = QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR1).arg(REZIM);
+	QFile filedeadET(deadET_fname);
+	if (!filedeadET.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка открытия файла Мёртвых пикселей в папке %1").arg(IMYA_DIR1));
+		return LOGIC_ERROR;
+	}
+	QDataStream indeadET(&filedeadET);
+	indeadET.setByteOrder(QDataStream::LittleEndian);
+	indeadET.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	indeadET >> tmpb;
+	indeadET >> col_countET;
+	indeadET >> str_countET;
+	for (int i = 0; i < 39; ++i)
+	{
 		indeadET >> tmpb;
-		indeadET >> col_countET;
-		indeadET >> str_countET;
-		for (int i = 0; i < 39; ++i)
-		{
-			indeadET >> tmpb;
-		}
+	}
 
 
-		QString dead_fname = QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR2).arg(REZIM);
-		QFile filedead(dead_fname);
-		filedead.open(QIODevice::ReadOnly);
-		QDataStream indead(&filedead);
-		indead.setByteOrder(QDataStream::LittleEndian);
-		indead.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	QString dead_fname = QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR2).arg(REZIM);
+	QFile filedead(dead_fname);
+	if (!filedead.open(QIODevice::ReadOnly))
+	{
+		toProtocol(QString("Ошибка открытия файла Мёртвых пикселей в папке %1").arg(IMYA_DIR2));
+		return LOGIC_ERROR;
+	}
+	QDataStream indead(&filedead);
+	indead.setByteOrder(QDataStream::LittleEndian);
+	indead.setFloatingPointPrecision(QDataStream::SinglePrecision);
+	indead >> tmpb;
+	indead >> col_count;
+	indead >> str_count;
+	for (int i = 0; i < 39; ++i)
+	{
 		indead >> tmpb;
-		indead >> col_count;
-		indead >> str_count;
-		for (int i = 0; i < 39; ++i)
-		{
-			indead >> tmpb;
-		}
+	}
 
 
-		if ((col_countET != col_count) || (str_countET != str_count))
-		{
-			toProtocol("Размеры файлов мёртвых пикселей не совпадают");
-			return 1;
-		}
-		float deadvalET, deadval;
-		while (!indead.atEnd())
-		{
-			indead >> deadval;
-			indeadET >> deadvalET;
-			if (deadvalET != deadval)
-				DEADerr++;
-		}
+	if ((col_countET != col_count) || (str_countET != str_count))
+	{
+		toProtocol("Размеры файлов мёртвых пикселей не совпадают");
+		return 1;
+	}
+	float deadvalET, deadval;
+	while (!indead.atEnd())
+	{
+		indead >> deadval;
+		indeadET >> deadvalET;
+		if (deadvalET != deadval)
+			DEADerr++;
+	}
 
-		toProtocol(QString("Количество ошибок сравнения мёртвых пикселей равно %1").arg(DEADerr));
+	toProtocol(QString("Количество ошибок сравнения мёртвых пикселей равно %1").arg(DEADerr));
 
-		filedead.close();
-		filedeadET.close();
+	filedead.close();
+	filedeadET.close();
 
 
-	return ((MOerr == 0)&&(SKOerr == 0)&&(DEADerr == 0)) ? SUCCESS : LOGIC_ERROR;
+	return ((MOerr == 0) && (SKOerr == 0) && (DEADerr == 0)) ? SUCCESS : LOGIC_ERROR;
 
 }
 
