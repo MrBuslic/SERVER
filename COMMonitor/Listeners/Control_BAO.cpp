@@ -26,19 +26,19 @@ void BAO_Listener::Commit(const OMNI_msg& mko_msg)
 	if (!flag_control_BAO)
 		return;
 
-	if (((mko_msg.addr == BAO_ADDR) &&
-		(mko_msg.saddr == BAO_SADDR)) &&
+	if ((mko_msg.addr == BAO_ADDR) &&
+		(mko_msg.saddr == BAO_SADDR) &&
 		(!mko_msg.receive) && (mko_msg.swd == 0x8000))
 	{
 		if (mko_msg.words[0] == SZK_1)
 		{
 			open_SZK = true;
 		}
-		if ((open_SZK == true) || (mko_msg.words[0] == SZK_2))
+		if ((open_SZK == true) && (mko_msg.words[0] == SZK_2))
 		{
 			SZK++;
-			pService->SetBAOData("SZK", SZK);
 			open_SZK = false;
+			pService->SetBAOData("SZK", SZK);
 		}
 		if ((mko_msg.words[0] == turret_SHPK_1) || (mko_msg.words[0] == turret_SHPK_2))
 		{
