@@ -26,14 +26,14 @@ include_directories(${Qt5Widgets_INCLUDES})
 
 
 SET(SERV_SOURCES main.cpp application.cpp)
-SET(SERV_HEADERS application.h FrameReadThread.h fftw_wrapper.hpp)
+SET(SERV_HEADERS application.h FrameReadThread.h fftw_wrapper.hpp fft_classes.hpp frame_modes.hpp)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
 SET(SOURCES ../../COMMonitor/UKP/ukp_data.cpp ../../COMMonitor/UKP/ukp_receiver.cpp)
 SET(HEADERS ../../COMMonitor/UKP/ukp_data.h ../../COMMonitor/UKP/ukp_receiver.h)
 
-ADD_KPA_COMPONENTS(PUOP Operators frameSrvImpl KPRM Generated_tables CRC  
+ADD_KPA_COMPONENTS(PUOP Operators frameSrvImpl KPRM Generated_tables CRC
  MBASE frame Settings bu_arrays ResMgr Tools MBKUPI)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comappFrame_socket_rpc.h
@@ -86,7 +86,7 @@ source_group(_Devices FILES ${DEVICES})
 source_group(_Omnibus FILES ${OMNIBUS_FILES})
 source_group(MOC FILES ${MOC_SOURCES})
 
-include_directories(fpo ifunc ifunc/comp4 ifunc/snprintf pk_ooi_o1 spo_soi spo_soi/test_app tpo upr_fpo upr_fpo/Random uvp)	
+include_directories(fpo ifunc ifunc/comp4 ifunc/snprintf pk_ooi_o1 spo_soi spo_soi/test_app tpo upr_fpo upr_fpo/Random uvp)
 add_executable(comappFrame WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comappFrame.rc)
 target_link_libraries (comappFrame ${Boost_LIBRARIES} socket_rpc unmbase_32.lib unmbkupi_32.lib unmbkoi_32.lib
 											  VISA32.lib unmkprm_32.lib frame_converter fm_o1_dll.lib fftw3.lib)
