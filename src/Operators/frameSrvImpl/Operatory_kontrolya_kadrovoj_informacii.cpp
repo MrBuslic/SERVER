@@ -2582,8 +2582,11 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
 		QByteArray h_ba;
 		VideoCadrInfo w_inf;
-		BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
-
+		if(!BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf))
+		{
+			toProtocol(QString("Ошибка чтения файла %1\n").arg(tmp_fname));
+			return LOGIC_ERROR;
+		}
 
 		for (int j = 0; j < w_inf.kadr_number; j++)
 		{
@@ -3391,8 +3394,12 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 			const QString& tmp_fname = files.at(i);
 			QByteArray h_ba;
 			VideoCadrInfo w_inf;
-			BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
-
+			
+			if(!BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf))
+			{
+				toProtocol(QString("Ошибка чтения файла %1\n").arg(tmp_fname));
+				return LOGIC_ERROR;
+			}
 
 			for (int j = 0; j < w_inf.kadr_number; j++)
 			{
@@ -3450,8 +3457,11 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 		const QString& tmp_fname = files.at(i);
 		QByteArray h_ba;
 		VideoCadrInfo w_inf;
-		BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf);
-
+		if(!BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf))
+		{
+			toProtocol(QString("Ошибка чтения файла %1\n").arg(tmp_fname));
+			return LOGIC_ERROR;
+		}
 
 		for (int j = 0; j < w_inf.kadr_number; j++)
 		{
