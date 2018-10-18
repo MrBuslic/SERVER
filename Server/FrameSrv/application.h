@@ -18,6 +18,7 @@
 #include "Counters.hpp"
 #include "FrameReadThread.h"
 #include "../Srv1/comapp1_rpc.h"
+#include "Perv_obr.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
@@ -317,6 +318,7 @@ public slots:
 	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
 	int POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS);
 	int SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL);
+	int PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_DIR, QString REZHIM, QString IMYA_VYX_DIR);
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI);

@@ -2169,6 +2169,27 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
 	return res;
 }
 
+int MApplication::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_DIR, QString REZHIM, QString IMYA_VYX_DIR)
+{
+	int res = SUCCESS;
+	if (REZHIM == "УПК")
+		REZHIM = "UPK";
+	if (REZHIM == "ШПК")
+		REZHIM = "SHPK";
+	if (!FrameConverter::checkDirPath(IMYA_VX_DIR))
+		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_VX_DIR).toLocal8Bit());
+	if (REZHIM == "")
+		throw std::logic_error(QString("Ошибка: режим не задан").toLocal8Bit());
+	if (IMYA_VYX_DIR == "")
+		IMYA_VYX_DIR = IMYA_VX_DIR;
+
+	Perv_obr obr(IMYA_VX_DIR, REZHIM, IMYA_VYX_DIR);
+	//obr.calc();
+	obr.CadrToQ10();
+
+	return res;
+}
+
 bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 {
 	err.clear();
