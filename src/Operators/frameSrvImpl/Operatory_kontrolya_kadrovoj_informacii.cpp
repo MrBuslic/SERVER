@@ -3338,7 +3338,7 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 		if (avg_file_sig != frames_sig)
 			throw std::exception("Invalid cache file");
 
-		toProtocol("Загрузка рассчитанного среднего кадра");
+		toProtocol("Загрузка предрассчитанного среднего кадра");
 		QFile in_file(avg_file_name);
 		in_file.open(QIODevice::ReadOnly);
 		if (in_file.size() != TMP_SRED.size() * sizeof(double))
@@ -3505,7 +3505,7 @@ int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QStr
 			LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
 
 		Spectrum s1(QString("%1/fft_%2.bin").arg(IMYA_DIR1).arg(frame_mode->name));
-		Spectrum s2(QString("%1/fft_%2.bin").arg(IMYA_DIR1).arg(frame_mode->name));
+		Spectrum s2(QString("%1/fft_%2.bin").arg(IMYA_DIR2).arg(frame_mode->name));
 
 		const double FREQ_EPSILON = 1E-3;
 		if (std::abs(s1.get_resolution() - s2.get_resolution()) > FREQ_EPSILON)
@@ -3518,10 +3518,12 @@ int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QStr
 		toProtocol(QString("Спектральная мощность в полосе (%1÷%2) Гц: серия 1 = %3, серия 2 = %4")\
 			.arg(MIN_CHAST, 0, 'g', 5)\
 			.arg(MAX_CHAST, 0, 'g', 5)\
-			.arg(s1_power, 0, 'f', 5)\
-			.arg(s2_power, 0, 'f', 5));
+			.arg(s1_power, 0, 'f', 10)\
+			.arg(s2_power, 0, 'f', 10));
 
-		return (std::abs((s1_power - s2_power) / (s1_power * 100.)) < OTL) ? SUCCESS : LOGIC_ERROR;
+		double power_diff = std::abs((s1_power - s2_power) / s1_power * 100.);
+		toProtocol(QString("Разница мощности: %1%").arg(power_diff, 0, 'g', 3));
+		return (power_diff < OTL) ? SUCCESS : LOGIC_ERROR;
 	}
 	catch (const std::exception& e)
 	{
