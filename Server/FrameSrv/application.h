@@ -17,6 +17,8 @@
 
 #include "Counters.hpp"
 #include "FrameReadThread.h"
+#include "frame_modes.hpp"
+
 #include "../Srv1/comapp1_rpc.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
@@ -205,6 +207,8 @@ public slots:
 	 */
 	void toProtocol(const QString& message)
 	{
+		qDebug() << message;
+		std::cout << message.toStdString().c_str() << std::endl;
 		signalObj->toProtocol(message);
 	}
 

@@ -29,7 +29,7 @@ class BAO_Listener : public QObject, public MonitorListenerInterface , public Mo
 	static const int USD_SHPK_2 = 0x0A11;
 	static const int USD_SHPK_3 = 0x0A12;
 	static const int time_SHPK_1 = 0x0001;
-	static const int time_UPK_1 = 0x0002;
+	static const int time_UPK_1 = 0x0001;
 public:
 	BAO_Listener(MonitorServicesInterface* _pService);
 	~BAO_Listener();
