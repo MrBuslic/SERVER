@@ -2170,6 +2170,35 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
 	return res;
 }
 
+int MApplication::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, QString IMYA_VYX_DIR)
+{
+	int res = SUCCESS;
+	if (REZHIM == "УПК")
+		REZHIM = "UPK";
+	if (REZHIM == "ШПК")
+		REZHIM = "SHPK";
+	if (REZHIM == "ШПК")
+		REZHIM = "SHPK";
+
+	QFile f(IMYA_VX_FAIL);
+	if (!f.open(QIODevice::ReadOnly))
+		throw std::logic_error(QString("Ошибка: файл %1 не существует").arg(IMYA_VX_FAIL).toLocal8Bit());
+	f.close();
+	
+	if (REZHIM == "")
+		throw std::logic_error(QString("Ошибка: режим не задан").toLocal8Bit());
+	if (IMYA_VYX_DIR == "")
+		IMYA_VYX_DIR = IMYA_VX_FAIL;
+
+	Perv_obr obr(IMYA_VX_FAIL, REZHIM, IMYA_VYX_DIR);
+	//obr.calc();
+	QString processString = "";
+	if (!obr.CadrToQ10(processString))
+		res = LOGIC_ERROR;
+	toProtocol(IMYA_VX_FAIL + "\n" + processString);
+	return res;
+}
+
 bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 {
 	err.clear();
@@ -2715,10 +2744,10 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	QString tmpET_fname = QString("%1/MO_%2.map").arg(IMYA_DIR1).arg(REZIM);
 	QFile fileMOET(tmpET_fname);
 	if (!fileMOET.open(QIODevice::ReadOnly))
-	{
+		{
 		toProtocol(QString("Ошибка открытия файла МО в папке %1").arg(IMYA_DIR1));
 		return LOGIC_ERROR;
-	}
+		}
 	QDataStream inMOET(&fileMOET);
 	inMOET.setByteOrder(QDataStream::LittleEndian);
 	inMOET.setFloatingPointPrecision(QDataStream::SinglePrecision);
@@ -2729,11 +2758,11 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	int MOerr = 0, SKOerr = 0, DEADerr = 0;
 	QString tmp_fname = QString("%1/MO_%2.map").arg(IMYA_DIR2).arg(REZIM);
 	QFile fileMO(tmp_fname);
-	if (!fileMO.open(QIODevice::ReadOnly))
-	{
+	if(!fileMO.open(QIODevice::ReadOnly))
+		{	
 		toProtocol(QString("Ошибка открытия файла МО в папке %1").arg(IMYA_DIR2));
 		return LOGIC_ERROR;
-	}
+		}
 	QDataStream inMO(&fileMO);
 	inMO.setByteOrder(QDataStream::LittleEndian);
 	inMO.setFloatingPointPrecision(QDataStream::SinglePrecision);
@@ -2762,7 +2791,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	toProtocol("Сравниваем СКО");
 	QString skoET_fname = QString("%1/SKO_%2.map").arg(IMYA_DIR1).arg(REZIM);
 	QFile fileSKOET(skoET_fname);
-	if (!fileSKOET.open(QIODevice::ReadOnly))
+	if(!fileSKOET.open(QIODevice::ReadOnly))
 	{
 		toProtocol(QString("Ошибка открытия файла СКО в папке %1").arg(IMYA_DIR1));
 		return LOGIC_ERROR;
@@ -2776,7 +2805,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 
 	QString sko_fname = QString("%1/SKO_%2.map").arg(IMYA_DIR2).arg(REZIM);
 	QFile fileSKO(sko_fname);
-	if (!fileSKO.open(QIODevice::ReadOnly))
+	if(!fileSKO.open(QIODevice::ReadOnly))
 	{
 		toProtocol(QString("Ошибка открытия файла СКО в папке %1").arg(IMYA_DIR2));
 		return LOGIC_ERROR;
