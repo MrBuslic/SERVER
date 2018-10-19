@@ -88,6 +88,7 @@ protected:
 private slots:
 	void pause();
 	void setSuccess() { result_ = 0; }
+	void clearCommands() { command_numbers_.clear(); }
 
 signals:
 	void nexts();
