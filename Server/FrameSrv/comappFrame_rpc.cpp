@@ -1153,11 +1153,11 @@ int RPC_comappFrame_SLOT_Object::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString 
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished SRAVN_SPEKTR_SI_BAO");
 	return res.toInt();
 }
-int RPC_comappFrame_SLOT_Object::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_DIR, QString REZHIM, QString IMYA_VYX_DIR)
+int RPC_comappFrame_SLOT_Object::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, QString IMYA_VYX_DIR)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << QVariant(IMYA_VX_DIR);
+	tmp_list << QVariant(IMYA_VX_FAIL);
 	tmp_list << QVariant(REZHIM);
 	tmp_list << QVariant(IMYA_VYX_DIR);
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call PREOBRAZ_KIA_BAO_V_KU10");

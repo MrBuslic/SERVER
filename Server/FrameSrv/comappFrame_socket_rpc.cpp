@@ -2022,10 +2022,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
-			QString IMYA_VX_DIR = _values.at(0).value<QString>();
+			QString IMYA_VX_FAIL = _values.at(0).value<QString>();
 			QString REZHIM = _values.at(1).value<QString>();
 			QString IMYA_VYX_DIR = _values.at(2).value<QString>();
-			int res = app->PREOBRAZ_KIA_BAO_V_KU10(IMYA_VX_DIR, REZHIM, IMYA_VYX_DIR);
+			int res = app->PREOBRAZ_KIA_BAO_V_KU10(IMYA_VX_FAIL, REZHIM, IMYA_VYX_DIR);
 			return res;
 		}
 		catch(std::exception &err)
