@@ -95,11 +95,11 @@ public:
 		out_stream_csv.setRealNumberNotation(QTextStream::ScientificNotation);
 		out_stream_csv.setRealNumberPrecision(20);
 
-		out_stream_csv << "frequency;magnitude\r\n";
+		out_stream_csv << "frequency;magnitude\n";
 		int freq_count = 0;
 		for (auto itr = res_str.cbegin(), end(res_str.cend()); itr != end; ++itr, ++freq_count)
 		{
-			out_stream_csv << freq_count * freq_step << ";" << *itr << "\r\n";
+			out_stream_csv << freq_count * freq_step << ";" << *itr << "\n";
 		}
 		out_file_csv.close();
 	}
