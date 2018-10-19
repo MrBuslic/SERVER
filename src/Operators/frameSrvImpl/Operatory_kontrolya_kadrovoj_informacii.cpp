@@ -3,6 +3,7 @@
 #include "msg_data.h"
 #include "fftw_wrapper.hpp"
 #include "fft_classes.hpp"
+#include <cadr_converter.h>
 #include <omp.h>
 
 void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& N)
@@ -2172,31 +2173,10 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
 
 int MApplication::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, QString IMYA_VYX_DIR)
 {
-	int res = SUCCESS;
-	if (REZHIM == "УПК")
-		REZHIM = "UPK";
-	if (REZHIM == "ШПК")
-		REZHIM = "SPK";
-	if (REZHIM == "ШПК")
-		REZHIM = "SHPK";
-
-	QFile f(IMYA_VX_FAIL);
-	if (!f.open(QIODevice::ReadOnly))
-		throw std::logic_error(QString("Ошибка: файл %1 не существует").arg(IMYA_VX_FAIL).toLocal8Bit());
-	f.close();
-	
-	if (REZHIM == "")
-		throw std::logic_error(QString("Ошибка: режим не задан").toLocal8Bit());
-	if (IMYA_VYX_DIR == "")
-		IMYA_VYX_DIR = IMYA_VX_FAIL;
-
-	Perv_obr obr(IMYA_VX_FAIL, REZHIM, IMYA_VYX_DIR);
-	//obr.calc();
-	QString processString = "";
-	if (!obr.CadrToQ10(processString))
-		res = LOGIC_ERROR;
-	toProtocol(IMYA_VX_FAIL + "\n" + processString);
-	return res;
+	QString msgs;
+	bool res = CadrUnpacker::unpack(IMYA_VX_FAIL, REZHIM, IMYA_VYX_DIR, msgs);
+	toProtocol(msgs);
+	return res ? SUCCESS : LOGIC_ERROR;
 }
 
 bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)

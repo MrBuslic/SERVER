@@ -17,10 +17,9 @@
 
 #include "Counters.hpp"
 #include "FrameReadThread.h"
-#include "frame_modes.hpp"
+#include <frame_modes.h>
 
 #include "../Srv1/comapp1_rpc.h"
-#include "Perv_obr.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
