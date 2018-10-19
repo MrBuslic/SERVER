@@ -3,7 +3,7 @@
 #include "msg_data.h"
 #include "fftw_wrapper.hpp"
 #include "fft_classes.hpp"
-
+#include <omp.h>
 
 void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& N)
 {
@@ -2534,42 +2534,21 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX)
 {
 	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
-	int string_count, col_count;
+
+	FrameMode const* frame_mode{ nullptr };
+	if (!GetFrameModeParams(REZIM, &frame_mode))
+		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
+
 	int iNstr = 2020;
 	int iAmpG = 1;
 	double fThreshold;
 
-	ProcessFrameInf& pfi = (frame_source == MKI) ?
-		(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
-		: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
-
-	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
-	if (REZIM == "ШПК")
-	{
-		REZIM = "SPK";
-		string_count = 2038;
-		col_count = 4608;
-	}
-	else if (REZIM == "УПК")
-	{
-		REZIM = "UPK";
-		string_count = 1528;
-		col_count = 4608;
-	}
-	else if (REZIM == "ФКПЧ")
-	{
-		REZIM = "FKPCH";
-		string_count = 489;
-		col_count = 1328;
-	}
-	else
-		LOG_AND_RETURN("Передано неверное имя режима.", ARGUMENT_ERROR);
 	
 	QVector<double> TMP_SRED, TMP_SKO;
 	QVector<unsigned short> TMP_DEAD;
-	TMP_SRED.resize(string_count*col_count);
-	TMP_SKO.resize(string_count*col_count);
-	TMP_DEAD.resize(string_count*col_count);
+	TMP_SRED.resize(frame_mode->n_pix);
+	TMP_SKO.resize(frame_mode->n_pix);
+	TMP_DEAD.resize(frame_mode->n_pix);
 
 	
 	//проверяем существует ли путь к папке
@@ -2591,7 +2570,8 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 		toProtocol(QString("Ошибка: кадров режима %1 нет в данной папке.").arg(REZIM));
 		return LOGIC_ERROR;
 	}
-	fThreshold = double(1) / (double(2) * double(end));
+
+	fThreshold = 0.5 / static_cast<double>(end);
 	QByteArray g_ba;
 	QString err_str = "";
 	readGMatrix(GAS, g_ba, err_str);
@@ -2620,7 +2600,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 
 		for (int j = 0; j < w_inf.kadr_number; j++)
 		{
-			for (int l = 0; l < (string_count*col_count); ++l)
+			for (int l = 0; l < frame_mode->n_pix; ++l)
 			{
 				TMP_SRED[l] = TMP_SRED[l] + w_inf.sub_frames[j][l];
 				TMP_SKO[l] = TMP_SKO[l] + (w_inf.sub_frames[j][l] * w_inf.sub_frames[j][l]);
@@ -2629,7 +2609,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	}
 	if (REZIM == "FKPCH")
 		end *= 8;
-	for (int i = 0; i < (string_count*col_count); i++)
+	for (int i = 0; i < frame_mode->n_pix; i++)
 	{
 		TMP_SRED[i] = TMP_SRED[i] / double(end);
 		TMP_SKO[i] = sqrt(double(1) / double((end - 1)) * double((TMP_SKO[i] - end * TMP_SRED[i] * TMP_SRED[i])));
@@ -2637,9 +2617,9 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	
 	toProtocol("Вычисляем мёртвые пиксели");
 	int dead_count = 0;
-	for (int i = 0; i < (string_count*col_count); ++i)
+	for (int i = 0; i < frame_mode->n_pix; ++i)
 	{
-		if ((mask.at(i) == 0) && ( (i / col_count)<= iNstr ))
+		if ((mask.at(i) == 0) && ((i / frame_mode->col_count) <= iNstr))
 			if ((AMIN < TMP_SRED[i]) && (TMP_SRED[i] < AMAX))
 				if (TMP_SKO[i] <= fThreshold)
 				{
@@ -2655,10 +2635,10 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	QDataStream outMO(&MOfile);
 	outMO.setByteOrder(QDataStream::LittleEndian);
 	outMO.setFloatingPointPrecision(QDataStream::SinglePrecision);
-	outMO << col_count;
-	outMO << string_count;
+	outMO << frame_mode->col_count;
+	outMO << frame_mode->string_count;
 	
-	for (int i = 0; i < (string_count*col_count); ++i)
+	for (int i = 0; i < frame_mode->n_pix; ++i)
 	{
 		outMO << float(TMP_SRED[i]);
 	}
@@ -2669,10 +2649,10 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	QDataStream outSKO(&SKOfile);
 	outSKO.setByteOrder(QDataStream::LittleEndian);
 	outSKO.setFloatingPointPrecision(QDataStream::SinglePrecision);
-	outSKO << col_count;
-	outSKO << string_count;
+	outSKO << frame_mode->col_count;
+	outSKO << frame_mode->string_count;
 	
-	for (int i = 0; i < (string_count*col_count); ++i)
+	for (int i = 0; i < frame_mode->n_pix; ++i)
 	{
 		outSKO << float(TMP_SKO[i]);
 	}
@@ -2684,20 +2664,15 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	outDEAD.setByteOrder(QDataStream::LittleEndian);
 	outDEAD.setFloatingPointPrecision(QDataStream::SinglePrecision);
 	outDEAD << tmpb;
-	outDEAD << string_count;
-	outDEAD << col_count;
+	outDEAD << frame_mode->string_count;
+	outDEAD << frame_mode->col_count;
 
 	for (int i = 0; i < 39; ++i)
 		outDEAD << tmpb;
 	
-	for (int i = 0; i < (string_count*col_count); ++i)
-	{
-		if (TMP_DEAD[i] == 1)
-			outDEAD << unsigned short(1000 * TMP_DEAD[i]);
-		else
-			outDEAD << unsigned short(TMP_DEAD[i]);
-		
-	}
+	for (int i = 0; i < frame_mode->n_pix; ++i)
+		outDEAD << static_cast<unsigned short>((TMP_DEAD[i] == 1) ? 1000 : 1);
+
 	DEADfile.close();
 
 	toProtocol(QString("Обнаружено %1 мёртвых пикселей").arg(dead_count));
@@ -3403,6 +3378,7 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 
 			for (int j = 0; j < w_inf.kadr_number; j++)
 			{
+//#pragma omp parallel for
 				for (int l = N_STR * frame_mode->col_count; l < frame_mode->n_pix; ++l)
 				{
 					TMP_SRED[l] += static_cast<double>(w_inf.sub_frames[j][l]);
@@ -3452,8 +3428,6 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	if (count_mark < N_OTS)
 		LOG_AND_RETURN("Недостаточно эффективных пикселей. Измените номер строки или число отсчетов.", LOGIC_ERROR);
 
-	std::vector<double> synth_str;
-	synth_str.resize(N_OTS);
 	int out_N = N_OTS / 2;
 
 	fftw::Value_array in{ N_OTS }, out{ N_OTS };
@@ -3481,36 +3455,45 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	//const double f_step = fFs / N_OTS
 	
 	Spectrum spc(out_N, f_step);
+#pragma omp parallel for
 	for (int i = 0; i < n_files; ++i)
 	{
 		const QString& tmp_fname = files.at(i);
 		QByteArray h_ba;
 		VideoCadrInfo w_inf;
+		std::vector<double> synth_str;
+		synth_str.resize(N_OTS);
 
 		if (!BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf))
-			LOG_AND_RETURN(QString("Кадр %1: ошибка чтения!").arg(tmp_fname), LOGIC_ERROR);
-
+		{
+			//LOG_AND_RETURN(QString("Кадр %1: ошибка чтения!").arg(tmp_fname), LOGIC_ERROR);
+			toProtocol(QString("Кадр %1: ошибка чтения!").arg(tmp_fname));
+			continue;
+		}
 
 		for (int j = 0; j < w_inf.kadr_number; j++)
 		{
 			int synth_ind = 0;
 			for (int l = N_STR * frame_mode->col_count; l < frame_mode->n_pix; l++)
 			{
-				if (synth_ind == N_OTS)
-					break;
-
 				if (!mask[l])
 				{
 					synth_str[synth_ind++] = static_cast<double>(TMP_SRED[l]) - static_cast<double>(w_inf.sub_frames[j][l]);
 				}
+
+				if (synth_ind >= N_OTS)
+					break;
 			}
 
 			///////////////////////////// FFT
-			fill_data(synth_str, in);
-			plan.execute();
-			out.normalize();
-			auto res = get_magnitudes(out, out_N);
-			spc.add_partial(res);
+#pragma omp critical
+			{
+				fill_data(synth_str, in);
+				plan.execute();
+				out.normalize();
+				auto res = get_magnitudes(out, out_N);
+				spc.add_partial(res);
+			}
 		}
 	}
 
