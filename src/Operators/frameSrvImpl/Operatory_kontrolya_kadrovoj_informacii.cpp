@@ -2176,7 +2176,7 @@ int MApplication::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, 
 	if (REZHIM == "УПК")
 		REZHIM = "UPK";
 	if (REZHIM == "ШПК")
-		REZHIM = "SHPK";
+		REZHIM = "SPK";
 	if (REZHIM == "ШПК")
 		REZHIM = "SHPK";
 
