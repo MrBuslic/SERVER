@@ -26,7 +26,7 @@ include_directories(${Qt5Widgets_INCLUDES})
 
 
 SET(SERV_SOURCES main.cpp application.cpp)
-SET(SERV_HEADERS application.h FrameReadThread.h fftw_wrapper.hpp fft_classes.hpp frame_modes.hpp)
+SET(SERV_HEADERS application.h FrameReadThread.h fftw_wrapper.hpp fft_classes.hpp)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
