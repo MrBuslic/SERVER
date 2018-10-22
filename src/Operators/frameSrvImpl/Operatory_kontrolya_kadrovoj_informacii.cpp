@@ -2562,7 +2562,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	QDir vx_dir(IMYA_DIR);
 	QString in_path = vx_dir.absolutePath();
 	//создаем список файлов и вычисляем их количество
-	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*%1.q10").arg(REZIM), QDir::NoDotAndDotDot | QDir::Files);
+	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*%1.q10").arg(frame_mode->name), QDir::NoDotAndDotDot | QDir::Files);
 	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
 	
 	if (files.isEmpty())
@@ -2578,8 +2578,12 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 
 	QStringList err_list;
 	QByteArray mask = g_ba;
-	bool res = BKOIMath::calcGeneralMask(IMYA_DIR, REZIM, mask, err_list);
-
+	bool res = BKOIMath::calcGeneralMask(IMYA_DIR, frame_mode->name, mask, err_list);
+	if (!res)
+	{
+		toProtocol("Ошибка создания маски. Вероятно файлов маски не существует.");
+		return LOGIC_ERROR;
+	}
 	
 	toProtocol("Вычисляем МО и СКО");
 	
@@ -2630,7 +2634,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	byte tmpb = 0;
 
 	toProtocol("Сохраняем результат");
-	QFile MOfile(QString("%1/MO_%2.map").arg(IMYA_DIR).arg(REZIM));
+	QFile MOfile(QString("%1/MO_%2.map").arg(IMYA_DIR).arg(frame_mode->name));
 	MOfile.open(QIODevice::WriteOnly);
 	QDataStream outMO(&MOfile);
 	outMO.setByteOrder(QDataStream::LittleEndian);
@@ -2644,7 +2648,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	}
 	MOfile.close();
 
-	QFile SKOfile(QString("%1/SKO_%2.map").arg(IMYA_DIR).arg(REZIM));
+	QFile SKOfile(QString("%1/SKO_%2.map").arg(IMYA_DIR).arg(frame_mode->name));
 	SKOfile.open(QIODevice::WriteOnly);
 	QDataStream outSKO(&SKOfile);
 	outSKO.setByteOrder(QDataStream::LittleEndian);
@@ -2658,7 +2662,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	}
 	SKOfile.close();
 
-	QFile DEADfile(QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR).arg(REZIM));
+	QFile DEADfile(QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR).arg(frame_mode->name));
 	DEADfile.open(QIODevice::WriteOnly);
 	QDataStream outDEAD(&DEADfile);
 	outDEAD.setByteOrder(QDataStream::LittleEndian);
