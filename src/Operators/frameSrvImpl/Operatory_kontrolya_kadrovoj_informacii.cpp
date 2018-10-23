@@ -2280,7 +2280,6 @@ int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVa
 int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 {
 	int res = SUCCESS;
-	
 	ProcessFrameInf& pfi = (frame_source == MKI) ? 
 							(*getModuleReference<MKIModule>())->getCBKInfDescriptor() 
 							: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
@@ -2309,7 +2308,8 @@ int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 						"по \"Гасящему\" импульсу в кадре ШПК БАО");
 
 	bkoi_desc.switchFrameParams("SPK");
-	res &= !bkoi_desc.extinguishCalcNew(q10_path, out_dir.absolutePath(), ETALON, msg_list);
+	if (!bkoi_desc.extinguishCalcNew(q10_path, out_dir.absolutePath(), ETALON, msg_list))
+		res = LOGIC_ERROR;
 
 	foreach(const QString& msg, msg_list)
 		toProtocol(msg);
