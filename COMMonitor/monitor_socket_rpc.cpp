@@ -108,6 +108,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["getCyclogramDeviceState(QString&)"] = &Socket_RPC_SLOT_Object::getCyclogramDeviceState;
 		operators_map["reset_monitor()"] = &Socket_RPC_SLOT_Object::reset_monitor;
 		operators_map["setBAOFlags(bool, bool)"] = &Socket_RPC_SLOT_Object::setBAOFlags;
+		operators_map["setBAOType(bool)"] = &Socket_RPC_SLOT_Object::setBAOType;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
 		operators_map["TBV()"] = &Socket_RPC_SLOT_Object::TBV;
@@ -1185,6 +1186,23 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			bool flag = _values.at(0).value<bool>();
 			bool warm = _values.at(1).value<bool>();
 			app->setBAOFlags(flag, warm);
+			return 0;
+		}
+		catch(std::exception &err)
+		{
+			return 0;
+		}
+		catch(...)
+		{
+			return 0;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::setBAOType(QVariantList& _values)
+	{
+		try
+		{
+			bool bao_type = _values.at(0).value<bool>();
+			app->setBAOType(bao_type);
 			return 0;
 		}
 		catch(std::exception &err)

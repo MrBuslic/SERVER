@@ -56,11 +56,14 @@ private:
 	QFile file;
 	QStringList panel_list;
 	bool open_SZK;
+	bool flag_turret_SHPK;
+	bool flag_turret_UPK;
 	bool flag_control_BAO;
 	bool warm_BAO;
-
+	bool type_BAO;
 public slots:
 	void setBAOFlags_control(bool flag, bool warm);
+	void set_type_BAO(bool bao_type);
 
 private slots:
 	void time_work_SHPK();

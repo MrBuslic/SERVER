@@ -7,7 +7,7 @@
 
 BAO_Listener::BAO_Listener(MonitorServicesInterface* _pService)
 	: MonitorServicesConsumer(_pService),
-	work_bao(QCoreApplication::applicationDirPath() + "/work_BAO.ini"), flag_control_BAO(false), warm_BAO(false)
+	/*work_bao(QCoreApplication::applicationDirPath() + "/work_BAO.ini"),*/ flag_control_BAO(false), warm_BAO(false), type_BAO(false)
 
 {
 	time_SHPK = new QTimer();
@@ -31,22 +31,26 @@ void BAO_Listener::Commit(const OMNI_msg& mko_msg)
 		(!mko_msg.receive) && (mko_msg.swd == 0x8000))
 	{
 		if (mko_msg.words[0] == SZK_1)
-		{
 			open_SZK = true;
-		}
 		if ((open_SZK == true) && (mko_msg.words[0] == SZK_2))
 		{
 			SZK++;
 			open_SZK = false;
 			pService->SetBAOData("SZK", SZK);
 		}
-		if ((mko_msg.words[0] == turret_SHPK_1) || (mko_msg.words[0] == turret_SHPK_2))
+		if (mko_msg.words[0] == turret_SHPK_2)
+			flag_turret_SHPK = true;
+		if ((mko_msg.words[0] == turret_SHPK_1) && (flag_turret_SHPK == true))
 		{
+			flag_turret_SHPK = false;
 			turret_SHPK++;
 			pService->SetBAOData("turret_SHPK", turret_SHPK);
 		}
-		if ((mko_msg.words[0] == turret_UPK_1) || (mko_msg.words[0] == turret_UPK_2))
+		if (mko_msg.words[0] == turret_UPK_2)
+			flag_turret_UPK = true;
+		if ((mko_msg.words[0] == turret_UPK_1) && (flag_turret_UPK == true))
 		{
+			flag_turret_UPK = false;
 			turret_UPK++;
 			pService->SetBAOData("turret_UPK", turret_UPK);
 		}
@@ -106,6 +110,14 @@ void BAO_Listener::read_work_bao()
 {
 //	work_bao = QCoreApplication::applicationDirPath() + "/work_BAO.ini";
 //	list_work_bao = new QSettings(work_bao, QSettings::IniFormat, this);
+	if (type_BAO)
+	{
+		work_bao = QCoreApplication::applicationDirPath() + "/work_BAO_Pr.ini";
+	}
+	else
+	{
+		work_bao = QCoreApplication::applicationDirPath() + "/work_BAO_4OO.ini";
+	}
 	QSettings list_work_bao(work_bao, QSettings::IniFormat);
 	if (warm_BAO)
 		list_work_bao.beginGroup("warm");
@@ -135,5 +147,11 @@ void BAO_Listener::setBAOFlags_control(bool flag, bool warm)
 {
 	flag_control_BAO = flag;
 	warm_BAO = warm;
+//	read_work_bao();
+}
+
+void BAO_Listener::set_type_BAO(bool bao_type)
+{
+	type_BAO = bao_type;
 	read_work_bao();
 }

@@ -570,10 +570,16 @@ void Mko_Monitor::onBvDbData(long long msk, int tickId, QDateTime utcTime)
 void Mko_Monitor::onNewBAOData(QString name, int com_code)
 {
 	CallProfiler pf_timer(&file_prof, "emit onNewBAOData", 2000);
+	if (type_BAO)
+	{
+		work_bao = QCoreApplication::applicationDirPath() + "/work_BAO_Pr.ini";
+	}
+	else
+	{
+		work_bao = QCoreApplication::applicationDirPath() + "/work_BAO_4OO.ini";
+	}
 	
-	QString work_bao = QCoreApplication::applicationDirPath() + "/work_BAO.ini";
 	QSettings list_work_bao(work_bao, QSettings::IniFormat);
-
 //	list_work_bao.remove("");
 	if (warm_BAO)
 		list_work_bao.beginGroup("warm");
@@ -589,6 +595,11 @@ void Mko_Monitor::setBAOFlags(bool flag, bool warm)
 {
 	warm_BAO = warm;
 	pBAO_Listener.get()->setBAOFlags_control(flag, warm);
+}
+void Mko_Monitor::setBAOType(bool bao_type)
+{
+	type_BAO = bao_type;
+	pBAO_Listener.get()->set_type_BAO(bao_type);
 }
 
 void Mko_Monitor::updateCBKConfig(const QVariantList& words)

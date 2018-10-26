@@ -709,6 +709,14 @@ void RPC_monitor_SLOT_Object::setBAOFlags(bool flag, bool warm)
 	dynamic_call("setBAOFlags(bool, bool)", tmp_list);
 	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished setBAOFlags");
 }
+void RPC_monitor_SLOT_Object::setBAOType(bool bao_type)
+{
+	QVariantList tmp_list;
+	tmp_list << QVariant(bao_type);
+	SRPCSignalClass::Instance().toLog("monitor dynamic_call setBAOType");
+	dynamic_call("setBAOType(bool)", tmp_list);
+	SRPCSignalClass::Instance().toLog("monitor dynamic_call finished setBAOType");
+}
 
 /////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////

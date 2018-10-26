@@ -153,6 +153,7 @@ public:
 	QMutex log_mutex;
 	void reset_monitor();
 	void setBAOFlags(bool flag, bool warm);
+	void setBAOType(bool bao_type);
 private:
 	WriteLockedLogFile file_prof;
 	Counter counter;
@@ -257,7 +258,8 @@ private:
 	OK_WATCHLIST buOkNPKList;
 
 	bool warm_BAO;
-
+	bool type_BAO;
+	QString work_bao;
 protected:
 	///Переопределение основной функции потока
 	void run() override;
