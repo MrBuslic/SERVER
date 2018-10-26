@@ -144,6 +144,7 @@ public:
 	QVariant getCyclogramDeviceState(QVariantList& _values);
 	QVariant reset_monitor(QVariantList& _values);
 	QVariant setBAOFlags(QVariantList& _values);
+	QVariant setBAOType(QVariantList& _values);
 	QVariant TBV(QVariantList& _values);
 	QVariant UTC(QVariantList& _values);
 	QVariant CBK_CONF(QVariantList& _values);

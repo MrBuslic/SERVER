@@ -111,6 +111,7 @@ public slots:
 	void reset_monitor();
 
 	void setBAOFlags(bool flag, bool warm);
+	void setBAOType(bool bao_type);
 };
 
 #endif
