@@ -27,7 +27,5 @@ int main(int argc, char **argv)
 	LogWidget log_widget;
 	log_widget.show();
 	MApplication appobject;
-
-	
 	return app.exec();
 }

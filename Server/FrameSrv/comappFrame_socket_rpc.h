@@ -178,6 +178,7 @@ public:
 	QVariant SRAVN_SI_BKOI(QVariantList& _values);
 	QVariant POSTR_SPEKTR_SI_BAO(QVariantList& _values);
 	QVariant SRAVN_SPEKTR_SI_BAO(QVariantList& _values);
+	QVariant PREOBRAZ_KIA_BAO_V_KU10(QVariantList& _values);
 	QVariant KONTROL_MCHI(QVariantList& _values);
 	QVariant KONTROL_MASSIVA_VCH(QVariantList& _values);
 	QVariant KONTROL_MASSIVA_UFK_VCH(QVariantList& _values);
