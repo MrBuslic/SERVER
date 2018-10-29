@@ -2669,6 +2669,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 
 	return (dead_count == 0) ? SUCCESS : LOGIC_ERROR;
 }
+
 int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, int MO, double SKO, int MERTV)
 {
 	int string_count, column_count;
@@ -3153,26 +3154,29 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 {
 	int res = SUCCESS;
 
-	if(FAJL_ETALON.trimmed().isEmpty())
-		throw std::logic_error("Пустое имя файла эталона");
-
-	if(!FAJL_ETALON.contains(QRegExp("^\\w\\:.*")))
-		FAJL_ETALON = QCoreApplication::applicationDirPath() + 
-		((FAJL_ETALON.at(0) != '/') ? "/"  : "") + FAJL_ETALON;
-
-	QFile file(FAJL_ETALON);
-
-	if(!file.open(QIODevice::ReadOnly | QIODevice::Text))
-		throw std::logic_error(QString("Невозможно открыть файл %1").arg(FAJL_ETALON).toLocal8Bit());
-
+	std::vector<std::map<int, MsgParam> > et;
 	MsgDataCompareClass mdcc;
 
-	std::vector<std::map<int, MsgParam> > et;
-	mdcc.etalonFromXml(file.readAll(), et);
-	file.close();
+	if (FAJL_ETALON != "~")
+	{
+		if (FAJL_ETALON.trimmed().isEmpty())
+			throw std::logic_error("Пустое имя файла эталона");
 
-	if(et.empty())
-		throw std::logic_error("Массив целей эталона пуст");
+		if (!FAJL_ETALON.contains(QRegExp("^\\w\\:.*")))
+			FAJL_ETALON = QCoreApplication::applicationDirPath() +
+			((FAJL_ETALON.at(0) != '/') ? "/" : "") + FAJL_ETALON;
+
+		QFile file(FAJL_ETALON);
+
+		if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+			throw std::logic_error(QString("Невозможно открыть файл %1").arg(FAJL_ETALON).toLocal8Bit());
+
+		mdcc.etalonFromXml(file.readAll(), et);
+		file.close();
+
+		if (et.empty())
+			throw std::logic_error("Массив целей эталона пуст");
+	}
 	
 	if(!PUT_K_KADRAM.contains(QRegExp("^\\w\\:.*")))
 			PUT_K_KADRAM = QCoreApplication::applicationDirPath() + 
@@ -3187,7 +3191,7 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	typedef MessagesData MD;
 	QList<int> compare_params = QList<int>() << MD::SHST << MD::DLST 
 											<< MD::AZST << MD::DAZST
-											<< MD::T_OBN;
+											<< MD::T_OBN << MD::PD;
 
 	QVector<std::map<int, MsgParam> > tmp_et;
 	tmp_et = tmp_et.fromStdVector(et);
@@ -3482,14 +3486,28 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	}
 
 	spc.normalize();
-	
+
 	QString bin_spectrum = QString("%1/fft_%2.bin").arg(IMYA_DIR).arg(frame_mode->name);
 	QString csv_spectrum = QString("%1/fft_%2.csv").arg(IMYA_DIR).arg(frame_mode->name);
-	spc.save(bin_spectrum);
-	spc.saveCsv(csv_spectrum);
 
-	toProtocol(QString("Результат в файле '%1', csv-данные спектра - '%2'").arg(bin_spectrum, csv_spectrum));
-	return SUCCESS;
+	bool save_ok = true;
+	if (!spc.save(bin_spectrum))
+		toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(bin_spectrum));
+	else
+	{
+		toProtocol(QString("Данные спектра сохранёны в файл '%1'").arg(bin_spectrum));
+		save_ok = false;
+	}
+
+	if (!spc.saveCsv(csv_spectrum))
+		toProtocol(QString("Ошибка сохранения данных спектра в файл %1!").arg(csv_spectrum));
+	else
+	{
+		toProtocol(QString("Csv-данные спектра сохранены в файл '%1'").arg(csv_spectrum));
+		save_ok = false;
+	}
+
+	return save_ok ? SUCCESS : LOGIC_ERROR;
 }
 
 int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL)

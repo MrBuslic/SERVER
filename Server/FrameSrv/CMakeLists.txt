@@ -18,6 +18,8 @@ find_package (Qt5Network)
 find_package (Qt5Test)
 find_package (Qt5SerialPort)
 
+find_package(OpenMP)
+
 include (../../recurse_source_find.txt)
 include(../../ComponentModify.txt)
 
@@ -105,3 +107,11 @@ ADD_CUSTOM_COMMAND(TARGET comappFrame
 )
 
 QT5_USE_MODULES(comappFrame Widgets Core Gui Network test SerialPort)
+
+if (OPENMP_FOUND)
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${OpenMP_EXE_LINKER_FLAGS}")
+else()
+  message(FATAL_ERROR "OpenMP support not found")
+endif()

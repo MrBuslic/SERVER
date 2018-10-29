@@ -71,25 +71,30 @@ public:
 		n_data = 1;
 	}
 
-	void save(const QString& fn) const
+	bool save(const QString& fn) const
 	{
 		QFile out_file(fn);
-		out_file.open(QIODevice::WriteOnly);
-		QDataStream out_stream(&out_file);
+		if (!out_file.open(QIODevice::WriteOnly))
+			return false;
 
+		QDataStream out_stream(&out_file);
 		out_stream << SPECTRUM_SIG;
 		out_stream << freq_step;
 		out_stream << res_str.size();
 
 		for (auto itr = res_str.cbegin(), end(res_str.cend()); itr != end; ++itr)
 			out_stream << *itr;
+
 		out_file.close();
+		return true;
 	}
 
-	void saveCsv(const QString& fn) const
+	bool saveCsv(const QString& fn) const
 	{
 		QFile out_file_csv(fn);
-		out_file_csv.open(QIODevice::WriteOnly | QIODevice::Text);
+		if (!out_file_csv.open(QIODevice::WriteOnly | QIODevice::Text))
+			return false;
+
 		QTextStream out_stream_csv(&out_file_csv);
 		out_stream_csv.setLocale(QLocale{ QLocale::Russian, QLocale::Russia });
 		out_stream_csv.setRealNumberNotation(QTextStream::ScientificNotation);
@@ -98,10 +103,10 @@ public:
 		out_stream_csv << "frequency;magnitude\n";
 		int freq_count = 0;
 		for (auto itr = res_str.cbegin(), end(res_str.cend()); itr != end; ++itr, ++freq_count)
-		{
 			out_stream_csv << freq_count * freq_step << ";" << *itr << "\n";
-		}
+
 		out_file_csv.close();
+		return true;
 	}
 
 	const values_t& get() const
