@@ -2543,7 +2543,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	QString in_path = vx_dir.absolutePath();
 	//создаем список файлов и вычисляем их количество
 	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*%1.q10").arg(frame_mode->name), QDir::NoDotAndDotDot | QDir::Files);
-	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
+	int n_files = ((max == -1) || (files.count() < max)) ? files.count() : max;
 	
 	if (files.isEmpty())
 	{
@@ -2551,10 +2551,11 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 		return LOGIC_ERROR;
 	}
 
-	fThreshold = 0.5 / static_cast<double>(end);
+	fThreshold = 0.5 / static_cast<double>(n_files);
 	QByteArray g_ba;
 	QString err_str = "";
-	readGMatrix(GAS, g_ba, err_str);
+	if (!readGMatrix(GAS, g_ba, err_str))
+		toProtocol(err_str);
 
 	QStringList err_list;
 	QByteArray mask = g_ba;
@@ -2568,10 +2569,8 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	toProtocol("Вычисляем МО и СКО");
 	
 	//цикл по все файлики, end - количество файлов - ПЕРВЫЙ ЦИКЛ ДЛЯ СУММИРОВАНИЯ
-	for (int i = 0; i < end; ++i)
+	for (int i = 0; i < n_files; ++i)
 	{
-
-
 		const QString& fname = files.at(i);
 		QString tmp_fname = QString("%1/%2").arg(in_path).arg(fname);
 		QByteArray h_ba;
@@ -2591,12 +2590,13 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 			}
 		}
 	}
-	if (REZIM == "FKPCH")
-		end *= 8;
+
+	const int total_frame_count = n_files * frame_mode->n_subframes;
+
 	for (int i = 0; i < frame_mode->n_pix; i++)
 	{
-		TMP_SRED[i] = TMP_SRED[i] / double(end);
-		TMP_SKO[i] = sqrt(double(1) / double((end - 1)) * double((TMP_SKO[i] - end * TMP_SRED[i] * TMP_SRED[i])));
+		TMP_SRED[i] = TMP_SRED[i] / double(total_frame_count);
+		TMP_SKO[i] = sqrt(1.0 / double((total_frame_count - 1)) * double((TMP_SKO[i] - total_frame_count * TMP_SRED[i] * TMP_SRED[i])));
 	}
 	
 	toProtocol("Вычисляем мёртвые пиксели");
@@ -2607,8 +2607,8 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 			if ((AMIN < TMP_SRED[i]) && (TMP_SRED[i] < AMAX))
 				if (TMP_SKO[i] <= fThreshold)
 				{
-				TMP_DEAD[i] = 1;
-				++dead_count;
+					TMP_DEAD[i] = 1;
+					++dead_count;
 				}
 	}
 	byte tmpb = 0;
@@ -3318,7 +3318,7 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 
 	toProtocol(QString("Обрабатывается кадров: %1").arg(n_files));
 
-	int total_frame_count = n_files * frame_mode->n_subframes;
+	const int total_frame_count = n_files * frame_mode->n_subframes;
 	prependDirToFileNames(files, IMYA_DIR);
 	QByteArray frames_sig = getFileListDTSHash(files);
 
