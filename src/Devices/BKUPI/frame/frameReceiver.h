@@ -9,6 +9,8 @@
 #include <QCoreApplication>
 #pragma warning (pop)
 #include "cbk_inf_descriptor.h"
+#include "FrameDBController.hpp"
+#include "FrameDBThread.h"
 
 //#include <boost/thread/future.hpp>
 
@@ -501,6 +503,7 @@ private:
 	quint32 max_frames_need_receive;
 	const int port;
 	std::shared_ptr<QTcpSocket> receiveSocket;
+	FrameDBThread* frame_db_thread;
 private:
 	/**
 	*	\brief получпение кадра с псп
@@ -580,6 +583,7 @@ signals:
 	* \param str - строка
 	*/
 	void frameInfToFile(QString str);
+	void frameToDb(QVariant msg);
 };
 
 #endif

@@ -920,6 +920,7 @@ void MApplication::setDefaultPath(const QString& path)
 
 void ReadFramesThread::run()
 {
+	int frame_num = 0;
 	while (working)
 	{
 		try
@@ -973,6 +974,38 @@ void ReadFramesThread::run()
 			else
 				toProtocol(QString("Ошибка: не задан обработчик кадровой информации!\n" \
 				"Обработка кадра %1 невозможна.").arg(file.fileName()));
+
+			frame_num++;
+			FrameInf* last_inf = pfi->getFrameInf();
+			MsgFromFrameDB tmp_msg;
+			tmp_msg.folder = "";
+			tmp_msg.frame_num = frame_num;
+			tmp_msg.kfk = last_inf->CHBN;
+			tmp_msg.kks = true;
+			tmp_msg.dtk = (last_inf->getDTKData() == 0x0FF0);
+			tmp_msg.ks = last_inf->bkoi_res;
+			tmp_msg.mode = mode;
+			tmp_msg.path = fname;
+
+			const FrameInf::CBK_DATA_M cbk_arrays(last_inf->getCBKInf());
+			tmp_msg.arrays = "";
+			QStringList tmp_arr_list;
+			QStringList tmp_arr_string_list;
+			for (FrameInf::CBK_DATA_M::const_iterator itr = cbk_arrays.begin(), end = cbk_arrays.end(); itr != end; itr++)
+			{
+				QString tmp_str = QDateTime::fromTime_t(itr.key() * 4).toUTC().toString("hh:mm:ss ");
+				tmp_arr_list.clear();
+				for (FrameInf::M_ARR_DATA::const_iterator arr_itr = itr->begin(), arr_end = itr->end(); arr_itr != arr_end; arr_itr++)
+				{
+					tmp_arr_list << QString("М%1").arg(arr_itr.key() + 1);
+				}
+				tmp_str += tmp_arr_list.join(" ");
+				tmp_arr_string_list << tmp_str;
+			}
+			tmp_msg.arrays = tmp_arr_string_list.join("\n");
+
+			tmp_msg.kvit = last_inf->getFindKvit();
+			emit frameToDb(QVariant::fromValue(tmp_msg));
 		}
 		catch (const std::exception& e)
 		{

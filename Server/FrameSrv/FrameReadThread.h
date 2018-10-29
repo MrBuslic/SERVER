@@ -2,6 +2,8 @@
 #define FRAME_READ_THREAD_H
 
 #include "cbk_inf_descriptor.h"
+#include "FrameDBThread.h"
+
 /**
 *	\class поток чтения кадров
 *
@@ -16,7 +18,11 @@ public:
 	*/
 	ReadFramesThread(QObject* parent = 0)
 		: QThread(parent), wait_time(0), working(true), pfi(0)
-	{}
+	{
+		frame_db_thread = new FrameDBThread();
+		connect(this, &ReadFramesThread::frameToDb, frame_db_thread, &FrameDBThread::newFrameSignal);
+		frame_db_thread->start();
+	}
 	/**
 	*	\brief старт чтения
 	*
@@ -88,6 +94,7 @@ private:
 	QMutex mtx;
 	QStringList files;
 	ProcessFrameInf* pfi;
+	FrameDBThread* frame_db_thread;
 signals:
 	/**
 	*	\brief занесение в протокол
@@ -99,6 +106,7 @@ signals:
 	*
 	*/
 	void infToFile(QString str);
+	void frameToDb(QVariant msg);
 };
 
 #endif

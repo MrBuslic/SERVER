@@ -7,6 +7,7 @@
 #include <time.h>
 #include <QTime>
 #include <qdir.h>
+#include "instruments.h"
 
 FrameTcpBasic::FrameTcpBasic() : MsgRegN(0), msgHeaderLen(96),
 	header_addr_receiver_ind(4), header_addr_sender_ind(8),  header_MsgTypeC_ind(12),	
@@ -366,7 +367,10 @@ FrameTcpReceiver::FrameTcpReceiver(QObject* parent) : QThread(parent),
 {
 	before_clean_path = "BEFORE_CLEAN";
 	frames_path = default_frames_path;
+	frame_db_thread = new FrameDBThread();
+	connect(this, &FrameTcpReceiver::frameToDb, frame_db_thread, &FrameDBThread::newFrameSignal);
 	connect(&pfi, SIGNAL(toProtocol(QString)), &SSignalClass::Instance(), SLOT(toProtocol(QString)));
+	frame_db_thread->start();
 }
 
 
@@ -636,6 +640,36 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 		emit frameInfToFile(inf_str);
 		emit frameInfToFile(fetch_inf_str);
 	
+		FrameInf* last_inf = pfi.getFrameInf();
+		MsgFromFrameDB tmp_msg;
+		tmp_msg.folder = "";
+		tmp_msg.frame_num = frame_num;
+		tmp_msg.kfk = last_inf->CHBN;
+		tmp_msg.kks = true;
+		tmp_msg.dtk = (last_inf->getDTKData() == 0x0FF0);
+		tmp_msg.ks = last_inf->bkoi_res;
+		tmp_msg.mode = cur_mode;
+		tmp_msg.path = f_name;
+
+		const FrameInf::CBK_DATA_M cbk_arrays(last_inf->getCBKInf());
+		tmp_msg.arrays = "";
+		QStringList tmp_arr_list;
+		QStringList tmp_arr_string_list;
+		for (FrameInf::CBK_DATA_M::const_iterator itr = cbk_arrays.begin(), end = cbk_arrays.end(); itr != end; itr++)
+		{
+			QString tmp_str = QDateTime::fromTime_t(itr.key() * 4).toUTC().toString("hh:mm:ss ");
+			tmp_arr_list.clear();
+			for (FrameInf::M_ARR_DATA::const_iterator arr_itr = itr->begin(), arr_end = itr->end(); arr_itr != arr_end; arr_itr++)
+			{
+				tmp_arr_list << QString("М%1").arg(arr_itr.key() + 1);
+			}
+			tmp_str += tmp_arr_list.join(" ");
+			tmp_arr_string_list << tmp_str;
+		}
+		tmp_msg.arrays = tmp_arr_string_list.join("\n");
+
+		tmp_msg.kvit = last_inf->getFindKvit();
+		emit frameToDb(QVariant::fromValue(tmp_msg));
 	
 		QFile frame_file2(f_name);
 		if(!frame_file2.open(QIODevice::WriteOnly))
