@@ -5,8 +5,6 @@ set(CMAKE_AUTOMOC ON)
 enable_language(CXX)
 
 add_definitions(-D__WIN32__ -DBKOI2_SERVER)
-add_definitions(-DSTATIC_LIBMONGOCLIENT)
-
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
@@ -28,6 +26,10 @@ include(../ComponentModify.txt)
 
 ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS USU Settings PowerSource Tools frame ResMgr)
 
+ fullyremove_impl(frame frameReceiver.cpp)
+ fullyremove_impl(frame frameReceiver.h)
+ fullyremove_impl(frame MKIModule.cpp)
+ fullyremove_impl(frame MKIModule.h)
 
 #TODO - Возможно нужно потом убрать:
 #include(ComponentModify.txt)
@@ -40,8 +42,8 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS USU Settings PowerSo
 #				${INTERFACES_DIR}/Operatory_priyoma_iz_BKOI_kadrovoj_informacii_impl.cpp
 #				${INTERFACES_DIR}/Operatory_vydachi_v_BKOI_kadrovoj_informacii_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../lib/db_ctrl ${PROJECT_SOURCE_DIR}/../../../lib/common_functions ${PROJECT_SOURCE_DIR}/../../../lib/db_ctrl ${PROJECT_SOURCE_DIR}/../../../lib/mongo_ctrl ${INTERFACES_DIR})
-link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib $ENV{MONGO_HOME}/lib)
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${INTERFACES_DIR})
+link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${BKOI2_SERV_HEADERS})
 
@@ -90,7 +92,7 @@ target_link_libraries (bkoisrv2 ${QT_LIBRARIES} #${Boost_LIBRARIES}
 											 #LKALib.lib 
 											 common.lib crash_generation_client.lib 
 											 exception_handler.lib
-											 fm_o1_dll.lib frame_converter db_ctrl common_functions)
+											 fm_o1_dll.lib frame_converter)
 
 set_target_properties(bkoisrv2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
 
