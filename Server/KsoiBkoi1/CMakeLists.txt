@@ -6,6 +6,8 @@ enable_language(CXX)
 
 add_definitions(-DBKOI1_SERVER)
 add_definitions(-D__WIN32__)
+add_definitions(-DSTATIC_LIBMONGOCLIENT)
+
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
@@ -33,8 +35,8 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO BKOIOLS 
 #				${INTERFACES_DIR}/Operatory_priyoma_iz_USU_kadrovoj_informacii_impl.cpp
 #				${INTERFACES_DIR}/Operatory_upravleniya_MFSK_24E_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR})
-link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../../lib/common_functions ${PROJECT_SOURCE_DIR}/../../../lib/db_ctrl ${PROJECT_SOURCE_DIR}/../../../lib/mongo_ctrl ${INTERFACES_DIR})
+link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib $ENV{MONGO_HOME}/lib)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/bkoi1_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/bkoi1_socket_rpc.cpp
@@ -90,7 +92,7 @@ target_link_libraries (bkoisrv1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 											 unols_32.lib unmbase_32.lib 
 											 unmfsk24_32.lib 
 											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib 
-											 common.lib crash_generation_client.lib exception_handler.lib fm_o1_dll.lib frame_converter)
+											 common.lib crash_generation_client.lib exception_handler.lib fm_o1_dll.lib frame_converter db_ctrl common_functions)
 
 
 set_target_properties(bkoisrv1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
