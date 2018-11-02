@@ -2083,8 +2083,13 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 	return res;
 }
 
-int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
+int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA, int START_KADR, int KOLICHESTVO_KADROV)
 {
+	/*IMYA_DIR = "C:/IK/SHPK";
+	REZHIM = "ШПК";
+	POROG_KANALA = 0;
+	START_KADR = 1;
+	KOLICHESTVO_KADROV = 23;*/
 	int res = SUCCESS;
 	//REZHIM = "ШПК";
 	if (REZHIM == "УПК")
@@ -2108,10 +2113,24 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
 		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
 
 	QDir dir(IMYA_DIR);
+	int cur_cadr = 1;	//i-ый кадр
+	int end_kadr = START_KADR + KOLICHESTVO_KADROV;	// Последний кадр для контроля
 	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"),
 		QDir::NoDotAndDotDot | QDir::Files)
 		)
 	{
+
+		if ( cur_cadr < START_KADR)
+		{
+			++cur_cadr;
+			continue;
+		}
+		if (cur_cadr >= end_kadr && KOLICHESTVO_KADROV != 0)
+		{
+			++cur_cadr;
+			continue;
+		}
+		++cur_cadr;
 		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
 		if (!file.open(QIODevice::ReadOnly))
 		{
@@ -2144,15 +2163,23 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
 		int count = 0;
 		bool previshenie = false;
 		if (r)
-			foreach(BitStruct point, R1PointVector)
+		{
+			if (R1PointVector.isEmpty())
 			{
-				if (point.kn > POROG_KANALA)
-				{
-					res = OTHER_ERROR;
-					previshenie = true;
-					++count;
-				}
+				toProtocol(file.fileName() + "\n" + "Точки Р1 отсутствуют!");
+				res = OTHER_ERROR;
 			}
+			else
+				foreach(BitStruct point, R1PointVector)
+				{
+					if (point.kn > POROG_KANALA)
+					{
+						res = OTHER_ERROR;
+						previshenie = true;
+						++count;
+					}
+				}
+		}
 		if (previshenie)
 		{
 			toProtocol(file.fileName() + "\n" + QString("Превышение порога канала! Количество привышений %1").arg(count));

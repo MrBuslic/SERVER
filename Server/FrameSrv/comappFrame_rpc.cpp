@@ -1008,15 +1008,17 @@ int RPC_comappFrame_SLOT_Object::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantLis
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished KONTROL_SI_SPO_BO");
 	return res.toInt();
 }
-int RPC_comappFrame_SLOT_Object::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA)
+int RPC_comappFrame_SLOT_Object::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA, int START_KADR, int KOLICHESTVO_KADROV)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(IMYA_DIR);
 	tmp_list << QVariant(REZHIM);
 	tmp_list << QVariant(POROG_KANALA);
+	tmp_list << QVariant(START_KADR);
+	tmp_list << QVariant(KOLICHESTVO_KADROV);
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call KONTROL_R1");
-	dynamic_call("KONTROL_R1(QString, QString, int)", tmp_list);
+	dynamic_call("KONTROL_R1(QString, QString, int, int, int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished KONTROL_R1");
 	return res.toInt();
 }
