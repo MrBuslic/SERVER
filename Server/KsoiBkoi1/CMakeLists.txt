@@ -21,6 +21,10 @@ include(../ComponentModify.txt)
 ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO BKOIOLS OLS FOI KPI PUPS733 MFSK24
                    MBASE CRC Settings Generated_tables ResMgr xch_mon Tools frame ResMgr BKOIOLS)
 
+ fullyremove_impl(frame frameReceiver.cpp)
+ fullyremove_impl(frame frameReceiver.h)
+ fullyremove_impl(frame MKIModule.cpp)
+ fullyremove_impl(frame MKIModule.h)
 
 #TODO - Возможно нужно потом убрать:
 #include(ComponentModify.txt)
@@ -33,8 +37,8 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO BKOIOLS 
 #				${INTERFACES_DIR}/Operatory_priyoma_iz_USU_kadrovoj_informacii_impl.cpp
 #				${INTERFACES_DIR}/Operatory_upravleniya_MFSK_24E_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR})
-link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR})
+link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib $ENV{MONGO_HOME}/lib)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/bkoi1_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/bkoi1_socket_rpc.cpp

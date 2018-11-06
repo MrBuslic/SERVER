@@ -132,7 +132,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_STR_GAS(QString, QString)"] = &Socket_RPC_SLOT_Object::KONTROL_STR_GAS;
 		operators_map["KONTROL_SI_BAO(QString, QString, QString, double, double, QString)"] = &Socket_RPC_SLOT_Object::KONTROL_SI_BAO;
 		operators_map["KONTROL_SI_SPO_BO(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_SI_SPO_BO;
-		operators_map["KONTROL_R1(QString, QString, int)"] = &Socket_RPC_SLOT_Object::KONTROL_R1;
+		operators_map["KONTROL_R1(QString, QString, int, int, int)"] = &Socket_RPC_SLOT_Object::KONTROL_R1;
 		operators_map["KONTROL_BAO_DEFEKT(QString, QVariantList, QVariantList, int, int, int, QString)"] = &Socket_RPC_SLOT_Object::KONTROL_BAO_DEFEKT;
 		operators_map["PREOBRAZ_KADR_V_KU10(QString, QString)"] = &Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10;
 		operators_map["POBIT_SRAVN_KADR(QString, QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR;
@@ -1781,7 +1781,9 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString IMYA_DIR = _values.at(0).value<QString>();
 			QString REZHIM = _values.at(1).value<QString>();
 			int POROG_KANALA = _values.at(2).value<int>();
-			int res = app->KONTROL_R1(IMYA_DIR, REZHIM, POROG_KANALA);
+			int START_KADR = _values.at(3).value<int>();
+			int KOLICHESTVO_KADROV = _values.at(4).value<int>();
+			int res = app->KONTROL_R1(IMYA_DIR, REZHIM, POROG_KANALA, START_KADR, KOLICHESTVO_KADROV);
 			return res;
 		}
 		catch(std::exception &err)

@@ -1,12 +1,13 @@
 #pragma once
 #include <QThread>
 #include <QMutex>
-#include <frameReceiver.h>
+#include "cbk_inf_descriptor.h"
 #include "BKOIOLSModule.h"
 #include "frameSettings.hpp"
 #include <QVector>
 typedef QList<int> CHAN_LIST;
-
+//максимальное количество кадров
+static int MAX_FRAMES_IN_MEMORY = 250;
 
 /**
 *	\class приём БКОИ
