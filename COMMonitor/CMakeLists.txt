@@ -113,7 +113,6 @@ MESSAGE(${GLOBAL_INCLUDE})
 find_package (Qt5Core)
 find_package (Qt5Gui)
 find_package (Qt5Network)
-find_package (Boost)
 
 include_directories(${Qt5Core_INCLUDES})
 include_directories(${Qt5Gui_INCLUDES})
@@ -142,15 +141,17 @@ add_executable(COMMon WIN32 ${SOURCES} ${RPC_SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
-target_link_libraries (${PROJECT} ${Boost_LIBRARIES} BTI1553.LIB BTICARD.LIB  socket_rpc #logging.lib Winmm.lib
+
+set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+
+target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES} BTI1553.LIB BTICARD.LIB  socket_rpc #logging.lib Winmm.lib
 							 common.lib crash_generation_client.lib exception_handler.lib  mongo_controller db_ctrl)
 
 qt5_use_modules(COMMon Core Widgets Gui Network)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 
-set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
-target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES})
+
 
 
 
