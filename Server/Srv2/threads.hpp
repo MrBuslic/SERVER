@@ -37,7 +37,6 @@
 #include "STUFFModule.h"
 #include "N9010AModule.h"
 #include "DPO4054BModule.h"
-
 #include "Settings.h"
 
 #include "table.h"
@@ -73,7 +72,7 @@ class ResistUIKsoi_thread : public QThread
 	Q_OBJECT
 public:
 	ResistUIKsoi_thread() : QThread(), running(false), is4(nullptr), vvk(nullptr),
-		etalon_resist(10000.0), izm_delay(3000.0), izm_resist(14000.0), puop_minus(10e9), puop_plus(10e9)
+		etalon_resist(10000.0), izm_delay(3000.0), izm_resist(14000.0), puop_minus(10e9), puop_plus(10e9), measuring_flag(false)
 	{}
 
 	void setHandlers(IS4ModuleDevice* is4, VVKModuleDevice* vvk)
@@ -106,11 +105,13 @@ private:
 	IS4ModuleDevice* is4;
 	VVKModuleDevice* vvk;
 	bool running;
+	bool measuring_flag;
 signals:
 	void toProtocol(QString msg);
 	void toLog(QString msg);
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void resistMeasureErr();
+	void measuring(bool flag);
 };
 
 #endif

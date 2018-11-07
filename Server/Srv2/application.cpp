@@ -148,6 +148,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		connect(&resist_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(resistMeasureErr()), this, SIGNAL(resistMeasureErr()), Qt::DirectConnection);
 
+		connect(&resist_th, &ResistUIKsoi_thread::measuring, mn8_thread, &MN8Thread::set_logging);
+
 		init_pp();
 
 	}
@@ -615,6 +617,8 @@ double MApplication::getAI_t()
 void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double& Rmin)
 {
 	QMutexLocker lock(&mtx);
+	measuring_flag = true;
+	emit measuring(measuring_flag);
 	try
 	{
 		if(!vvk || !is4)
@@ -691,6 +695,8 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 
 	vvk->switch_chan_off(EI,"1-200");
 	vvk->switch_chan_off(SUM,"1-200");
+	measuring_flag = false;
+	emit measuring(measuring_flag);
 }
 
 void ResistUIKsoi_thread::setEtalonResist(const double& etalon_resist)
