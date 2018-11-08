@@ -26,18 +26,21 @@ void MN8Thread::run()
 				boost::shared_array<ViReal64> new_data = mn8_dev->get_new_data();
 				QMutexLocker lock(&logging_mtx);
 				if (logging)
-					for (int i = 0; i < mn8_dev->sample_count; i++)
-					{
-						double tmp_volt = new_data[i * 8 + 7];
-						//SRPCSignalClass::Instance().toLog(QString("========================== mn8 voltage %1 =================").arg(tmp_volt));
-						if (i == 0)
-							emit u_utechki_current(tmp_volt);
-						if (tmp_volt > leak_voltage)
+					if (ignor_next_pack)
+						ignor_next_pack = false;
+					else
+						for (int i = 0; i < mn8_dev->sample_count; i++)
 						{
-							SSignalClass::Instance().toProtocol(QString("Обнаружена утечка на корпус: %1В").arg(tmp_volt));
-							emit u_utechki_fail(tmp_volt);
+							double tmp_volt = new_data[i * 8 + 7];
+							//SRPCSignalClass::Instance().toLog(QString("========================== mn8 voltage %1 =================").arg(tmp_volt));
+							if (i == 0)
+								emit u_utechki_current(tmp_volt);
+							if (tmp_volt > leak_voltage)
+							{
+								SSignalClass::Instance().toProtocol(QString("Обнаружена утечка на корпус: %1В").arg(tmp_volt));
+								emit u_utechki_fail(tmp_volt);
+							}
 						}
-					}
 			}
 			Sleep(1000);
 		}

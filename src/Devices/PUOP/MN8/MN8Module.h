@@ -208,7 +208,7 @@ class MN8Thread : public QThread
 {
 	Q_OBJECT
 public:
-	MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), leak_voltage(8), logging(true)
+	MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), leak_voltage(8), logging(true), ignor_next_pack(false)
 	{
 
 	}
@@ -219,12 +219,15 @@ public slots:
 	{
 		QMutexLocker lock(&logging_mtx);
 		logging = !_logging;
+		if (logging)
+			ignor_next_pack = true;
 	}
 private:
 	MN8ModuleDevice* mn8_dev;
 	bool work;
 	double leak_voltage;
 	bool logging;
+	bool ignor_next_pack;
 	QMutex logging_mtx;
 signals:
 	void u_utechki_fail(double v);
