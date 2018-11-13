@@ -2596,6 +2596,13 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	std::copy(TMP_SKO.cbegin(), TMP_SKO.cend(), sdfile.get_data_ptr());
 	sdfile.close();
 
+	Q10File maskfile{ QString("%1/Mask_%2.q10").arg(IMYA_DIR).arg(pict_data->name), pict_data };
+	if (!maskfile.open(true))
+		LOG_AND_RETURN("Ошибка записи файла с данными о мёртвых пикселях!", LOGIC_ERROR);
+
+	std::copy(mask.cbegin(), mask.cend(), maskfile.get_data_ptr());
+	maskfile.close();
+
 	Q10File deadfile{ QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR).arg(pict_data->name), pict_data };
 	if (!deadfile.open(true))
 		LOG_AND_RETURN("Ошибка записи файла с данными о мёртвых пикселях!", LOGIC_ERROR);
@@ -2623,6 +2630,26 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	int str_count = 0;
 	int MOerr = 0, SKOerr = 0, DEADerr = 0;
 
+	toProtocol("Создаем общую маску");
+	QByteArray mask_res;
+	mask_res.resize(pict_data->n_pix);
+	Q10File mask_1{ QString("%1/Mask_%2.q10").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
+	Q10File mask_2{ QString("%1/Mask_%2.q10").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
+	if (!mask_1.open() || !mask_2.open())
+		LOG_AND_RETURN("Ошибка открытия файлов с масками пикселях!", LOGIC_ERROR);
+	int l = 0;
+	for (Q10File::DataElement *it1 = mask_1.get().begin(), *it2 = mask_2.get().begin(), *max_it1 = mask_1.get().end();
+		it1 < max_it1; ++it1, ++it2)
+	{
+		if ((*it1 == 1) || (*it2 == 1))
+			mask_res[l] = 1;
+		else
+			mask_res[l] = 0;
+		l++;
+	}
+	mask_1.close();
+	mask_2.close();
+
 	MapFile map_avg_1{ QString("%1/MO_%2.map").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
 	MapFile map_avg_2{ QString("%1/MO_%2.map").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
 	if (!map_avg_1.open() || !map_avg_2.open())
@@ -2632,7 +2659,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	for (MapFile::DataElement *it1 = map_avg_1.get().begin(), *it2 = map_avg_2.get().begin(), *max_it1 = map_avg_1.get().end();
 		it1 < max_it1; ++it1, ++it2)
 	{
-		if (qFabs(*it1 - *it2) > MO)
+		if ((mask_res.at(l) == 0) && (qFabs(*it1 - *it2) > MO))
 			MOerr++;
 	}
 	map_avg_1.close();
@@ -2648,7 +2675,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	for (MapFile::DataElement *it1 = map_sd_1.get().begin(), *it2 = map_sd_2.get().begin(), *max_it1 = map_sd_1.get().end();
 		it1 < max_it1; ++it1, ++it2)
 	{
-		if (((*it1 / *it2) > SKO) || ((*it2 / *it1) > SKO))
+		if ((mask_res.at(l) == 0) && (((*it1 / *it2) > SKO) || ((*it2 / *it1) > SKO)))
 			SKOerr++;
 	}
 	map_sd_1.close();
@@ -2660,12 +2687,13 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	Q10File dead_2{ QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
 	if (!dead_1.open() || !dead_2.open())
 		LOG_AND_RETURN("Ошибка открытия файлов с данными о мёртвых пикселях!", LOGIC_ERROR);
-
+	l = 0;
 	for (Q10File::DataElement *it1 = dead_1.get().begin(), *it2 = dead_2.get().begin(), *max_it1 = dead_1.get().end();
 		it1 < max_it1; ++it1, ++it2)
 	{
-		if (*it1 != *it2)
+		if ( (mask_res.at(l) == 0) && (*it1 != *it2))
 			DEADerr++;
+		l++;
 	}
 	dead_1.close();
 	dead_2.close();
