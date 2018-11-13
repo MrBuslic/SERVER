@@ -23,7 +23,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24  
+ADD_KPA_COMPONENTS(CVK PUOP Ibep Operators srv1Impl PowerSource FOI KPRD KPRM GSCH SCHWARZ OLS ZAPROS KPI PUPS733 OmniBus omnibus_lib MKO MFSK24
                    MBASE MDS MT8K4L MVI102 RS422 MS OSC5 CBKTest RFSK MBKOI MBKUPI tpo_imit ab_imit bu_imit ukp_imit CVK frame BKOI
 						SHRFunc	SHRModule RFSW OKs LKA kpi_lib CRC serial_port Settings Generated_tables bu_arrays ResMgr xch_mon Tools)
 
@@ -62,7 +62,7 @@ SET (INTERFACES_DIR ${PROJECT_SOURCE_DIR}/../../src/Operators/Interfaces)
 
 
 
-#SET(GEN_INTERFACES 				
+#SET(GEN_INTERFACES
 				#${INTERFACES_DIR}/Operatory_dlya_imitacii_abonenta_MKO_impl.cpp
 #				${INTERFACES_DIR}/Operatory_dlya_imitacii_soobshhenij_SPO_BU_CBK_impl.cpp
 #				${INTERFACES_DIR}/Operatory_dlya_imitacii_soobshhenij_TPO_CBK_impl.cpp
@@ -129,16 +129,16 @@ source_group(MOC FILES ${MOC_SOURCES})
 add_definitions(-DSEQREAD_COMM)
 
 add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comapp1.rc)
-target_link_libraries (comapp1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES} 
-											 unmosc5_32.lib unfoi_32.lib 
+target_link_libraries (comapp1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
+											 unmosc5_32.lib unfoi_32.lib
 											 unols_32.lib unmbase_32.lib unmds32_32.lib unmvi102_32.lib unmn8i_32.lib unmt8k4l_32.lib
 											 unmfsk24_32.lib Vtvm6068_32.lib unrfsw_32.lib unms_32.lib rssmf.lib
 											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib unmbkupi_32.lib
-											 cbk_pkodll.lib CBKFlash.lib rsnrpz.lib 
-											 #LKALib.lib 
+											 cbk_pkodll.lib CBKFlash.lib rsnrpz.lib
+											 #LKALib.lib
 											 common.lib crash_generation_client.lib exception_handler.lib)
 
-set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")

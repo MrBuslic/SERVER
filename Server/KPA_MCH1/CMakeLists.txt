@@ -60,7 +60,7 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/kpa_mch1_socket_rpc.h
 add_executable(kpa_mch1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${MOC_SOURCES} ${KPA_COMPONENTS_SOURCES} kpa_mch1.rc)
 #target_link_libraries (kpa_mch1 ${QT_LIBRARIES} ${Boost_LIBRARIES})
 
-set_target_properties(kpa_mch1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(kpa_mch1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 target_link_libraries (kpa_mch1 ${Boost_LIBRARIES} socket_rpc)
 
 qt5_use_modules(kpa_mch1 Core Widgets Gui Network)
@@ -68,9 +68,6 @@ qt5_use_modules(kpa_mch1 Core Widgets Gui Network)
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
-
-
-#set_target_properties(kpa_mch1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t- /wd\"4503\"" )
 
 ADD_CUSTOM_COMMAND(TARGET kpa_mch1
 	PRE_BUILD

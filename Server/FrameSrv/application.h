@@ -17,7 +17,6 @@
 
 #include "Counters.hpp"
 #include "FrameReadThread.h"
-#include <frame_modes.h>
 
 #include "../Srv1/comapp1_rpc.h"
 
@@ -158,8 +157,6 @@ public:
 private:
 	QMutex vch_mtx;
 	void prependDirToFileNames(QStringList& in_files, const QString& dirname);
-	QByteArray getFileListDTSHash(const QStringList& fnames);
-	QByteArray getFileContents(const QString& fname);
 	void setFileContents(const QString& fname, const QByteArray& data);
 
 	QVariantList getOKKData(const QVariantList& NOMER1);
@@ -193,6 +190,8 @@ private:
 	bool KONTROL_MASSIVA_ZNACH(const QString& BV, const QVariantList& refValues,
 		const BU_Data::DataArrayId arrId);
 	QVariantList GetValues(QString BV, QString M, bool isMBK04, bool makeFormatted);
+	BKOIInfDescriptor* get_current_bkoi_desc();
+	ProcessFrameInf* get_current_processframeinf();
 public slots:
 	bool is_alive()
 	{

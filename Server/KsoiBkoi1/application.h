@@ -309,6 +309,8 @@ public slots:
 	 */
 	void toProtocol(const QString& message)
 	{
+		qDebug() << message;
+		std::cout << message.toStdString().c_str() << std::endl;
 		signalObj->toProtocol(message);
 	}
 

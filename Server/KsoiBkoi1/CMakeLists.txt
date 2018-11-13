@@ -91,13 +91,13 @@ source_group(_Omnibus FILES ${OMNIBUS_FILES})
 add_executable(bkoisrv1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} ${UKP_HEADERS} ${UKP_SOURCES}  bkoi1.rc)
 target_link_libraries (bkoisrv1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 											unfoi_32.lib
-											 unols_32.lib unmbase_32.lib 
-											 unmfsk24_32.lib 
-											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib 
+											 unols_32.lib unmbase_32.lib
+											 unmfsk24_32.lib
+											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib
 											 common.lib crash_generation_client.lib exception_handler.lib fm_o1_dll.lib frame_converter)
 
 
-set_target_properties(bkoisrv1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(bkoisrv1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
@@ -113,5 +113,5 @@ ADD_CUSTOM_COMMAND(TARGET bkoisrv1
 	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} bkoi1
 )
 
-								 
+
 qt5_use_modules(bkoisrv1 Core Widgets Gui Network Sql SerialPort)

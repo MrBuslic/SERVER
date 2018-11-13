@@ -62,7 +62,7 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/test1003srv_socket_rpc.h
 #set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)
 add_executable(test1003srv WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES})
 
-set_target_properties(test1003srv PROPERTIES COMPILE_FLAGS "/EHa /Zc:wchar_t- /wd\"4503\"" )
+set_target_properties(test1003srv PROPERTIES COMPILE_FLAGS "/EHa /Zc:wchar_t- /wd4503 /wd4251" )
 target_link_libraries (test1003srv ${QT_LIBRARIES} ${Boost_LIBRARIES} VISA32.lib test1003.lib socket_rpc)
 
 qt5_use_modules(test1003srv Core Widgets Gui Network SerialPort)
@@ -71,7 +71,7 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} /SAFESEH:NO")
 
-#set_target_properties(test1003srv PROPERTIES COMPILE_FLAGS "/EHa /Zc:wchar_t- /wd\"4503\"" )
+#set_target_properties(test1003srv PROPERTIES COMPILE_FLAGS "/EHa /Zc:wchar_t- /wd4503 /wd4251" )
 
 ADD_CUSTOM_COMMAND(TARGET test1003srv
 	PRE_BUILD

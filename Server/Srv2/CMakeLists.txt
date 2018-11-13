@@ -89,12 +89,12 @@ source_group(MOCK FILES ${MOCK_OBJECTS})
 add_executable(comapp2 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
 target_link_libraries (comapp2 ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc
                                              unkp50_32.lib unmosc5_32.lib unvvk4.lib unis4.lib
-                                             unols_32.lib unmbase_32.lib unmn8i_32.lib unmn3i_32.lib 
+                                             unols_32.lib unmbase_32.lib unmn8i_32.lib unmn3i_32.lib
                                              unmfsk24_32.lib Vtvm6068_32.lib unads128_32.lib
                                              VISA32.lib Winmm.lib unrbstd_32.lib rsnrpz.lib test1003.lib)
 
 
-set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
@@ -106,7 +106,7 @@ ADD_CUSTOM_COMMAND(TARGET comapp2
 )
 
 QT5_USE_MODULES(comapp2 Widgets Core Gui Network SerialPort)
-IF(DEFINED SPO_TEST)	
+IF(DEFINED SPO_TEST)
     add_subdirectory(tests_srv2)
     add_dependencies(test_srv2 comapp2)
 ENDIF()

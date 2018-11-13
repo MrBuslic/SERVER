@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 2.8)
 enable_language(CXX)
 set (PROJECT COMMon)
 
-set(LISTENERS 
+set(LISTENERS
 						Listeners/CBKNPK.cpp
 						Listeners/OKNPK.cpp
 						Listeners/XChg.cpp
@@ -55,7 +55,7 @@ set(UKP_HEADERS
 						UKP/ukp_receiver.h
 	)
 
-set(CYCLOGRAM 
+set(CYCLOGRAM
 						Cycle/CycleCore.cpp
 						Cycle/CycleOperations.cpp
 						Cycle/CyclePrimitives.cpp
@@ -67,7 +67,7 @@ set(CYCLOGRAM_HEADERS
 						Cycle/CycleCore.h
 						Cycle/CycleOperations.h
 						Cycle/CyclePrimitives.h
-	
+
 	  					Cycle/CycleXMLReader.h
 	)
 
@@ -136,13 +136,13 @@ SET(RPC_SOURCES ${PROJECT_SOURCE_DIR}/monitor_socket_rpc.h ${PROJECT_SOURCE_DIR}
 #set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)
 
 add_executable(COMMon WIN32 ${SOURCES} ${RPC_SOURCES}
-			  ${HEADERS} 
-			  ${MOC_SOURCES} 
+			  ${HEADERS}
+			  ${MOC_SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
 
-set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251"" )
 
 target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES} BTI1553.LIB BTICARD.LIB  socket_rpc #logging.lib Winmm.lib
 							 common.lib crash_generation_client.lib exception_handler.lib  mongo_controller db_ctrl)

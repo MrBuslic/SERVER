@@ -22,7 +22,7 @@ int MApplication::KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1
 	QString err_str = "";
 	QVariantList word_list;
 
-	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = *get_current_processframeinf();
 	
 	int int_bv = decode_bv_to_tick(BV);
 	QMap<WORD, WORD> mchi_inf;
@@ -84,7 +84,7 @@ int MApplication::KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariant
 		}
 	}
 	
-	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor() : (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = *get_current_processframeinf();
 	int int_bv = 0;
 	if((BV.toUpper() == "ТБВ") || (BV.toUpper() == "СЕЙЧАС"))
 		int_bv = int(signalObj->get_Monitor()->TBV()) / 4;
@@ -155,9 +155,7 @@ int MApplication::KONTROL_MASSIVA_UFK_VCH(QString BV, QString IMYA_MASSIVA, QVar
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
 
-	ProcessFrameInf& pfi = (frame_source == MKI) ? 
-		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
-		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = *get_current_processframeinf();
 
 	QVariantList arrData;
 	double rawSeconds = get_bv_seconds_double(BV);
@@ -593,9 +591,7 @@ int MApplication::SOBYTIYA_KB_VCH(QString BV, QString VID)
 
 	if(cur_mode.isEmpty())
 		throw std::logic_error("Режим приема МКПА не установлен. Контроль невозможен");
-	ProcessFrameInf& pfi = (frame_source == MKI) ? 
-		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
-		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = *get_current_processframeinf();
 
 	QMap<WORD, WORD> m_arr_data;
 	if(cur_mode == "ПИ8")
@@ -766,9 +762,7 @@ int MApplication::ZAPROS_PRINYATYX_MD_CBK(QString TBV_NACH, QString TBV_KON)
 		return LOGIC_ERROR;
 	}
 
-	ProcessFrameInf& pfi = (frame_source == MKI) ? 
-		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
-		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = *get_current_processframeinf();
 
 	QList<int> m_num_list;
 
@@ -829,8 +823,7 @@ int MApplication::CIKLOGRAMMA_VCH_KONTROL(QString IMYA, QString SHAGI)
 	
 	clearVchList();
 
-	ProcessFrameInf& pfi = (frame_source == MKI) ? (*getModuleReference<MKIModule>())->getCBKInfDescriptor()
-													: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = *get_current_processframeinf();
 
 	if(SHAGI.isEmpty())
 		LOG_AND_RETURN("Список шагов пуст", ARGUMENT_ERROR);
