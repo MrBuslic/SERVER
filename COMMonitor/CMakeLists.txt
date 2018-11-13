@@ -142,7 +142,7 @@ add_executable(COMMon WIN32 ${SOURCES} ${RPC_SOURCES}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
 
-set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251"" )
+set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES} BTI1553.LIB BTICARD.LIB  socket_rpc #logging.lib Winmm.lib
 							 common.lib crash_generation_client.lib exception_handler.lib  mongo_controller db_ctrl)
