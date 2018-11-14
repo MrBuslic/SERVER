@@ -2569,12 +2569,14 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 			mask[i] = 0;
 			}
 		}
+
+	toProtocol("Вычисление СКО и МО");
 	FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
 	auto TMP_SRED = math.get_avg();
 	auto TMP_SKO = math.get_sd();
-	fThreshold = 0.5 / static_cast<double>(math.n_files());
+	fThreshold = 0.5 / static_cast<double>(math.n_files() * pict_data->kadr_count);
 
-	toProtocol("Вычисляем мёртвые пиксели");
+	toProtocol("Вычисление мёртвые пиксели");
 	int dead_count = 0;
 	for (int i = 0; i < pict_data->n_pix; ++i)
 	{
@@ -2588,7 +2590,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	}
 	byte tmpb = 0;
 
-	toProtocol("Сохраняем результат");
+	toProtocol("Сохранение результата");
 
 	MapFile avgfile{ QString("%1/MO_%2.map").arg(IMYA_DIR).arg(pict_data->name), pict_data };
 	if (!avgfile.open(true))
@@ -3145,6 +3147,9 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	if (pict_data == nullptr)
 		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
 
+	if (N_STR >= pict_data->string_count)
+		LOG_AND_RETURN("Выбранный номер строки выходит за пределы кадра!", ARGUMENT_ERROR);
+
 	//проверяем существует ли путь к папке
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
 		LOG_AND_RETURN(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR), LOGIC_ERROR);
@@ -3159,7 +3164,6 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 
 	auto TMP_SRED = math.get_avg();
 	auto TMP_SKO = math.get_sd();
-
 
 	// Вычисляем маску пикселей, которые можно брать для анализа
 	// Грузим гасящий, если есть
@@ -3213,8 +3217,7 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	for (int i = 0; i < n_files; ++i)
 	{
 		const QString& tmp_fname = files.at(i);
-		QByteArray h_ba;
-		VideoCadrInfo w_inf;
+
 		std::vector<double> synth_str;
 		synth_str.resize(N_OTS);
 
@@ -3224,20 +3227,17 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 			toProtocol(QString("Кадр %1: ошибка чтения!").arg(tmp_fname));
 			continue;
 		}
+		else
+			toProtocol(QString("Кадр %1: обработка...").arg(tmp_fname));
 
 		for (int subframe_idx = 0; subframe_idx < frame.get_n_subframes(); subframe_idx++)
 		{
 			int synth_ind = 0;
 			Q10File::DataElement* subframe_data = frame.get_subframe_data_ptr(subframe_idx);
-			for (int pix_idx = N_STR * pict_data->string_length; pix_idx < pict_data->n_pix; pix_idx++)
+			for (int pix_idx = N_STR * pict_data->string_length; (pix_idx < pict_data->n_pix) && (synth_ind < N_OTS); pix_idx++)
 			{
 				if (!mask[pix_idx])
-				{
 					synth_str[synth_ind++] = p_avg_data[pix_idx] - static_cast<double>(subframe_data[pix_idx]);
-				}
-
-				if (synth_ind >= N_OTS)
-					break;
 			}
 
 			///////////////////////////// FFT

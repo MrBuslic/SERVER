@@ -342,9 +342,6 @@ protected:
 		sd_frame.resize(pic_mode->n_pix);
 		avg_frame.resize(pic_mode->n_pix);
 
-		QByteArray h_ba;
-		VideoCadrInfo w_inf;
-
 		for (QString& fname : files)
 		{
 			Q10File frame{ fname, pic_mode };
