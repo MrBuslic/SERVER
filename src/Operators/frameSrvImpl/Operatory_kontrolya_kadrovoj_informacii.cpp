@@ -2561,8 +2561,14 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	QStringList err_list;
 	QByteArray mask = g_ba;
 	if (!BKOIMath::calcGeneralMask(IMYA_DIR, pict_data->name, mask, err_list))
-		LOG_AND_RETURN("Ошибка создания маски. Вероятно файлов маски не существует.", LOGIC_ERROR);
-
+		{
+		toProtocol("Файлов маски не существует.");
+		mask.resize(pict_data->n_pix);
+		for (int i = 0; i < pict_data->n_pix; i++)
+			{
+			mask[i] = 0;
+			}
+		}
 	FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
 	auto TMP_SRED = math.get_avg();
 	auto TMP_SKO = math.get_sd();
@@ -2637,15 +2643,12 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	Q10File mask_2{ QString("%1/Mask_%2.q10").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
 	if (!mask_1.open() || !mask_2.open())
 		LOG_AND_RETURN("Ошибка открытия файлов с масками пикселях!", LOGIC_ERROR);
-	int l = 0;
-	for (Q10File::DataElement *it1 = mask_1.get().begin(), *it2 = mask_2.get().begin(), *max_it1 = mask_1.get().end();
-		it1 < max_it1; ++it1, ++it2)
+	
+	Q10File::DataElement* mask1_data = mask_1.get_data_ptr();
+	Q10File::DataElement* mask2_data = mask_2.get_data_ptr();
+	for (quint32 i_pix = 0; i_pix < pict_data->n_pix; ++i_pix)
 	{
-		if ((*it1 == 1) || (*it2 == 1))
-			mask_res[l] = 1;
-		else
-			mask_res[l] = 0;
-		l++;
+		mask_res[i_pix] = (mask1_data[i_pix] || mask2_data[i_pix]) ? 1 : 0;
 	}
 	mask_1.close();
 	mask_2.close();
@@ -2655,13 +2658,15 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	if (!map_avg_1.open() || !map_avg_2.open())
 		LOG_AND_RETURN("Ошибка открытия файлов с данными МО!", LOGIC_ERROR);
 
+	MapFile::DataElement* avg1_data = map_avg_1.get_data_ptr();
+	MapFile::DataElement* avg2_data = map_avg_2.get_data_ptr();
 
-	for (MapFile::DataElement *it1 = map_avg_1.get().begin(), *it2 = map_avg_2.get().begin(), *max_it1 = map_avg_1.get().end();
-		it1 < max_it1; ++it1, ++it2)
+	for (quint32 i_pix = 0; i_pix < pict_data->n_pix; ++i_pix)
 	{
-		if ((mask_res.at(l) == 0) && (qFabs(*it1 - *it2) > MO))
+		if (!mask_res[i_pix] && (qFabs(avg1_data[i_pix] - avg2_data[i_pix]) > MO))
 			MOerr++;
 	}
+
 	map_avg_1.close();
 	map_avg_2.close();
 	toProtocol(QString("Количество ошибок сравнения МО равно %1").arg(MOerr));
@@ -2672,10 +2677,12 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	if (!map_sd_1.open() || !map_sd_2.open())
 		LOG_AND_RETURN("Ошибка открытия файлов с данными СКО!", LOGIC_ERROR);
 
-	for (MapFile::DataElement *it1 = map_sd_1.get().begin(), *it2 = map_sd_2.get().begin(), *max_it1 = map_sd_1.get().end();
-		it1 < max_it1; ++it1, ++it2)
+	MapFile::DataElement* sd1_data = map_sd_1.get_data_ptr();
+	MapFile::DataElement* sd2_data = map_sd_2.get_data_ptr();
+
+	for (quint32 i_pix = 0; i_pix < pict_data->n_pix; ++i_pix)
 	{
-		if ((mask_res.at(l) == 0) && (((*it1 / *it2) > SKO) || ((*it2 / *it1) > SKO)))
+		if (!mask_res[i_pix] && (((sd1_data[i_pix] / sd2_data[i_pix]) > SKO) || ((sd2_data[i_pix] / sd1_data[i_pix]) > SKO)))
 			SKOerr++;
 	}
 	map_sd_1.close();
@@ -2687,13 +2694,14 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	Q10File dead_2{ QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
 	if (!dead_1.open() || !dead_2.open())
 		LOG_AND_RETURN("Ошибка открытия файлов с данными о мёртвых пикселях!", LOGIC_ERROR);
-	l = 0;
-	for (Q10File::DataElement *it1 = dead_1.get().begin(), *it2 = dead_2.get().begin(), *max_it1 = dead_1.get().end();
-		it1 < max_it1; ++it1, ++it2)
+
+	Q10File::DataElement* dd1_data = dead_1.get_data_ptr();
+	Q10File::DataElement* dd2_data = dead_2.get_data_ptr();
+	for (quint32 i_pix = 0; i_pix < pict_data->n_pix; ++i_pix)
 	{
-		if ( (mask_res.at(l) == 0) && (*it1 != *it2))
+		if ( !mask_res[i_pix] && (dd1_data[i_pix] != dd2_data[i_pix]))
 			DEADerr++;
-		l++;
+		
 	}
 	dead_1.close();
 	dead_2.close();
