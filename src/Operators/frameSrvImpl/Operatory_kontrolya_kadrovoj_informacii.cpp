@@ -3208,7 +3208,8 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	const double f_step = fFs / 2 / N_OTS; // !!!! 
 
 	Spectrum spc(out_N, f_step);
-//#pragma omp parallel for
+	const qreal* p_avg_data = TMP_SRED.data();
+#pragma omp parallel for
 	for (int i = 0; i < n_files; ++i)
 	{
 		const QString& tmp_fname = files.at(i);
@@ -3217,21 +3218,22 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 		std::vector<double> synth_str;
 		synth_str.resize(N_OTS);
 
-		if (!BKOIMath::fileQ10ToVideoInf(tmp_fname, h_ba, w_inf))
+		Q10File frame{ tmp_fname, pict_data };
+		if (!frame.open(false))
 		{
-			//LOG_AND_RETURN(QString("Кадр %1: ошибка чтения!").arg(tmp_fname), LOGIC_ERROR);
 			toProtocol(QString("Кадр %1: ошибка чтения!").arg(tmp_fname));
 			continue;
 		}
 
-		for (int j = 0; j < w_inf.kadr_number; j++)
+		for (int subframe_idx = 0; subframe_idx < frame.get_n_subframes(); subframe_idx++)
 		{
 			int synth_ind = 0;
-			for (int l = N_STR * pict_data->string_length; l < pict_data->n_pix; l++)
+			Q10File::DataElement* subframe_data = frame.get_subframe_data_ptr(subframe_idx);
+			for (int pix_idx = N_STR * pict_data->string_length; pix_idx < pict_data->n_pix; pix_idx++)
 			{
-				if (!mask[l])
+				if (!mask[pix_idx])
 				{
-					synth_str[synth_ind++] = static_cast<double>(TMP_SRED[l]) - static_cast<double>(w_inf.sub_frames[j][l]);
+					synth_str[synth_ind++] = p_avg_data[pix_idx] - static_cast<double>(subframe_data[pix_idx]);
 				}
 
 				if (synth_ind >= N_OTS)

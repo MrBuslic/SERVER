@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <QString>
 #include <QDataStream>
+#include <easy_frame_io.h>
 
 class Spectrum
 {
@@ -346,19 +347,17 @@ protected:
 
 		for (QString& fname : files)
 		{
-			if (!BKOIMath::fileQ10ToVideoInf(fname, h_ba, w_inf))
-			{
+			Q10File frame{ fname, pic_mode };
+			if (!frame.open(false))
 				throw std::logic_error("Ошибка чтения кадра!");
-				//toProtocol(QString("Ошибка чтения файла %1\n").arg(tmp_fname));
-				//return LOGIC_ERROR;
-				//return;
-			}
 
-			for (int i_subframe = 0; i_subframe < w_inf.kadr_number; i_subframe++)
+			for (int i_subframe = 0; i_subframe < frame.get_n_subframes(); i_subframe++)
 			{
+				const Q10File::DataElement* p_subframe_data = frame.get_subframe_data_ptr(i_subframe);
+
 				for (int i_pix = 0; i_pix < pic_mode->n_pix; ++i_pix)
 				{
-					double pix_val = static_cast<double>(w_inf.sub_frames[i_subframe][i_pix]);
+					double pix_val = static_cast<double>(p_subframe_data[i_pix]);
 					avg_frame[i_pix] += pix_val;
 					sd_frame[i_pix] += pix_val * pix_val;
 				}
