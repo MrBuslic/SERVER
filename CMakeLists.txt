@@ -24,7 +24,7 @@ if (NOT DEFINED SPO_BUILD_PATH)
 	SET(SPO_BUILD_PATH ${PROJECT_BINARY_DIR})
 endif()
 
-SET (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/bin) 
+SET (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/bin)
 SET (CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/lib)
 SET (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${SPO_BUILD_PATH}/lib)
 
@@ -61,13 +61,13 @@ file(TO_NATIVE_PATH "${Operators_Component_include}" Operators_DIR)
 file(TO_NATIVE_PATH "${KPA_MCH_Operators_2_Component_include}" KPA_MCH_Operators_DIR)
 
 set_source_files_properties(${Generated_tables_DIR}\\table.cpp ${Generated_tables_DIR}\\kiak_table.cpp # ${OKs_DIR}\\OKReader.cpp
-														PROPERTIES GENERATED TRUE) 
+														PROPERTIES GENERATED TRUE)
 
 add_custom_target(	generated_files
 										#COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\logging.lib ${CMAKE_ARCHIVE_OUTPUT_DIRECTORY}\\logging.lib
 										#COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
 										#COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}\\..\\vendor\\crashlib\\${CMAKE_BUILD_TYPE}\\logging.dll ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}\\${CMAKE_BUILD_TYPE}\\logging.dll
-										
+
 										COMMAND ${PROJECT_BINARY_DIR}\\..\\..\\..\\tzgenerator\\build2.bat release
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\tables.cpp ${Generated_tables_DIR}\\table.cpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\kiak_table.cpp ${Generated_tables_DIR}\\kiak_table.cpp
@@ -88,21 +88,21 @@ add_custom_target(	generated_files
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\props.hpp ${Srv1_DIR}\\props.hpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${Srv1_DIR}\\application_props.hpp
 										COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}\\result\\cpp\\application_props.hpp ${KPA_MCH1_DIR}\\application_props.hpp
-										
-									
+
+
 										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
 										COMMENT "TZ Parsing")
 
-add_custom_target ( clean_generated_files 
+add_custom_target ( clean_generated_files
 										COMMAND nmake clean
 										WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
-										COMMENT "Cleaning TZ Cache")		
+										COMMENT "Cleaning TZ Cache")
 set_target_properties ( clean_generated_files PROPERTIES
 										EXCLUDE_FROM_DEFAULT_BUILD TRUE
 										EXCLUDE_FROM_ALL TRUE
-										)													
+										)
 
-add_custom_target ( clean_hash_files 
+add_custom_target ( clean_hash_files
 										COMMENT "Cleaning RPC hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\COMMonitor\\monitor.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\Srv1\\comapp1.hash"
@@ -117,11 +117,11 @@ add_custom_target ( clean_hash_files
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\TEST1003srv\\test1003srv.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\mbk04\\mbk04.hash"
 
-										COMMENT "Cleaning RPC hash done")		
+										COMMENT "Cleaning RPC hash done")
 set_target_properties ( clean_hash_files PROPERTIES
 										EXCLUDE_FROM_DEFAULT_BUILD TRUE
 										EXCLUDE_FROM_ALL TRUE
-										)	
+										)
 
 link_directories(${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib $ENV{VISA_HOME}/lib/msc ${Boost_LIBRARY_DIRS})
 
@@ -160,6 +160,7 @@ add_dependencies(comapp1  COMMon MBK07 CBKTPO-VK)
 add_dependencies(comapp2  COMMon)
 add_dependencies(comappFrame COMMon)
 add_dependencies(comappFrame frame_converter)
+add_dependencies(comappFrame fftw3)
 add_dependencies(kpa_mch2 qtservice fast_connect COMMon)
 add_dependencies(bkoisrv1  COMMon rpc_parser frame_converter)
 add_dependencies(bkoisrv2  rpc_parser frame_converter)
@@ -221,13 +222,19 @@ SET_PROPERTY(TARGET crash_service  PROPERTY FOLDER	  "Tools")
 SET_PROPERTY(TARGET ukp_converter  PROPERTY FOLDER	  "Tools")
 
 SET_PROPERTY(TARGET qtservice  PROPERTY FOLDER	"Lib")
+SET_PROPERTY(TARGET fftw3  PROPERTY FOLDER	"Lib/fft")
+SET_PROPERTY(TARGET bench  PROPERTY FOLDER	"Lib/fft")
+SET_PROPERTY(TARGET fftw3_omp  PROPERTY FOLDER	"Lib/fft")
+SET_PROPERTY(TARGET git2  PROPERTY FOLDER	"Lib")
 
 #SET_PROPERTY(TARGET asnlibDLL  PROPERTY FOLDER  "Lib")
 SET_PROPERTY(TARGET cbk_pkodll  PROPERTY FOLDER "Lib/CBK")
 SET_PROPERTY(TARGET CBKFlash  PROPERTY FOLDER   "Lib/CBK")
 SET_PROPERTY(TARGET Common_lib  PROPERTY FOLDER "Lib/CBK")
 
-IF(DEFINED SPO_TEST)	
+SET_PROPERTY(TARGET clean_hash_files  PROPERTY FOLDER	"ServerSide")
+
+IF(DEFINED SPO_TEST)
 	SET_PROPERTY(TARGET gmock  PROPERTY FOLDER		"Tests/Tools")
 	SET_PROPERTY(TARGET gmock_main  PROPERTY FOLDER "Tests/Tools")
 	SET_PROPERTY(TARGET gtest PROPERTY FOLDER		"Tests/Tools")
