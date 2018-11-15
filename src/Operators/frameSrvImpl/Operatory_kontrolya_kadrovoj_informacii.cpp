@@ -2561,14 +2561,11 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	QStringList err_list;
 	QByteArray mask = g_ba;
 	if (!BKOIMath::calcGeneralMask(IMYA_DIR, pict_data->name, mask, err_list))
-		{
+	{
 		toProtocol("Файлов маски не существует.");
 		mask.resize(pict_data->n_pix);
-		for (int i = 0; i < pict_data->n_pix; i++)
-			{
-			mask[i] = 0;
-			}
-		}
+		mask.fill(0);
+	}
 
 	toProtocol("Вычисление СКО и МО");
 	FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
@@ -2588,7 +2585,6 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 					++dead_count;
 				}
 	}
-	byte tmpb = 0;
 
 	toProtocol("Сохранение результата");
 
@@ -2620,7 +2616,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	});
 	deadfile.close();
 
-	toProtocol(QString("Обнаружено %1 мёртвых пикселей").arg(dead_count));
+	toProtocol(QString("Обнаружено %1 мёртвых пикселей (%2% кадра)").arg(dead_count).arg(100. * dead_count / pict_data->n_pix, 0, 'G', 4));
 
 	return (dead_count == 0) ? SUCCESS : LOGIC_ERROR;
 }
@@ -2671,7 +2667,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 
 	map_avg_1.close();
 	map_avg_2.close();
-	toProtocol(QString("Количество ошибок сравнения МО равно %1").arg(MOerr));
+	toProtocol(QString("Количество ошибок сравнения МО равно %1 (%2% кадра)").arg(MOerr).arg(100. * MOerr / pict_data->n_pix, 0, 'G', 4));
 
 	toProtocol("Сравниваем СКО");
 	MapFile map_sd_1{ QString("%1/SKO_%2.map").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
@@ -2689,7 +2685,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	}
 	map_sd_1.close();
 	map_sd_2.close();
-	toProtocol(QString("Количество ошибок сравнения СКО равно %1").arg(SKOerr));
+	toProtocol(QString("Количество ошибок сравнения СКО равно %1 (%2% кадра)").arg(SKOerr).arg(100. * SKOerr / pict_data->n_pix, 0, 'G', 4));
 
 	toProtocol("Сравниваем массивы мёртвых пикселей");
 	Q10File dead_1{ QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
@@ -2707,7 +2703,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	}
 	dead_1.close();
 	dead_2.close();
-	toProtocol(QString("Количество ошибок сравнения мёртвых пикселей равно %1").arg(DEADerr));
+	toProtocol(QString("Количество ошибок сравнения мёртвых пикселей равно %1 (%2% кадра)").arg(DEADerr).arg(100. * DEADerr / pict_data->n_pix, 0, 'G', 4));
 
 	return ((MOerr == 0) && (SKOerr == 0) && (DEADerr == 0)) ? SUCCESS : LOGIC_ERROR;
 
