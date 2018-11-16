@@ -126,15 +126,17 @@ void _cdecl MsgCatcher::ShowClientCrashed(void* context, const ClientInfo* clien
 	ZipAdd(hz, (dump_name + L".dmp").c_str(), dump_path->c_str());
 	QString pdb_file_path = QApplication::applicationDirPath() + "/" + QString(WideToUTF8(params[std::wstring(L"prod")]).c_str()) + ".pdb";
 	QString log_file_path = QApplication::applicationDirPath() + "/" + QString(WideToUTF8(params[std::wstring(L"prod")]).c_str()) + ".log";
+	QString exe_file_path = QApplication::applicationDirPath() + "/" + QString(WideToUTF8(params[std::wstring(L"prod")]).c_str()) + ".exe";
 
 	ZipAdd(hz, L"pdb_file.pdb", pdb_file_path.toStdWString().c_str());
 	ZipAdd(hz, L"log_file.log", log_file_path.toStdWString().c_str());
+	ZipAdd(hz, L"exe_file.exe", exe_file_path.toStdWString().c_str());
 	ZipAdd(hz, L"walk.txt", L"c:\\Dumps\\walk.txt");
 	CloseZip(hz);
 
 	QProcess::execute("taskkill /F /IM " + QString(WideToUTF8(params[std::wstring(L"prod")]).c_str()));
-	QThread::currentThread()->wait(2000);
-	QProcess::startDetached("\""+QString(WideToUTF8(params[std::wstring(L"full_name")]).c_str())+"\"");
+	//QThread::currentThread()->wait(2000);
+	//QProcess::startDetached("\""+QString(WideToUTF8(params[std::wstring(L"full_name")]).c_str())+"\"");
 
 
 	//signal_emitter->emitShowMsg(params, *dump_path, "Crash detected", QString(WideToUTF8(params[std::wstring(L"full_name")]).c_str()));
