@@ -20,7 +20,7 @@ class BAO_Listener : public QObject, public MonitorListenerInterface , public Mo
 	static const int turret_SHPK_1= 0x0510;
 	static const int turret_SHPK_2= 0x0511;
 	static const int turret_UPK_1 = 0x0610;
-	static const int turret_UPK_2 = 0x0612;
+	static const int turret_UPK_2 = 0x0611;
 	static const int OF_SHPK_1= 0x0310;
 	static const int OF_SHPK_2 = 0x0311;
 	static const int OF_UPK_1 = 0x0410;
