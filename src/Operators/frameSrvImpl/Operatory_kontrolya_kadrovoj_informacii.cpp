@@ -2172,7 +2172,11 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA,
 				{
 					if (point.kn > POROG_KANALA)
 					{
-						res = OTHER_ERROR;
+						if (count < 10)
+							toProtocol(file.fileName() + "\n" +
+								QString("Превышение канала в точке x:%1, y:%2, k:%3").arg(point.xn).arg(point.yn).arg(point.kn));
+						if (count == 5)
+							res = OTHER_ERROR;
 						previshenie = true;
 						++count;
 					}
@@ -2180,7 +2184,7 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA,
 		}
 		if (previshenie)
 		{
-			toProtocol(file.fileName() + "\n" + QString("Превышение порога канала! Количество привышений %1").arg(count));
+			toProtocol(file.fileName() + "\n" + QString("Превышение порога канала! Количество превышений %1").arg(count));
 		}
 
 		/*QString bkoi_str;
