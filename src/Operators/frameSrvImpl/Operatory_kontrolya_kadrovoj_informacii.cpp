@@ -2516,8 +2516,8 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 		}
 		correct_count = count_mark - err_count;
 
-		ret_str += QString("количество совпавших отсчетов %1\n").arg(correct_count);
-		ret_str += QString("количество несовпавших отсчетов %1").arg(err_count);
+		ret_str += QString("количество совпавших отсчетов %1 (%2% от общего)\n").arg(correct_count).arg(100. * correct_count / count_mark, 0, 'G', 4);
+		ret_str += QString("количество несовпавших отсчетов %1 (%2% от общего)").arg(err_count).arg(100. * err_count / count_mark, 0, 'G', 4);
 		if(err_count > N) 
 			res = COMPARE_FAILURE;
 
