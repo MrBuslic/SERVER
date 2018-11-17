@@ -3259,20 +3259,20 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 
 	bool save_ok = true;
 	if (!spc.save(bin_spectrum))
-		toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(bin_spectrum));
-	else
 	{
-		toProtocol(QString("Данные спектра сохранёны в файл '%1'").arg(bin_spectrum));
+		toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(bin_spectrum));
 		save_ok = false;
 	}
+	else
+		toProtocol(QString("Данные спектра сохранёны в файл '%1'").arg(bin_spectrum));
 
 	if (!spc.saveCsv(csv_spectrum))
-		toProtocol(QString("Ошибка сохранения данных спектра в файл %1!").arg(csv_spectrum));
-	else
 	{
-		toProtocol(QString("Csv-данные спектра сохранены в файл '%1'").arg(csv_spectrum));
+		toProtocol(QString("Ошибка сохранения данных спектра в файл %1!").arg(csv_spectrum));
 		save_ok = false;
 	}
+	else
+		toProtocol(QString("Csv-данные спектра сохранены в файл '%1'").arg(csv_spectrum));
 
 	return save_ok ? SUCCESS : LOGIC_ERROR;
 }
