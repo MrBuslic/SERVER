@@ -17,7 +17,6 @@
 #include <QMutex>
 #include <QWaitCondition>
 #include <QSignalTransition>
-#include <windows.h>
 #include <boost/assign/list_of.hpp>
 #include "ksusrackcommand.h"
 

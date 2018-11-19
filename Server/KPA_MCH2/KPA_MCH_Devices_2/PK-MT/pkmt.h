@@ -8,7 +8,7 @@
 #include <QFile>
 #include "ksusrack.h"
 #include "pkmtcommand.h"
-
+#include <windows.h>
 
 struct ImssConfig
 {
