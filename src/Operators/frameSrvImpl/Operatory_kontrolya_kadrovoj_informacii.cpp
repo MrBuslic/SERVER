@@ -2172,7 +2172,11 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA,
 				{
 					if (point.kn > POROG_KANALA)
 					{
-						res = OTHER_ERROR;
+						if (count < 10)
+							toProtocol(file.fileName() + "\n" +
+								QString("Превышение канала в точке x:%1, y:%2, k:%3").arg(point.xn).arg(point.yn).arg(point.kn));
+						if (count == 5)
+							res = OTHER_ERROR;
 						previshenie = true;
 						++count;
 					}
@@ -2180,7 +2184,7 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA,
 		}
 		if (previshenie)
 		{
-			toProtocol(file.fileName() + "\n" + QString("Превышение порога канала! Количество привышений %1").arg(count));
+			toProtocol(file.fileName() + "\n" + QString("Превышение порога канала! Количество превышений %1").arg(count));
 		}
 
 		/*QString bkoi_str;
@@ -2516,8 +2520,8 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 		}
 		correct_count = count_mark - err_count;
 
-		ret_str += QString("количество совпавших отсчетов %1\n").arg(correct_count);
-		ret_str += QString("количество несовпавших отсчетов %1").arg(err_count);
+		ret_str += QString("количество совпавших отсчетов %1 (%2% от общего)\n").arg(correct_count).arg(100. * correct_count / count_mark, 0, 'G', 4);
+		ret_str += QString("количество несовпавших отсчетов %1 (%2% от общего)").arg(err_count).arg(100. * err_count / count_mark, 0, 'G', 4);
 		if(err_count > N) 
 			res = COMPARE_FAILURE;
 
@@ -3255,20 +3259,20 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 
 	bool save_ok = true;
 	if (!spc.save(bin_spectrum))
-		toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(bin_spectrum));
-	else
 	{
-		toProtocol(QString("Данные спектра сохранёны в файл '%1'").arg(bin_spectrum));
+		toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(bin_spectrum));
 		save_ok = false;
 	}
+	else
+		toProtocol(QString("Данные спектра сохранёны в файл '%1'").arg(bin_spectrum));
 
 	if (!spc.saveCsv(csv_spectrum))
-		toProtocol(QString("Ошибка сохранения данных спектра в файл %1!").arg(csv_spectrum));
-	else
 	{
-		toProtocol(QString("Csv-данные спектра сохранены в файл '%1'").arg(csv_spectrum));
+		toProtocol(QString("Ошибка сохранения данных спектра в файл %1!").arg(csv_spectrum));
 		save_ok = false;
 	}
+	else
+		toProtocol(QString("Csv-данные спектра сохранены в файл '%1'").arg(csv_spectrum));
 
 	return save_ok ? SUCCESS : LOGIC_ERROR;
 }
