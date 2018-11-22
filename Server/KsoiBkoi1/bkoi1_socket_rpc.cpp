@@ -95,6 +95,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["CHTENIE_AB_NEP(int, int, int)"] = &Socket_RPC_SLOT_Object::CHTENIE_AB_NEP;
 		operators_map["VYDAT_OU_NEP(QString, int)"] = &Socket_RPC_SLOT_Object::VYDAT_OU_NEP;
 		operators_map["ZADAT_NAPRYAZHENIE(int, int)"] = &Socket_RPC_SLOT_Object::ZADAT_NAPRYAZHENIE;
+		operators_map["ZAPIS_AB_NEP_FAIL(int, int, QString)"] = &Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAIL;
 		operators_map["PEREZAGRUZIT_MONITOR()"] = &Socket_RPC_SLOT_Object::PEREZAGRUZIT_MONITOR;
 		operators_map["UST_VYX_MFSK24E(QVariantList, QVariantList)"] = &Socket_RPC_SLOT_Object::UST_VYX_MFSK24E;
 		operators_map["IMP_KOM_MFSK24E(QVariantList, double)"] = &Socket_RPC_SLOT_Object::IMP_KOM_MFSK24E;
@@ -977,6 +978,27 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int NAPR = _values.at(0).value<int>();
 			int KANAL = _values.at(1).value<int>();
 			int res = app->ZADAT_NAPRYAZHENIE(NAPR, KANAL);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAIL(QVariantList& _values)
+	{
+		try
+		{
+			int A = _values.at(0).value<int>();
+			int P_A = _values.at(1).value<int>();
+			QString IMYA_FAILA = _values.at(2).value<QString>();
+			int res = app->ZAPIS_AB_NEP_FAIL(A, P_A, IMYA_FAILA);
 			return res;
 		}
 		catch(std::exception &err)

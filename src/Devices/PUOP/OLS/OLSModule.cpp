@@ -1306,7 +1306,9 @@ int OLSModuleDevice::get_state()
 void OLSModuleDevice::config_ols_recieve(ViInt32 freq, ViInt32 count)
 {
 	
-	int stat = unols_mSet_freqKR(handler, freq);
+	int stat = unols_mReset_DDR(handler, 1);
+	throw_error(stat);
+	stat = unols_mSet_freqKR(handler, freq);
 	throw_error(stat);
 	stat = unols_mConfig_modeKR(handler, count);
 	m_read = false;
