@@ -121,7 +121,7 @@ int MApplication::ZAPIS_AB_NEP_FAIL(int A, int P_A, QString IMYA_FAILA)
 
 	QFile in_file(IMYA_FAILA);
 	QDataStream in_stream(&in_file);
-	
+	in_file.open(QIODevice::ReadOnly);
 	QVariantList words_list;
 	unsigned short word;
 	while (!in_stream.atEnd())
@@ -129,6 +129,7 @@ int MApplication::ZAPIS_AB_NEP_FAIL(int A, int P_A, QString IMYA_FAILA)
 		in_stream >> word;
 		words_list << word;
 	}
+	in_file.close();
 	(*tmp_handler)->WriteToAbonentBigData((*tmp_handler)->getSelectedChannel(), A, P_A, words_list, 0);
 
 	return SUCCESS;
