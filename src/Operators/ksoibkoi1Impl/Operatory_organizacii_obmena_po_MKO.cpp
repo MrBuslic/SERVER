@@ -115,7 +115,7 @@ int MApplication::PEREZAGRUZIT_MONITOR()
 	return SUCCESS;
 }
 
-int MApplication::ZAPIS_AB_NEP_FAIL(int A, int P_A, QString IMYA_FAILA)
+int MApplication::ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA)
 {
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
