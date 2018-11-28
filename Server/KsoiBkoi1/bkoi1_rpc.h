@@ -31,7 +31,7 @@ public slots:
 	int CHTENIE_AB_NEP(int A, int P_A, int CHSD);
 	int VYDAT_OU_NEP(QString IMYA, int A);
 	int ZADAT_NAPRYAZHENIE(int NAPR, int KANAL);
-	int ZAPIS_AB_NEP_FAIL(int A, int P_A, QString IMYA_FAILA);
+	int ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA);
 	int PEREZAGRUZIT_MONITOR();
 	int UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH);
 	int IMP_KOM_MFSK24E(QVariantList MASKA, double T);

@@ -321,14 +321,22 @@ int MApplication::KONTROL_SP_TEST_BKOI(QString IMYA_DIR, QString REZHIM,
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
 		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
 
-	QDir dir(IMYA_DIR);
+	QFileInfo dir_info(IMYA_DIR);
+	QStringList frames;
+	bool is_dir = false;
+	if (dir_info.isFile())
+		frames << IMYA_DIR;
+	else
+	{
+		frames = dir_info.dir().entryList(QStringList() << QString("*frame*.bin"),
+			QDir::NoDotAndDotDot | QDir::Files);
+		is_dir = true;
+	}
 	int frame_num = 0;
-	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"),
-		QDir::NoDotAndDotDot | QDir::Files)
-		)
+	foreach(QString f_name, frames)
 	{
 		frame_num++;
-		QFile file(QString("%1/%2").arg(dir.absolutePath()).arg(f_name));
+		QFile file(is_dir ? QString("%1/%2").arg(dir_info.dir().absolutePath()).arg(f_name) : f_name);
 		if (!file.open(QIODevice::ReadOnly))
 		{
 			toProtocol(QString("Ошибка чтения файла %1").arg(file.fileName()));
@@ -391,9 +399,10 @@ int MApplication::KONTROL_SP_TEST_BKOI_FAJL(QString IMYA_DIR, QString REZHIM,
 
 	if (IMYA_FAJLA.isEmpty())
 		throw std::logic_error("Ошибка: пустое имя файла");
-
-	QString path = QString("%1/%2").arg(QCoreApplication::applicationDirPath())\
-		.arg(IMYA_FAJLA);
+	QString path = IMYA_FAJLA;
+	if (!path.contains(QRegExp("^\\w\\:.*")))
+		path = QString("%1/%2").arg(QCoreApplication::applicationDirPath())\
+		.arg(path);
 	QFile file(path);
 	if (!file.exists())
 		throw std::logic_error("Ошибка: файл не существует");

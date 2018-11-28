@@ -192,11 +192,11 @@ bool OMNI_Controller::send_big_data(int address, int subaddress, int msg_count, 
 	//}
 
 
-	BTICard_CardStop(cur_core);
+	//BTICard_CardStop(cur_core);
 
-	BTICard_CardReset(cur_core);
+	//BTICard_CardReset(cur_core);
 
-	BTI1553_BCConfig(BCCFG1553_DEFAULT/*|BCCFG1553_TERMONAB*/, cur_channel, cur_core);	/*Configure the core*/
+	//BTI1553_BCConfig(BCCFG1553_DEFAULT/*|BCCFG1553_TERMONAB*/, cur_channel, cur_core);	/*Configure the core*/
 	return true;
 }
 

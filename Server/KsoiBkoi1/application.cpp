@@ -617,11 +617,25 @@ int MApplication::PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR,
 	if (!FrameConverter::checkDirPath(IMYA_VYX_DIR))
 		QDir(QCoreApplication::applicationDirPath()).mkpath(IMYA_VYX_DIR);
 
-	QDir vx_dir(IMYA_VX_DIR), vyx_dir(IMYA_VYX_DIR);
+	QDir vyx_dir(IMYA_VYX_DIR);
 
-	QString in_path = vx_dir.absolutePath();
+	QFileInfo dir_info(IMYA_VX_DIR);
+	QStringList files;
+	QString in_path;
+	bool is_dir = false;
+	if (dir_info.isFile())
+	{
+		in_path = dir_info.absolutePath();
+		files << dir_info.fileName();
+	}
+	else
+	{
+		files = dir_info.dir().entryList(QStringList() << QString("*frame*.bin"),
+			QDir::NoDotAndDotDot | QDir::Files);
+		is_dir = true;
+		in_path = dir_info.dir().absolutePath();
+	}
 
-	QStringList files = vx_dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files);
 	int end = ((max == -1) || (files.count() < max)) ? files.count() : max;
 	for (int i = 0; i < end; ++i)
 	{

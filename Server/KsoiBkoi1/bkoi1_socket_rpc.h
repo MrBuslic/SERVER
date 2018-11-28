@@ -132,7 +132,7 @@ public:
 	QVariant CHTENIE_AB_NEP(QVariantList& _values);
 	QVariant VYDAT_OU_NEP(QVariantList& _values);
 	QVariant ZADAT_NAPRYAZHENIE(QVariantList& _values);
-	QVariant ZAPIS_AB_NEP_FAIL(QVariantList& _values);
+	QVariant ZAPIS_AB_NEP_FAJL(QVariantList& _values);
 	QVariant PEREZAGRUZIT_MONITOR(QVariantList& _values);
 	QVariant UST_VYX_MFSK24E(QVariantList& _values);
 	QVariant IMP_KOM_MFSK24E(QVariantList& _values);

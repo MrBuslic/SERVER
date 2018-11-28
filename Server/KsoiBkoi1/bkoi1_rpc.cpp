@@ -618,16 +618,16 @@ int RPC_bkoi1_SLOT_Object::ZADAT_NAPRYAZHENIE(int NAPR, int KANAL)
 	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished ZADAT_NAPRYAZHENIE");
 	return res.toInt();
 }
-int RPC_bkoi1_SLOT_Object::ZAPIS_AB_NEP_FAIL(int A, int P_A, QString IMYA_FAILA)
+int RPC_bkoi1_SLOT_Object::ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(A);
 	tmp_list << QVariant(P_A);
 	tmp_list << QVariant(IMYA_FAILA);
-	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call ZAPIS_AB_NEP_FAIL");
-	dynamic_call("ZAPIS_AB_NEP_FAIL(int, int, QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished ZAPIS_AB_NEP_FAIL");
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call ZAPIS_AB_NEP_FAJL");
+	dynamic_call("ZAPIS_AB_NEP_FAJL(int, int, QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished ZAPIS_AB_NEP_FAJL");
 	return res.toInt();
 }
 int RPC_bkoi1_SLOT_Object::PEREZAGRUZIT_MONITOR()
