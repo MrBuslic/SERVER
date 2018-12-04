@@ -105,8 +105,8 @@ public:
 	bool append_channel;
 	int connected;
 public slots:
-	void sendCommandSlot(QString command);
-	void queryCommandSlot(QString command, QString* result);
+	void sendCommandSlot(QString command, bool* flag = 0, QString* err_str = 0);
+	void queryCommandSlot(QString command, QString* result, bool* flag = 0, QString* err_str = 0);
 };
 
 ///Класс для SCPI устройств
@@ -149,8 +149,8 @@ public:
 	}
 
 signals:
-	void sendCommandSignal(QString command);
-	void queryCommandSignal(QString command, QString* result);
+	void sendCommandSignal(QString command, bool* flag, QString* err_str);
+	void queryCommandSignal(QString command, QString* result, bool* flag, QString* err_str);
 
 protected:
 	void run();

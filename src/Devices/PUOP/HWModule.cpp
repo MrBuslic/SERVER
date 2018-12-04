@@ -26,7 +26,13 @@ QString SCPIDevice::queryCommand(QString command)
 {
 	QMutexLocker lock(&ps_mutex);
 	QString tmp_str;
-	emit queryCommandSignal(command, &tmp_str);
+	bool tmp_flag;
+	QString err_str;
+	emit queryCommandSignal(command, &tmp_str, &tmp_flag, &err_str);
+	if (!tmp_flag)
+	{
+		throw std::exception(QString("Ошибка выдачи команды \"%1\": %2").arg(command).arg(err_str).toLocal8Bit());
+	}
 	return tmp_str;
 }
 
@@ -34,11 +40,18 @@ QString SCPIDevice::queryCommand(QString command)
 void SCPIDevice::sendCommand(QString command)
 {
 	QMutexLocker lock(&ps_mutex);
-	emit sendCommandSignal(command);
+	bool tmp_flag;
+	QString err_str;
+	emit sendCommandSignal(command, &tmp_flag, &err_str);
+	if (!tmp_flag)
+	{
+		throw std::exception(QString("Ошибка выдачи команды \"%1\": %2").arg(command).arg(err_str).toLocal8Bit());
+	}
+
 }
 
 ///Отправка команды с ответом
-void SCPIObject::queryCommandSlot(QString command, QString* result)
+void SCPIObject::queryCommandSlot(QString command, QString* result, bool* flag, QString* err_str)
 {
 	try
 	{
@@ -73,14 +86,26 @@ void SCPIObject::queryCommandSlot(QString command, QString* result)
 		QString tmp_ret_str = scpi_socket.readAll();
 		double tmp_double = tmp_ret_str.toDouble();
 		*result = tmp_ret_str;
+		if (flag)
+		{
+			*flag = true;
+		}
 	}
 	catch (std::exception& err)
 	{
 		SSignalClass::Instance().toLog(err.what());
+		if (flag)
+		{
+			*flag = false;
+		}
+		if (err_str)
+		{
+			*err_str = err.what();
+		}
 	}
 }
 ///Отправка команды
-void SCPIObject::sendCommandSlot(QString command)
+void SCPIObject::sendCommandSlot(QString command, bool* flag, QString* err_str)
 {
 	try
 	{
@@ -104,10 +129,22 @@ void SCPIObject::sendCommandSlot(QString command)
 			throw std::exception(QString("Ошибка передачи данных %1 %2").\
 			arg(scpi_socket.error()).arg(scpi_socket.errorString()).toLocal8Bit());
 		Sleep(100);
+		if (flag)
+		{
+			*flag = true;
+		}
 	}
 	catch (std::exception& err)
 	{
 		SSignalClass::Instance().toLog(err.what());
+		if (flag)
+		{
+			*flag = false;
+		}
+		if (err_str)
+		{
+			*err_str = err.what();
+		}
 	}
 }
 
