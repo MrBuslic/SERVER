@@ -575,7 +575,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -594,7 +594,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -610,7 +610,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->checkAlive();
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -627,7 +627,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->setupOKsWatcher(activeFlag);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -644,7 +644,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->setupTPOWatcher(activeFlag);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -665,7 +665,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -686,7 +686,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -707,7 +707,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -729,7 +729,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -750,7 +750,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -771,7 +771,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -794,7 +794,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -817,7 +817,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -846,7 +846,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -868,7 +868,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -890,7 +890,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -910,7 +910,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -929,7 +929,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -945,7 +945,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			double res = app->getTBV();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0.0;
 		}
@@ -961,7 +961,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QDateTime res = app->getUTC();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return QDateTime();
 		}
@@ -977,7 +977,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QVariantList res = app->getCBKConfig();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return QVariantList();
 		}
@@ -994,7 +994,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->set_awaited_ks(KS);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -1011,7 +1011,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->clear_awaited_ks(KS);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -1028,7 +1028,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->set_spobu_timer_active(flag);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -1044,7 +1044,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->resetOnboardTimeTracker();
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -1065,7 +1065,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return false;
 		}
@@ -1081,7 +1081,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			bool res = app->stopCyclogram();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return false;
 		}
@@ -1097,7 +1097,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			bool res = app->isRunningCyclogram();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return false;
 		}
@@ -1116,7 +1116,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return false;
 		}
@@ -1135,7 +1135,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return false;
 		}
@@ -1154,7 +1154,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return false;
 		}
@@ -1170,7 +1170,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->reset_monitor();
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -1188,7 +1188,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->setBAOFlags(flag, warm);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}
@@ -1205,7 +1205,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->setBAOType(bao_type);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &)
 		{
 			return 0;
 		}

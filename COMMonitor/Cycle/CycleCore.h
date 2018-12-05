@@ -57,7 +57,8 @@ namespace BUCycle
 	public:
 		virtual ~ILineAccessor() {};
 		// Устанавливает листенер в указанное состояние
-		virtual void setupListener(BaseXChgListener* pListener, bool state) = 0;
+		virtual void enableListener(std::shared_ptr<BaseXChgListener> pListener) = 0;
+		virtual void disableListener(std::shared_ptr<BaseXChgListener> pListener) = 0;
 		// Возвращает список значений ОКов в предыдущий такт СПО-БУ
 		virtual QVariantList getOkValues(const QVariantList& ids) = 0;
 		// Возвращает значения элементов массива в предыдущий такт СПО-БУ
@@ -174,8 +175,8 @@ signals:
 		void Setup();
 		// Принудительная остановка выполняющихся шагов и снятие циклограммы с контроля
 		void ForceStop();
-		// Костыль под удаление после снятия всех листенеров
-		void SafeToDelete();
+		//// Костыль под удаление после снятия всех листенеров
+		//void SafeToDelete();
 
 	signals:
 		// Выдаётся при завершении всех шагов циклограммы

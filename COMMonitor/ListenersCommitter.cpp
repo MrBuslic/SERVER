@@ -4,8 +4,7 @@
 #include <algorithm>
 #include "log_message.hpp"
 
-ListenersCommitter::ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners) 
-	: mmon(mon), listeners(extern_listeners),
+ListenersCommitter::ListenersCommitter(Mko_Monitor* mon) : mmon(mon),
 	file_prof(QString("c:/%1_committer_profiler.txt")
 	.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss")))
 {
@@ -16,6 +15,12 @@ ListenersCommitter::ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor
 //#endif
 }
 
+void ListenersCommitter::pushListener(MonitorListenerInterface::WPtr pListener)
+{
+	QMutexLocker listener_lock(&listener_mutex);
+	listeners.push_back(pListener);
+}
+
 void ListenersCommitter::run()
 {
 	connect(mmon, SIGNAL(ProcessMessages()),
@@ -24,17 +29,63 @@ void ListenersCommitter::run()
 	exec();
 }
 
+bool ListenersCommitter::haveListener(BaseXChgListener::SPtr pListener)
+{
+	//if (pListener.expired())
+	//	return false;
+
+	QMutexLocker listener_lock(&listener_mutex);
+
+	auto rec = std::find_if(listeners.begin(), listeners.end(), [&pListener](MonitorListenerInterface::WPtr itr){
+		return !pListener.owner_before(itr) && !itr.owner_before(pListener); // умные указатели можно сравнивать только так.
+	});
+	return (rec != listeners.end());
+}
+
+bool ListenersCommitter::addListener(BaseXChgListener::SPtr pListener)
+{
+	//if (haveListener(pListener) || pListener.expired())
+	//	return false;
+
+	//if (auto ptr = pListener.lock())
+	//{
+	auto ptr = pListener;
+		if (ptr->IsFinished())
+			return false;
+
+		QMutexLocker listener_lock(&listener_mutex);
+		listeners.push_back(pListener);
+		ptr->SetMonitorService(mmon->getListenerService());
+		return true;
+	//}
+}
+
+bool ListenersCommitter::disableListener(BaseXChgListener::SPtr pListener)
+{
+	//if (!haveListener(pListener))
+	//	return false;
+
+	//if (auto ptr = pListener.lock())
+	auto ptr = pListener;
+	{
+		ptr->EnforceFinalization();
+		return true;
+	}
+
+	//return false;
+}
+
 void ListenersCommitter::push_msg(const Mko_Monitor::msg_list::value_type& msg_1)
 {
 	CallProfiler pf_timer(&file_prof, "push_msg", 200);
-	QMutexLocker lock(&list_mutex);
+	QMutexLocker msg_lock(&messages_mutex);
 	msgs_1.push_back(msg_1);
 }
 
 void ListenersCommitter::push_msgs(const SEQ_Handler::MSGLIST& msgs)
 {
 	CallProfiler pf_timer(&file_prof, "push_msgs", 400);
-	QMutexLocker lock(&list_mutex);
+	QMutexLocker msg_lock(&messages_mutex);
 	std::copy(msgs.begin(), msgs.end(), std::back_inserter(msgs_1));
 }
 
@@ -44,11 +95,13 @@ void ListenersCommitter::CleanupListeners()
 	try
 	{
 		// прибиваем отработавшие листенеры
-		QMutexLocker listLock(&listener_mutex);
+		QMutexLocker listener_lock(&listener_mutex);
 		auto lastListener =
-			std::remove_if(listeners.begin(), listeners.end(), [](const Mko_Monitor::ListenerPtr& pList)
+			std::remove_if(listeners.begin(), listeners.end(), [](const MonitorListenerInterface::WPtr& pList)
 		{
-			return pList->IsFinished();
+			if (auto ptr = pList.lock())
+				return ptr->IsFinished();
+			return true;
 		});
 
 		// FIXME: hedger: здесь подтекает память! 
@@ -81,7 +134,7 @@ void ListenersCommitter::ProcessMessages()
 		{
 			OMNI_msg msg_1(nullptr, nullptr, 0);
 			{
-				QMutexLocker lock(&list_mutex);
+				QMutexLocker msg_lock(&messages_mutex);
 				if (msgs_1.empty())
 					break;
 
@@ -89,15 +142,18 @@ void ListenersCommitter::ProcessMessages()
 			}
 
 			QApplication::processEvents();
-			QMutexLocker listLock(&listener_mutex);
+			QMutexLocker listener_lock(&listener_mutex);
 			for (auto itr(listeners.begin()), end_itr(listeners.end()); itr != end_itr; ++itr)
 			{
 				try
 				{
-					if ((*itr)->IsFinished())
-						continue;
+					if (auto ptr = itr->lock())
+					{
+						if (ptr->IsFinished())
+							continue;
 
-					(*itr)->Commit(msg_1);
+						ptr->Commit(msg_1);
+					}
 				}
 				catch (const NPKException& e)
 				{

@@ -10,8 +10,8 @@ BAO_Listener::BAO_Listener(MonitorServicesInterface* _pService)
 	/*work_bao(QCoreApplication::applicationDirPath() + "/work_BAO.ini"),*/ flag_control_BAO(false), warm_BAO(false), type_BAO(false)
 
 {
-	time_SHPK = new QTimer();
-	time_UPK = new QTimer();
+	time_SHPK = new QTimer(this);
+	time_UPK = new QTimer(this);
 	connect(time_SHPK, SIGNAL(timeout()), this, SLOT(time_work_SHPK()));
 	connect(time_UPK, SIGNAL(timeout()), this, SLOT(time_work_UPK()));
 	connect(this, SIGNAL(time_start_SHPK(int)), time_SHPK, SLOT(start(int)));
