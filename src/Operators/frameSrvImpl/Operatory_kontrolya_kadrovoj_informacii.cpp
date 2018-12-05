@@ -2460,7 +2460,7 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 	QString tmp_str = "";
 	if(!bkoi_desc.checkVideoInfAndConvert(ba, tmp_str, tmp_vect))
 	{
-		toProtocol(QString("Ошибка преобразования файла %1").arg(IMYA_KADRA));
+		toProtocol(QString("Ошибка преобразования файла %1.\n%2").arg(IMYA_KADRA).arg(tmp_str));
 		return OTHER_FAILURE;
 	}
 
