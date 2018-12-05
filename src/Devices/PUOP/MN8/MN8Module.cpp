@@ -13,6 +13,15 @@
 
 #include <boost/format.hpp>
 
+void MN8Thread::set_logging(bool _logging)
+{
+	QMutexLocker lock(&logging_mtx);
+	logging = !_logging;
+	if (logging)
+		ignor_next_pack = 2;
+}
+
+
 void MN8Thread::run()
 {
 	try
@@ -26,8 +35,8 @@ void MN8Thread::run()
 				boost::shared_array<ViReal64> new_data = mn8_dev->get_new_data();
 				QMutexLocker lock(&logging_mtx);
 				if (logging)
-					if (ignor_next_pack)
-						ignor_next_pack = false;
+					if (ignor_next_pack > 0)
+						ignor_next_pack--;
 					else
 						for (int i = 0; i < mn8_dev->sample_count; i++)
 						{
