@@ -339,7 +339,6 @@ class MonCyclogramService : public BUCycle::ILineAccessor
 public:
 	MonCyclogramService(Mko_Monitor* parent);
 	void enableListener(std::shared_ptr<BaseXChgListener> pListener) override;
-	void disableListener(std::shared_ptr<BaseXChgListener> pListener) override;
 
 	QVariantList getOkValues(const QVariantList& ids) override;
 	QVariantList getArray(const BU_Data::DataArrayId arrId) override;

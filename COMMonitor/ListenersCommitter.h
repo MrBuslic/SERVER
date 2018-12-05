@@ -13,7 +13,7 @@ class ListenersCommitter : public QThread
 	static const int TIMER_DELAY = 20; // in ms // DELAYS: try 13
 
 	// —писок сообщений
-	Mko_Monitor::msg_list msgs_1;
+	Mko_Monitor::msg_list msgs;
 	// ”казатель на родительский объект монитора
 	Mko_Monitor* mmon;
 	// —писок листенеров
@@ -27,21 +27,16 @@ public:
 
 	// добавл€ет базовый листенер без проверок и инициализаций
 	void pushListener(MonitorListenerInterface::WPtr pListener);
+	// добавл€ет "продвинутый" листенер
 	bool addListener(BaseXChgListener::SPtr pListener);
-	bool disableListener(BaseXChgListener::SPtr pListener);
 
-	// ƒобавление сообщени€ в цепочку обработки
-	void push_msg(const Mko_Monitor::msg_list::value_type& msg_1);
 	// ƒобавление нескольких сообщений в цепочку обработки
-	void push_msgs(const SEQ_Handler::MSGLIST& msgs);
+	void push_msgs(const SEQ_Handler::MSGLIST& in_msgs);
 
 public slots:
 	void ProcessMessages();
 
 protected:
-	bool haveListener(BaseXChgListener::SPtr pListener);
-	void CleanupListeners();
-	void timerEvent(QTimerEvent *event) override;
 	void run() override;
 };
 

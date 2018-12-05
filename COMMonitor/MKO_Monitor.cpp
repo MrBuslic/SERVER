@@ -466,10 +466,6 @@ void Mko_Monitor::ReadMKOMessages()
 		//	return l.raw_time_stamp < r.raw_time_stamp;	
 		//});
 
-		//for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
-		//{
-		//	pCommitter->push_msg(*i);
-		//}
 		pCommitter->push_msgs(msgs);
 #ifndef MULITHREADED_LISTENERS
 		pCommitter->ProcessMessages();
@@ -605,9 +601,4 @@ void Mko_Monitor::mko_db_timer_timeout()
 void MonCyclogramService::enableListener(std::shared_ptr<BaseXChgListener> pListener)
 {
 	pParent->pCommitter->addListener(pListener);
-}
-
-void MonCyclogramService::disableListener(std::shared_ptr<BaseXChgListener> pListener)
-{
-	pParent->pCommitter->disableListener(pListener);
 }

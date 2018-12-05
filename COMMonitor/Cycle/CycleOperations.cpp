@@ -218,9 +218,9 @@ namespace BUCycle
 		pListener->disconnect();
 
 		auto smartptr = ResolveListenerPtr(pListener);
-		pExt->disableListener(smartptr);
+		smartptr->EnforceFinalization();
 
-		XChgMon::XChgState state = pListener->getCurrentState();
+		XChgMon::XChgState state = smartptr->getCurrentState();
 		if (state == XChgMon::XS_Seen)
 			++nCompletedListeners;
 		else
@@ -228,8 +228,7 @@ namespace BUCycle
 			for (auto& listener : pListeners)
 			{
 				listener->disconnect();
-				pExt->disableListener(smartptr);
-				//listener->deleteLater();
+				listener->EnforceFinalization();
 			}
 
 			emit Completed(QString("Контроль обмена: %1")\
@@ -258,8 +257,7 @@ namespace BUCycle
 		for (auto& listener : pListeners)
 		{
 			listener->disconnect();
-			pExt->disableListener(listener);
-			//(*it)->deleteLater();
+			listener->EnforceFinalization();
 		}
 		emit Completed("Операция прервана");
 	}
@@ -319,7 +317,7 @@ namespace BUCycle
 		if (pListener != nullptr)
 		{
 			pListener->disconnect();
-			pExt->disableListener(pListener);
+			pListener->EnforceFinalization();
 		}
 		emit Completed("Операция прервана");
 	}
@@ -349,7 +347,7 @@ namespace BUCycle
 		XChgMon::XChgState state = pListener->getCurrentState();
 
 		pListener->disconnect();
-		pExt->disableListener(pListener);
+		pListener->EnforceFinalization();
 
 		if (state == XChgMon::XS_Seen)
 			emit Completed(QString("Контроль запрещённых команд: %1")\
@@ -396,7 +394,7 @@ namespace BUCycle
 		if (pListener != nullptr)
 		{
 			pListener->disconnect();
-			pExt->disableListener(pListener);
+			pListener->EnforceFinalization();
 		}
 		emit Completed("Операция прервана");
 	}
@@ -416,7 +414,7 @@ namespace BUCycle
 		XChgMon::XChgState state = pListener->getCurrentState();
 
 		pListener->disconnect();
-		pExt->disableListener(pListener);
+		pListener->EnforceFinalization();
 
 		if (state != XChgMon::XS_Seen)
 		{

@@ -58,7 +58,6 @@ namespace BUCycle
 		virtual ~ILineAccessor() {};
 		// Устанавливает листенер в указанное состояние
 		virtual void enableListener(std::shared_ptr<BaseXChgListener> pListener) = 0;
-		virtual void disableListener(std::shared_ptr<BaseXChgListener> pListener) = 0;
 		// Возвращает список значений ОКов в предыдущий такт СПО-БУ
 		virtual QVariantList getOkValues(const QVariantList& ids) = 0;
 		// Возвращает значения элементов массива в предыдущий такт СПО-БУ
