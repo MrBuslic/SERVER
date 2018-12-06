@@ -42,7 +42,8 @@ void ListenersCommitter::push_msgs(const SEQ_Handler::MSGLIST& in_msgs)
 {
 	CallProfiler pf_timer(&file_prof, "push_msgs", 400);
 	QMutexLocker msg_lock(&messages_mutex);
-	std::copy(in_msgs.begin(), in_msgs.end(), std::back_inserter(msgs));
+
+	msgs += msg_list_t::fromStdList(in_msgs);
 }
 
 void ListenersCommitter::ProcessMessages()
@@ -52,13 +53,13 @@ void ListenersCommitter::ProcessMessages()
 	{
 		while (!msgs.empty())
 		{
-			OMNI_msg msg(nullptr, nullptr, 0);
+			OMNI_msg::SPtr pMsg;
 			{
 				QMutexLocker msg_lock(&messages_mutex);
 				if (msgs.empty())
 					break;
 
-				msg = msgs.takeFirst();
+				pMsg = msgs.takeFirst();
 			}
 
 			QApplication::processEvents();
@@ -71,7 +72,7 @@ void ListenersCommitter::ProcessMessages()
 					{
 						if (!ptr->IsFinished())
 						{
-							ptr->Commit(msg);
+							ptr->Commit(*pMsg.get());
 							itr++;
 							continue;
 						}

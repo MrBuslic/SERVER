@@ -56,13 +56,6 @@ public:
 	static const int MSG_POLL_DELAY = 75; // in ms // DELAYS: try 40-50
 	static const int KEEP_ALIVE_DELAY = 200; // in ms
 
-	//typedef std::list<OMNI_msg> msg_list;
-	///Список сообщений от монитора
-	typedef QLinkedList<OMNI_msg> msg_list;
-
-	//typedef std::weak_ptr<MonitorListenerInterface> MonitorListenerInterface::WPtr;
-	//typedef std::shared_ptr<BaseXChgListener> XChgListenerPtr;
-
 	friend class MonCyclogramService;
 	friend class MonListenerService;
 	friend class ListenersCommitter;

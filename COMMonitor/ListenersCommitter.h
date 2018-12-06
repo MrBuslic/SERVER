@@ -12,8 +12,11 @@ class ListenersCommitter : public QThread
 	Q_OBJECT
 	static const int TIMER_DELAY = 20; // in ms // DELAYS: try 13
 
+	///Список сообщений от монитора
+	typedef QLinkedList<OMNI_msg::SPtr> msg_list_t;
+
 	// Список сообщений
-	Mko_Monitor::msg_list msgs;
+	msg_list_t msgs;
 	// Указатель на родительский объект монитора
 	Mko_Monitor* mmon;
 	// Список листенеров

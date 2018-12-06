@@ -311,7 +311,7 @@ void Mko_Monitor::get_messages(SEQ_Handler::MSGLIST& msgs)
 	OMNI_Monitor* tmp_mon = omnibus->getMonitor();
 	tmp_mon->fetch_all_chans(msgs);
 
-	if (omnibus2 != OMNI_PTR())
+	if (omnibus2)
 	{
 		tmp_mon = omnibus2->getMonitor();
 		tmp_mon->fetch_all_chans(msgs);
@@ -367,33 +367,20 @@ int Mko_Monitor::remove_client()
 // FIXME: переделать на листенера
 void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 {
-	//Trace T("Mko_Monitor::CheckAwaitedKSs");
-
-	for (SEQ_Handler::MSGLIST::const_iterator it=msgs.begin(); it!=msgs.end(); ++it)
+	for (SEQ_Handler::MSGLIST::const_iterator it{ msgs.begin() }, end{ msgs.end() }; it != end; ++it)
 	{
+		auto msg = *it;
 		bool _flag = false;
 		{
 			QMutexLocker lock(&awaited_map_mutex);
 			if (!awaited_msgs.isEmpty())
-				_flag = awaited_msgs.contains(it->cwd);
+				_flag = awaited_msgs.contains(msg->cwd);
 		}
 		if (_flag)
 		{
 			CallProfiler pf_timer(&file_prof, "emit KSFound", 2000);
-			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words), it->swd);
+			emit KSFound(msg->cwd, msg->chan, (QVariantList() << msg->words), msg->swd);
 		}
-
-		//T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
-
-		//T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
-		//	.arg(it->receive ? "true" : "false")
-		//	.arg(it->msg.c_str())
-		//	.arg(it->addr)
-		//	.arg(it->saddr)
-		//	.arg(it->words.count())
-		//	.arg(it->time_stamp.c_str())
-		//	.toStdString() 
-		//	<< std::endl;
 	}
 }
 
@@ -441,38 +428,21 @@ void Mko_Monitor::ReadMKOMessages()
 {
 	try
 	{
-		//if(counter.elapsed() >= KEEP_ALIVE_DELAY)
-		//{
-		//	timer_timeout();
-		//	counter.clear();
-		//	counter.start("мс");
-		//}
 		SEQ_Handler::MSGLIST msgs;
-
 
 		{
 			CallProfiler pf_timer(&file_prof, "get_messages from omnibus", 20000);
 			get_messages(msgs);
 		}
-		//read_chan(CHANNEL_1, msgs);
-		//read_chan(CHANNEL_2, msgs);
 
 		if (msgs.empty())
 			return;
-
-		// упорядочиваем по реальному времени регистрации
-		//msgs.sort([](const OMNI_msg& l, const OMNI_msg& r)
-		//{
-		//	return l.raw_time_stamp < r.raw_time_stamp;	
-		//});
 
 		pCommitter->push_msgs(msgs);
 #ifndef MULITHREADED_LISTENERS
 		pCommitter->ProcessMessages();
 #endif
 		CheckAwaitedKSs(msgs);
-		//addDebugMessages(QVariantList() << QVariant(QString("read_mko %1").arg(msgs.size())));
-		//emit ProcessMessages();
 	}
 	catch(const OMNI_MON_Error& mon_err)
 	{
@@ -498,15 +468,14 @@ void Mko_Monitor::ReadMKOMessages()
 
 void Mko_Monitor::InitOmniInterface()
 {
-//	omnibus = std::unique_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
-	omnibus = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
+	omnibus = std::make_unique<OMNIBUS_INTERFACE>(CARD_1, CORE_2);
 	omnibus->addMonitor();
 	try
 	{
-		omnibus2 = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_2, CORE_2));
+		omnibus2 = std::make_unique<OMNIBUS_INTERFACE>(CARD_2, CORE_2);
 		omnibus2->addMonitor();
 	}
-	catch (std::exception)
+	catch (const std::exception&)
 	{
 	}
 }
@@ -516,7 +485,7 @@ void Mko_Monitor::DeinitOmniInterface()
 	omnibus->removeMonitor();
 	omnibus.reset();
 
-	if (omnibus2 != OMNI_PTR())
+	if (omnibus2)
 	{
 		omnibus2->removeMonitor();
 		omnibus2.reset();
@@ -570,6 +539,7 @@ void Mko_Monitor::setBAOFlags(bool flag, bool warm)
 	warm_BAO = warm;
 	pBAO_Listener.get()->setBAOFlags_control(flag, warm);
 }
+
 void Mko_Monitor::setBAOType(bool bao_type)
 {
 	type_BAO = bao_type;

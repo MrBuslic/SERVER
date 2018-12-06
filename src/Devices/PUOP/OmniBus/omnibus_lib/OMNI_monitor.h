@@ -29,6 +29,8 @@ class OMNIBUS_INTERFACE;
 class OMNI_msg
 {
 public:
+	typedef std::shared_ptr<OMNI_msg> SPtr;
+
 	static const int INVALID_CWD = 0xFFFF;
 	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore, int _card_num);
 
@@ -151,9 +153,7 @@ class SEQ_Handler : public boost::noncopyable
 public:
 	SEQ_Handler(OMNIBUS_INTERFACE* omni_interface);
 	///Тип данных для списка сообщений для одного канала
-	typedef std::list<OMNI_msg> MSGLIST;
-	///Тип данных для списка сообщений по обоим каналам
-	typedef std::map<CHANNELS, MSGLIST> MSGMAP;
+	typedef std::list<OMNI_msg::SPtr> MSGLIST;
 
 	/**
 	*	\brief Получение экземпляра класса SEQ_Handler. Обеспечивает наличие единственного экземпляра ланного класса
