@@ -119,15 +119,18 @@ bool OMNIBUSModuleDevice::WriteToAbonentBigData(CHANNELS chan, int adr, int sub_
 
 	if (adr > OMNIBUSModule::SUBADDR_MAX)
 		throw std::exception("Недопустимый адрес команды");
-	int cnt = 250;
-	boost::scoped_array<unsigned short> words(new unsigned short[cnt*32]);
+	int cnt = SDN.count();
+	int packs_cnt = SDN.count() / 32;
+	if (SDN.count() % 32)
+		packs_cnt++;
+	boost::scoped_array<unsigned short> words(new unsigned short[packs_cnt*32]);
+	std::fill(words.get(), words.get() + packs_cnt*32, 0);
 	for (int i = 0; i < cnt; i++)
-		for (int j = 0; j < 32; j++)
-			words[i*32+j] = (i<<8)+j;
+		words[i] = SDN[i].toInt();
 	ctrl->set_bus(reserve_chan);
 	try
 	{
-		ctrl->send_big_data(adr, sub_adr, cnt, words.get(), mcsecs_timeout);
+		ctrl->send_big_data(adr, sub_adr, packs_cnt, words.get(), mcsecs_timeout);
 	}
 	catch (std::exception &e)
 	{

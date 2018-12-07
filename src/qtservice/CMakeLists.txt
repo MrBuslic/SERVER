@@ -25,7 +25,7 @@ include_directories(${Qt5Gui_INCLUDES})
 
 set(CMAKE_CXX_FLAGS "${Qt5Widgets_EXECUTABLE_COMPILE_FLAGS}")
 set(CMAKE_CXX_FLAGS "${Qt5Core_EXECUTABLE_COMPILE_FLAGS}")
-set(CMAKE_CXX_FLAGS "/EHa /Zc:wchar_t-")
+set(CMAKE_CXX_FLAGS "/EHa /Zc:wchar_t")
 
 set(SOURCES qtservice.cpp qtservice_win.cpp)
 

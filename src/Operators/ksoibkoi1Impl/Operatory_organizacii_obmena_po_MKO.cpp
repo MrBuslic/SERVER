@@ -107,8 +107,30 @@ int MApplication::ZADAT_NAPRYAZHENIE(int NAPR, int chan)
 	return SUCCESS;
 }
 
+
+
 int MApplication::PEREZAGRUZIT_MONITOR()
 {
 	SSignalClass::Instance().get_Monitor()->reset_monitor();
+	return SUCCESS;
+}
+
+int MApplication::ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA)
+{
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+
+	QFile in_file(IMYA_FAILA);
+	QDataStream in_stream(&in_file);
+	in_file.open(QIODevice::ReadOnly);
+	QVariantList words_list;
+	unsigned short word;
+	while (!in_stream.atEnd())
+	{
+		in_stream >> word;
+		words_list << word;
+	}
+	in_file.close();
+	(*tmp_handler)->WriteToAbonentBigData((*tmp_handler)->getSelectedChannel(), A, P_A, words_list, 0);
+
 	return SUCCESS;
 }

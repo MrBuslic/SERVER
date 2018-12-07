@@ -101,54 +101,58 @@ bool OMNI_Controller::send_data_cycle(int address, int subaddress, int word_coun
 
 bool OMNI_Controller::send_big_data(int address, int subaddress, int msg_count, unsigned short* WORDS, int mcsecs_timeout)
 {
-//	XMITFIELDS1553 Msg;
-//	Msg.ctrlflags = MSGCRT1553_BCRT | MSGCRT1553_BUSA;
-//	Msg.cwd1 = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, 32, false);//term subadr word_count t/r
-//	std::copy(WORDS, WORDS + 32, Msg.data);
-//		int msg_count = word_count/32;
-//	for (int i = 0; i < msg_count; i++)
-//	{
-////		unsigned short* tmp_words = WORDS + 32 * i;
-//		//std::copy(WORDS + 32 * i, WORDS + 32 * i +32, Msg.data);
-//		Msg.data[0] = i;
-//		int errval = BTI1553_BCTransmitMsg(&Msg, cur_channel, cur_core);
-//		if (errval < 0)
-//			throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера (код ошибки 0x%X %s)") % errval % BTICard_ErrDescStr(errval, card_interface->getCardDescriptor())).str().c_str(), errval);
-//
-//
-//	}
-
-	BTICard_CardStop(cur_core);
-	BTICard_CardReset(cur_core);
-	////////////////////////////////////////
-	BTI1553_RTConfig(0, address, cur_channel, cur_core);
-	////////////////////////////////////////
-	BTI1553_BCConfig(BCCFG1553_DEFAULT/*|BCCFG1553_TERMONAB*/, cur_channel, cur_core);	/*Configure the core*/
-
-	MSGADDR BCList;
-
-	int tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, 0, false);
-	BCList = BTI1553_BCCreateList(
-		LISTCRT1553_FIFO,			/*List creation flags*/
-		100,						/*List size*/
-		MSGCRT1553_DEFAULT,			/*Message creation flags*/
-		tmp_cwd,						/*Command Word 1*/
-		0,							/*Command Word 2*/
-		NULL,						/*Initial data (if any)*/
-		cur_core);						/*Device handle*/
-
-	unsigned short* tmp_words = WORDS;
-	BTI1553_ListDataWr(tmp_words, 32, BCList, cur_core);
-
-	BTI1553_BCSchedFrame(FRAME_WIDTH_MKSEC, cur_channel, cur_core);
-	BTI1553_BCSchedMsg(BCList, cur_channel, cur_core);
-	BTICard_CardStart(cur_core);
-
-	for (int i = 1; i < msg_count; i++)
+	XMITFIELDS1553 Msg;
+	Msg.ctrlflags = MSGCRT1553_BCRT | MSGCRT1553_BUSA;
+	Msg.cwd1 = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, 32, false);//term subadr word_count t/r
+	std::copy(WORDS, WORDS + 32, Msg.data);
+	for (int i = 0; i < msg_count; i++)
 	{
-		unsigned short* tmp_words = WORDS + 32 * i;
-		BTI1553_ListDataWr(tmp_words, 32, BCList, cur_core);
+//		unsigned short* tmp_words = WORDS + 32 * i;
+		std::copy(WORDS + 32 * i, WORDS + 32 * i +32, Msg.data);
+		//Msg.data[0] = i;
+		int errval = BTI1553_BCTransmitMsg(&Msg, cur_channel, cur_core);
+		if (errval < 0)
+			throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера (код ошибки 0x%X %s)") % errval % BTICard_ErrDescStr(errval, card_interface->getCardDescriptor())).str().c_str(), errval);
+
+
 	}
+
+//	BTICard_CardStop(cur_core);
+//	BTICard_CardReset(cur_core);
+//	////////////////////////////////////////
+////	BTI1553_RTConfig(0, address, cur_channel, cur_core);
+//	////////////////////////////////////////
+//	BTI1553_BCConfig(BCCFG1553_DEFAULT/*|BCCFG1553_TERMONAB*/, cur_channel, cur_core);	/*Configure the core*/
+//
+//	MSGADDR BCList;
+//
+//	int tmp_cwd = OMNIBUS_INTERFACE::FormCmdWord(address, subaddress, 0, false);
+//	BCList = BTI1553_BCCreateList(
+//		LISTCRT1553_FIFO,			/*List creation flags*/
+//		100,						/*List size*/
+//		MSGCRT1553_DEFAULT,			/*Message creation flags*/
+//		tmp_cwd,						/*Command Word 1*/
+//		0,							/*Command Word 2*/
+//		NULL,						/*Initial data (if any)*/
+//		cur_core);						/*Device handle*/
+//
+//	unsigned short* tmp_words = WORDS;
+//	BTI1553_ListDataWr(tmp_words, 32, BCList, cur_core);
+//
+//	BTI1553_BCSchedFrame(mcsecs_timeout, cur_channel, cur_core);
+//	BTI1553_BCSchedMsg(BCList, cur_channel, cur_core);
+//	BTICard_CardStart(cur_core);
+//
+//	for (int i = 1; i < msg_count; i++)
+//	{
+//		unsigned short* tmp_words = WORDS + 32 * i;
+//		int res = BTI1553_ListDataWr(tmp_words, 32, BCList, cur_core);
+//		if (res != 32)
+//		{
+//			int a = BTI1553_ListStatus(BCList, cur_core);
+//			int b = 5;
+//		}
+//	}
 
 	//MSGADDR Msgs[10];
 	//int msg_cnt = 3;
@@ -188,11 +192,11 @@ bool OMNI_Controller::send_big_data(int address, int subaddress, int msg_count, 
 	//}
 
 
-	BTICard_CardStop(cur_core);
+	//BTICard_CardStop(cur_core);
 
-	BTICard_CardReset(cur_core);
+	//BTICard_CardReset(cur_core);
 
-	BTI1553_BCConfig(BCCFG1553_DEFAULT/*|BCCFG1553_TERMONAB*/, cur_channel, cur_core);	/*Configure the core*/
+	//BTI1553_BCConfig(BCCFG1553_DEFAULT/*|BCCFG1553_TERMONAB*/, cur_channel, cur_core);	/*Configure the core*/
 	return true;
 }
 
