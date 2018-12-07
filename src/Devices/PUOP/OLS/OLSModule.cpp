@@ -8,6 +8,14 @@
 
 #define UNOLS_Rg5KF	    ((ViBusAddress) 0x0210)  /* (R/W)  Регистр адреса DDR_A  КФ*/
 #define UNOLS_Rg6KF	    ((ViBusAddress) 0x0214)  /* (R/W)  Регистр данных DDR_A  КФ*/
+#define UNOLS_Rg5KR	    ((ViBusAddress) 0x0410)  /* (R/W)  Регистр адреса DDR_A  КR*/
+#define UNOLS_Rg6KR	    ((ViBusAddress) 0x0414)  /* (R/W)  Регистр данных DDR_A  КR*/ 
+#define UNOLS_Rg27KR	((ViBusAddress) 0x0468)  /* (R/W)  Регистр количества зарегистрированных периодов  */
+#define UNOLS_Rg8KR	    ((ViBusAddress) 0x041C)  /* (R/W)  Регистр адреса RAM_KR  КР*/
+#define UNOLS_Rg9KR	    ((ViBusAddress) 0x0420)  /* (R/W)  Регистр данных RAM_KR КР*/
+#define UNOLS_Rg27KR	((ViBusAddress) 0x0468)  /* (R/W)  Регистр количества зарегистрированных периодов  */
+#define UNOLS_Rg28KR	((ViBusAddress) 0x046C)  /* (R/W)  Регистр количества сформированных периодов */  
+#define UNOLS_Rg29KR	((ViBusAddress) 0x0470)  /* (R/W)  Регистр количества циклов повторения текущего пакета */ 
 
 bool OLSModuleDevice::sent = false;
 bool OLSModuleDevice::m_sent = false;
@@ -1248,6 +1256,197 @@ ViStatus OLSModuleDevice::unols_mWrite_dataKF_remastered(ViSession vi, QString f
 	}
 	return	0;
 
+}
+
+void OLSModuleDevice::In32(ViSession vi, ViBusAddress offset, ViUInt32 buf32)
+{
+	int stat = viIn32(vi, VI_A24_SPACE, offset, (ViPUInt32)(&buf32));
+	throw_error(stat);
+}
+
+void OLSModuleDevice::Out32(ViSession vi, ViBusAddress offset, ViUInt32 buf32)
+{
+	int stat = viOut32(vi, VI_A24_SPACE, offset, buf32);
+	throw_error(stat);
+}
+
+
+ViStatus OLSModuleDevice::unols_mRead_dataKR_remastered(ViSession vi, int packet, QString dir_name)
+{
+	ViStatus stat = 0;
+	UNOLS_data *Data;
+	/////
+	ViUInt16 devise = 0x1;
+	ViUInt32 j = 0, n;
+	ViInt32 f_date_hdl;
+	ViInt32 size, sizeRead, sizeWrite, sizeReadEnd = 0;
+	ViUInt32 ddd;
+
+	ViUInt32  i;   // количество периодов текущего кадра в байтах
+	ViInt32 sizePacks = 0;
+	//ViUInt32 sizePacks=0, i;   // количество периодов текущего кадра в байтах     
+	ViUInt32 sizePacksRead = 0; // объем ОЗУ в байтах выравненный  до кратности 32 байтам те одному адресу
+								// и без остатка от предыдущего кадра
+	ViUInt32 freq, ofset, periodBegin, periodEnd, curPack = 0;
+
+	QString fileIK15 = ".ik15";
+	QString fileIK8 = ".ik8";
+
+	/////////
+
+	stat = viGetAttribute(vi, VI_ATTR_USER_DATA, (ViPAttrState)&Data);
+	throw_error(stat);
+
+
+	In32(vi, UNOLS_Rg27KR, curPack);
+	if (packet>curPack)
+		return(UNOLS_ERROR_READ_KR);
+
+	freq = Data->mTypeDate[devise - 1];
+	//	sprintf(&str[0],"%04d%s", packet, "mbk");  
+	//    sprintf(file_name,"%s%c%s%s", directory_name,'\\',&str[0], freq?fileIK15:fileIK8);  
+	//        sprintf(&str[0],"%04d%s", packet-1, "mbk"); 
+	QString str = QString("%1mbk").arg(packet, 4, 10, QChar('0'));
+	QString file_name = QString("%1%2%3").arg(dir_name).arg(str).arg(freq ? fileIK15 : fileIK8);
+
+
+	//sprintf(&str[0], "%04d%s", packet - 1, "mbk");
+	//sprintf(file_name, "%s%s%s", directory_name, &str[0], freq ? fileIK15 : fileIK8);
+
+#ifdef WRITE_DBG  
+	// ОТЛАДКА =======================================================
+	sizePacks = 0;
+	Out32(vi, UNOLS_Rg8KR, sizePacks);  // запись номера пакета -1   
+	for (i = 0; i<4; i++) {
+		N = PERIOD_RAM[i];
+		Out32(vi, UNOLS_Rg28KR, N); // чтение длительности в периодах (конец)   
+		Out32(vi, UNOLS_Rg9KR, j);      // пуск записи
+	}
+	n = 0;
+	for (i = 0; i<4; i++) {
+		ddd = dataPERIOD[i];
+		a = PERIOD[i];
+		for (j = 0; j<PERIOD[i]; j++) {
+			DATA[n] = ddd; n++;
+		}
+	}
+	status = unols_mWrite_DataOZU(vi, 0x1, 300, 0, &DATA[0]);
+	status = unols_mRead_DataOZU(vi, 0x1, 300, 0, &DATA1[0]);
+
+	// ОТЛАДКА ======================================================= 
+#endif	  
+
+	std::unique_ptr<unsigned char[]> data(new unsigned char[UNOLS_mBLOCK_SIZE_MAX + 20]);
+	QFile out_file(file_name);
+	out_file.open(QIODevice::WriteOnly);
+
+	// Вычисление длины кадра в байтах 
+	//(sizePacks - должна читаться из регистров аппаратуры ) 
+	ofset = packet - 1;
+	// Конец блока
+	Out32(vi, UNOLS_Rg8KR, ofset);  // запись номера пакета -1     
+	In32(vi, UNOLS_Rg9KR, j);      // пуск записи
+	In32(vi, UNOLS_Rg28KR, periodEnd); // чтение длительности в периодах (конец)
+
+
+	periodBegin = 0;
+	if (packet>1) {
+		// Начало блока
+		ofset = packet - 2;
+		Out32(vi, UNOLS_Rg8KR, ofset);  // запись номера пакета -2     
+		In32(vi, UNOLS_Rg9KR, j);      // пуск записи
+		In32(vi, UNOLS_Rg28KR, periodBegin); // чтение длительности в периодах (начало) 
+											 //	sizePacks-=sizeReadEnd; // 
+	}
+
+	//	printf("periodEnd= %X \n",periodEnd);  
+	//	printf("periodBegin= %X \n",periodBegin);  
+
+	//   Коррекция от 10.04	 15ю57  
+	//   if(packet>1)
+	//		  periodBegin++;
+	//	 periodEnd+=1;   
+
+
+	//	 if(packet>1){             /*****************/
+	//		   periodBegin++;	  /*****************/
+	//		   periodBegin++;	  /*****************/ 
+	//	 }	   
+
+	sizePacks = periodEnd - periodBegin;   //  Размер пакета в  периодах (байтах)  без выравнивания
+	if (sizePacks <= 0)
+		throw_error(UNOLS_ERROR_PACKET_KR);
+	// -------------------------------------------
+	// Вычисление начального адреса кадра  
+	ofset = periodBegin / 16;         	//(по одному адресу содержится 16 байта 
+
+	Out32(vi, UNOLS_Rg5KR, ofset);
+	//     printf("ofset=%X \n\n",ofset); 
+
+	sizePacksRead = periodEnd / 16;    // конец пакета в адресах
+	if (periodEnd % 16)
+		sizePacksRead++;		    // АДРЕС КОНЦА БЛОКА
+	sizePacksRead -= ofset;		    // количество  читаемых  адресов
+	sizePacksRead *= 16;			    // количество читаемых байт  c  выравненными границами нижними !!!
+
+	if (periodBegin % 16) {
+		// Чтение начальных данных не кратных 16
+		ViUInt32 i = 0, j;
+		j = 16 - periodBegin % 16;
+		n = periodBegin % 16;
+
+		//		printf("%16 n= %d \n",n); 
+		//		printf("количество j= %d \n",j); 
+		if (j>sizePacks)
+			j = sizePacks;
+		stat = viMoveIn32(vi, VI_A24_SPACE, UNOLS_Rg6KR, 4, (ViUInt32*)(data.get()));
+		throw_error(stat);
+		if (out_file.write((char*)(data.get() + 5), j) != j)
+			throw_error(UNOLS_ERROR_WRITE_FILE);
+
+		sizePacksRead -= 16;
+		sizePacks -= j;
+		if (sizePacks <= 0)
+			throw_error(UNOLS_ERROR_READ_KR);
+	}
+	n = sizePacksRead / UNOLS_mBLOCK_SIZE_MAX;         // количество блоков чтения/записи 
+	size = sizePacksRead%UNOLS_mBLOCK_SIZE_MAX;      // размер последнего блока в байтах
+
+	j = 0;
+	if (sizePacks % 16) {
+		j = 16 - sizePacks % 16;
+	}
+	(n) ? (sizePacksRead = UNOLS_mBLOCK_SIZE_MAX) : (sizePacksRead = size);
+	if (size)
+		n++;
+	if (n == 1) {
+		if (sizeReadEnd == 0)
+			sizeReadEnd = sizePacksRead;
+		sizeReadEnd -= j;
+	}
+
+	do
+	{
+		memset(data.get(), 0, UNOLS_mBLOCK_SIZE_MAX);
+		sizeRead = sizePacksRead / 4;
+		stat = viMoveIn32(vi, VI_A24_SPACE, UNOLS_Rg6KR, sizeRead, (ViUInt32*)(data.get()));
+		throw_error(stat);
+		int write_size = (n == 1) ? sizeReadEnd : sizePacksRead;
+		if (out_file.write((char*)(data.get()), write_size) != write_size)
+			throw_error(UNOLS_ERROR_WRITE_FILE);
+
+		n--;
+		if (n == 1) {
+			sizePacksRead = size;
+			if (sizeReadEnd == 0)
+				sizeReadEnd = sizePacksRead;
+			sizeReadEnd -= j;
+		}
+	} while (n);
+
+	out_file.close();
+
+	return	stat;
 }
 
 void OLSModuleDevice::load_frame(QString _path, bool remastered)
