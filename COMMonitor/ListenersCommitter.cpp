@@ -64,16 +64,16 @@ void ListenersCommitter::ProcessMessages()
 
 			QApplication::processEvents();
 			QMutexLocker listener_lock(&listener_mutex);
-			for (auto itr(listeners.begin()), end_itr(listeners.end()); itr != end_itr; )
+			for (auto itr = listeners.begin(); itr != listeners.end(); )
 			{
 				try
 				{
-					if (auto ptr = itr->lock())
+					if (auto pListener = itr->lock())
 					{
-						if (!ptr->IsFinished())
+						if (!pListener->IsFinished())
 						{
-							ptr->Commit(*pMsg.get());
 							itr++;
+							pListener->Commit(*pMsg.get());
 							continue;
 						}
 					}

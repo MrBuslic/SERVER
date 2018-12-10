@@ -48,7 +48,7 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	if (completedXChgResults.find(xchId) != completedXChgResults.cend())
 		throw std::logic_error("Дублирующийся идентификатор обмена");
 
-	BaseXChgListener* listener = xchgIt->second.get();
+	auto listener = xchgIt->second;
 	listener->disconnect();
 	listener->EnforceFinalization();
 	activeXChgWatchers.erase(xchId);
@@ -108,7 +108,7 @@ bool Mko_Monitor::getMkoXChgMessages(int xchgId, QVariantList& outMsgs)
 	if (it == activeXChgWatchers.end())
 		return false;
 
-	BaseXChgListener* pList = it->second.get();
+	auto pList = it->second;
 	auto& msgs = pList->getMatchedMessages();
 
 	for (auto it = msgs.cbegin(); it != msgs.cend(); ++it)
