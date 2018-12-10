@@ -5,6 +5,7 @@
 #include "log_message.hpp"
 
 ListenersCommitter::ListenersCommitter(Mko_Monitor* mon) : mmon(mon),
+	listener_mutex(QMutex::Recursive), messages_mutex(QMutex::Recursive),
 	file_prof(QString("c:/%1_committer_profiler.txt")
 		.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss")))
 {
