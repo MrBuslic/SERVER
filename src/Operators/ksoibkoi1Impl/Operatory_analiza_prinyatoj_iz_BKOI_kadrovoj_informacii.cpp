@@ -352,8 +352,8 @@ int MApplication::KONTROL_SP_TEST_BKOI(QString IMYA_DIR, QString REZHIM,
 		QByteArray vals;
 
 
-		for (int j = STR_NACH; j < STR_KON + 1; ++j)
-			vals += ba.mid(j * par_rez[1] + par_rez[4] - 1 + ((j == 0) ? TAKT : 0), par_rez[5]);
+		for (int j = STR_NACH; j <= STR_KON; ++j)
+			vals += ba.mid((j-1) * par_rez[1] + par_rez[4] - 1 + ((j == STR_NACH) ? TAKT : 0), par_rez[5]);
 
 		int ind = TAKT, et_ind = 0;
 		for (auto itr(vals.begin()), end(vals.end()); itr != end; ++itr, ++ind, ++et_ind)
@@ -375,9 +375,9 @@ int MApplication::KONTROL_SP_TEST_BKOI(QString IMYA_DIR, QString REZHIM,
 					toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 "\
 					"эталон(№%5) 0x%6 несовпадение бит данных")
 					.arg(frame_num)
-					.arg(int(std::distance(vals.begin(), itr) / par_rez[1]) + 2)
-					.arg(ind + par_rez[4]).arg(val.to_ulong(), 2, 16, QChar('0'))
-					.arg(et_ind)
+					.arg(int(std::distance(vals.begin(), itr) / par_rez[5]) + STR_NACH)
+					.arg(ind + par_rez[4]+par_rez[26]).arg(val.to_ulong(), 2, 16, QChar('0'))
+					.arg(et_ind+1)
 					.arg(et.to_ulong(), 2, 16, QChar('0'))
 					);
 			}
@@ -609,6 +609,44 @@ int MApplication::POBIT_SRAVN_FAJLY_BKOI(QString IMYA_FAJLA1, QString IMYA_FAJLA
 	ba2 = ba2.right(ba2.size() - NOMER);
 
 	res = (ba1 == ba2) ? COMPARE_SUCCSES : COMPARE_FAILURE;
+
+	return res;
+}
+
+int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
+{
+	int res = SUCCESS;
+	ProcessFrameInf& pfi = bkoi_receiver.getCBKInfDescriptor();
+
+	BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+
+	if (!FrameConverter::checkDirPath(IMYA_DIR))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR));
+		return LOGIC_ERROR;
+	}
+
+	if (!FrameConverter::checkDirPath(ETALON))
+	{
+		toProtocol(QString("Ошибка: директория %1 не существует").arg(ETALON));
+		return LOGIC_ERROR;
+	}
+	QString q10_path = getPathForQ10Files(IMYA_DIR);
+
+	QString r_dir = IMYA_DIR + "/" + "g_data";
+	QDir out_dir(r_dir);
+	out_dir.mkpath(r_dir);
+
+	QStringList msg_list;
+	msg_list.push_back("Определение состояния БАО и тракта передачи информации "\
+		"по \"Гасящему\" импульсу в кадре ШПК БАО");
+
+	bkoi_desc.switchFrameParams("SPK");
+	if (!bkoi_desc.extinguishCalcNew(q10_path, out_dir.absolutePath(), ETALON, msg_list))
+		res = LOGIC_ERROR;
+
+	foreach(const QString& msg, msg_list)
+		toProtocol(msg);
 
 	return res;
 }

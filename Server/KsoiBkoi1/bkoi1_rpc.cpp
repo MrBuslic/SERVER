@@ -782,6 +782,17 @@ int RPC_bkoi1_SLOT_Object::KONTROL_SP_TEST_BKOI_FAJL(QString IMYA_DIR, QString R
 	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished KONTROL_SP_TEST_BKOI_FAJL");
 	return res.toInt();
 }
+int RPC_bkoi1_SLOT_Object::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	tmp_list << QVariant(IMYA_DIR);
+	tmp_list << QVariant(ETALON);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call KONTROL_STR_GAS");
+	dynamic_call("KONTROL_STR_GAS(QString, QString)", tmp_list);
+	SRPCSignalClass::Instance().toLog("bkoi1 dynamic_call finished KONTROL_STR_GAS");
+	return res.toInt();
+}
 int RPC_bkoi1_SLOT_Object::REZHIM_PRIYOM_BKOI(QString REZHIM)
 {
 	if(!connected) return 1;
