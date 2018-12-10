@@ -1258,7 +1258,7 @@ ViStatus OLSModuleDevice::unols_mWrite_dataKF_remastered(ViSession vi, QString f
 
 }
 
-void OLSModuleDevice::In32(ViSession vi, ViBusAddress offset, ViUInt32 buf32)
+void OLSModuleDevice::In32(ViSession vi, ViBusAddress offset, ViUInt32& buf32)
 {
 	int stat = viIn32(vi, VI_A24_SPACE, offset, (ViPUInt32)(&buf32));
 	throw_error(stat);
@@ -1337,6 +1337,11 @@ ViStatus OLSModuleDevice::unols_mRead_dataKR_remastered(ViSession vi, int packet
 #endif	  
 
 	std::unique_ptr<unsigned char[]> data(new unsigned char[UNOLS_mBLOCK_SIZE_MAX + 20]);
+	//std::array<unsigned char, UNOLS_mBLOCK_SIZE_MAX + 20> data;
+
+	//unsigned char* data = new unsigned char[UNOLS_mBLOCK_SIZE_MAX + 20];
+
+	memset(data.get(), 0, UNOLS_mBLOCK_SIZE_MAX);
 	QFile out_file(file_name);
 	out_file.open(QIODevice::WriteOnly);
 
@@ -1347,7 +1352,6 @@ ViStatus OLSModuleDevice::unols_mRead_dataKR_remastered(ViSession vi, int packet
 	Out32(vi, UNOLS_Rg8KR, ofset);  // запись номера пакета -1     
 	In32(vi, UNOLS_Rg9KR, j);      // пуск записи
 	In32(vi, UNOLS_Rg28KR, periodEnd); // чтение длительности в периодах (конец)
-
 
 	periodBegin = 0;
 	if (packet>1) {
@@ -1372,6 +1376,16 @@ ViStatus OLSModuleDevice::unols_mRead_dataKR_remastered(ViSession vi, int packet
 	//		   periodBegin++;	  /*****************/
 	//		   periodBegin++;	  /*****************/ 
 	//	 }	   
+
+	if (packet>1){
+		periodBegin = periodBegin + packet - 1;
+		periodEnd = periodEnd + packet;
+		// printf("\n packet=%d", packet);
+		//	printf("periodEnd= %X \n",periodEnd);  
+		// 	printf("periodBegin= %X \n",periodBegin);  
+	}
+	else
+		periodEnd++;
 
 	sizePacks = periodEnd - periodBegin;   //  Размер пакета в  периодах (байтах)  без выравнивания
 	if (sizePacks <= 0)
@@ -1428,6 +1442,7 @@ ViStatus OLSModuleDevice::unols_mRead_dataKR_remastered(ViSession vi, int packet
 	do
 	{
 		memset(data.get(), 0, UNOLS_mBLOCK_SIZE_MAX);
+		
 		sizeRead = sizePacksRead / 4;
 		stat = viMoveIn32(vi, VI_A24_SPACE, UNOLS_Rg6KR, sizeRead, (ViUInt32*)(data.get()));
 		throw_error(stat);
@@ -1445,7 +1460,6 @@ ViStatus OLSModuleDevice::unols_mRead_dataKR_remastered(ViSession vi, int packet
 	} while (n);
 
 	out_file.close();
-
 	return	stat;
 }
 
@@ -1505,8 +1519,9 @@ int OLSModuleDevice::get_state()
 void OLSModuleDevice::config_ols_recieve(ViInt32 freq, ViInt32 count)
 {
 	
-	int stat = unols_mReset_DDR(handler, 1);
+	int stat = unols_reset(handler);
 	throw_error(stat);
+	bkoi_init_read();
 	stat = unols_mSet_freqKR(handler, freq);
 	throw_error(stat);
 	stat = unols_mConfig_modeKR(handler, count);
@@ -1525,7 +1540,8 @@ void OLSModuleDevice::save_from_ols(QString path)
 		framenum = 0;
 		for (int i = 1; i <= frame_count; i++)
 		{
-			int stat = unols_mRead_dataKR(handler, i, path.toLocal8Bit().data());
+			//int stat = unols_mRead_dataKR(handler, i, path.toLocal8Bit().data());
+			int stat = unols_mRead_dataKR_remastered(handler, i, path);
 			++framenum;
 			throw_error(stat);
 		}
