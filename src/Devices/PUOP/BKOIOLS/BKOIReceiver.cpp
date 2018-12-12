@@ -133,7 +133,7 @@ void BKOIReceiver::processFrame(int cur_frame)
 	QString ols_filename = QString("%1/%2/%3")
 		.arg(frames_path)
 		.arg(ols_frames_path)
-		.arg(BKOIOLSModule::frametmpl.arg(cur_frame-1, 4, 10, QChar('0'))
+		.arg(BKOIOLSModule::frametmpl.arg(cur_frame, 4, 10, QChar('0'))
 		.arg(cur_mode == "ПИ15" ? 15 : 8));
 	QFile ols_file(ols_filename);
 	emit toFramesLog(QString("Файл из ОЛС: %1").arg(ols_filename));

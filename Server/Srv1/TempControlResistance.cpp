@@ -24,6 +24,10 @@ void TempControlResThread::run()
 		{
 			emit toProtocol(err.what());
 		}
+		catch (...)
+		{
+			emit toProtocol("Неизвестное исключение в потоке измерения сопротивления ТД");
+		}
 		on = sem->tryAcquire(1, 300000);
 	}
 	delete sem;

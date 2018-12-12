@@ -17,7 +17,7 @@ int MApplication::VKL_PIT_BKOI(QString NAPR)
 		napr = 29.0;
 
 	ps_handler.PS_SET_VOLT(napr);
-	ps_handler.PS_SET_CURR(3);//временный фикс. вообще 5
+	ps_handler.PS_SET_CURR(5);
 	ps_handler.PS_ON();
 
 	return SUCCESS;

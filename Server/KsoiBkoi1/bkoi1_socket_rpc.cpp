@@ -108,6 +108,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["POBIT_SRAVN_FAJLY_BKOI(QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_BKOI;
 		operators_map["KONTROL_SP_TEST_BKOI(QString, QString, int, int, int, QVariantList, int)"] = &Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI;
 		operators_map["KONTROL_SP_TEST_BKOI_FAJL(QString, QString, int, int, int, QString, int)"] = &Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI_FAJL;
+		operators_map["KONTROL_STR_GAS(QString, QString)"] = &Socket_RPC_SLOT_Object::KONTROL_STR_GAS;
 		operators_map["REZHIM_PRIYOM_BKOI(QString)"] = &Socket_RPC_SLOT_Object::REZHIM_PRIYOM_BKOI;
 		operators_map["ZAPUSK_PRIYOM_BKOI(QString, int)"] = &Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_BKOI;
 		operators_map["VYGRUZKA_PRIYOM_BKOI(QString)"] = &Socket_RPC_SLOT_Object::VYGRUZKA_PRIYOM_BKOI;
@@ -1259,6 +1260,26 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString IMYA_FAJLA = _values.at(5).value<QString>();
 			int TAKT = _values.at(6).value<int>();
 			int res = app->KONTROL_SP_TEST_BKOI_FAJL(IMYA_DIR, REZHIM, STR_NACH, STR_KON, CHBN, IMYA_FAJLA, TAKT);
+			return res;
+		}
+		catch(std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::KONTROL_STR_GAS(QVariantList& _values)
+	{
+		try
+		{
+			QString IMYA_DIR = _values.at(0).value<QString>();
+			QString ETALON = _values.at(1).value<QString>();
+			int res = app->KONTROL_STR_GAS(IMYA_DIR, ETALON);
 			return res;
 		}
 		catch(std::exception &err)
