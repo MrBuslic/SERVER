@@ -302,7 +302,7 @@ private:
 	QString frame_type;
 	ViStatus unols_mWrite_dataKF_remastered(ViSession vi, QString file_name);
 	ViStatus unols_mRead_dataKR_remastered(ViSession vi, int packet, QString dir_name);
-	void In32(ViSession vi, ViBusAddress offset, ViUInt32 buf32);
+	void In32(ViSession vi, ViBusAddress offset, ViUInt32& buf32);
 	void Out32(ViSession vi, ViBusAddress offset, ViUInt32 buf32);
 	QMap<QString, int> frame_modes;
 	QMap<QString, int> frame_periods;
