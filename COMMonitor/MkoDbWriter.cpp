@@ -20,5 +20,5 @@ void MKO_Db_Writer::add_message_db(std::vector<MsgFromMonitorDB> _msg)
 void MKO_Db_Writer::add_message_bv(long long time_stamp, int bv, QDateTime utc)
 {
 	if (bv_connected && bv_ctrl->isConnected())
-		bv_ctrl->insertBVData(time_stamp, bv, utc.toMSecsSinceEpoch());
+		bv_ctrl->insertBVData(time_stamp/1000, bv, utc.toMSecsSinceEpoch());
 }
