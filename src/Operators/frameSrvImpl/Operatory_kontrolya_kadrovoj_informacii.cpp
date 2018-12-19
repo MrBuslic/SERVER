@@ -2437,10 +2437,13 @@ int MApplication::PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR
 }
 
 
-int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N)
+int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N, int PK, int PK_ET)
 {
 	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
 	int res = COMPARE_SUCCSES;
+
+	if ((PK < 0) || (PK > 8) || (PK_ET < 0) || (PK_ET > 8))
+		return ARGUMENT_ERROR;
 
 	BKOIInfDescriptor& bkoi_desc =  *get_current_bkoi_desc();
 	
@@ -2469,6 +2472,8 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 	{
 		bool is_shpk = vci->type.contains("SPK");
 
+		bool is_fkpch = vci->type.contains("FKPCH");
+
 		QByteArray header;
 		VideoCadrInfo et_inf;
 		if (!BKOIMath::fileQ10ToVideoInf(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_inf))
@@ -2485,8 +2490,12 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 			continue;
 		}
 
-		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : "УПК"));
-
+		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : (is_fkpch ? "ФКПЧ" : "УПК")));
+		QByteArray mask = vci->mask;
+		if (is_fkpch && (PK != 0))
+		{
+			mask = vci->mask.mid((PK-1)*vci->count_number*vci->string_number, vci->count_number*vci->string_number);
+		}
 		QString ret_str = "";
 		if(vci->compression)
 		{
@@ -2497,24 +2506,34 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 				ret_str += QString("количество отсчетов со значением 1023 для эталонного кадра(с сжатием) %1\n").arg(count_1023);
 		}
 
-		int count_mark = std::count(vci->mask.begin(), vci->mask.end(), 0);
+		int count_mark = std::count(mask.begin(), mask.end(), 0);
 		ret_str += QString("общее количество отсчетов контролируемого кадра %1\n").arg(count_mark);
 		ret_str += QString("Режим работы БКОИ %1; Признак сжатия: %2\n")
 			.arg(vci->conversion_mode)
 			.arg(vci->compression ? "с сжатием" : "без сжатия");
 
-		QString left_border_arr = "Массив левых границ УПК: ";
+		QString left_border_arr = QString("Массив левых границ %1: ").arg(is_shpk ? "ШПК" : "УПК");
 		for (int i = 0; i < vci->array_left_border.size(); ++i)
 			left_border_arr += QString("%1 ").arg(vci->array_left_border[i]);
 		left_border_arr += "\n";
 
 		int correct_count = 0, err_count = 0;
-		for(int i = 0, end = vci->mask.size(); i < end; ++i)
+		for(int i = 0, end = mask.size(); i < end; ++i)
 		{
-			if(!vci->mask[i])
+			if(!mask[i])
 			{
-				quint16 et = et_inf.array_video[i];
-				quint16 val = vci->array_video[i];
+				quint16 et; 
+				quint16 val;
+				if (is_fkpch && (PK != 0))
+				{
+					et = et_inf.sub_frames[PK_ET-1][i];
+					val = vci->sub_frames[PK-1][i];
+				}
+				else
+				{
+					et = et_inf.array_video[i];
+					val = vci->array_video[i];
+				}
 				err_count += (et != val);
 			}
 		}

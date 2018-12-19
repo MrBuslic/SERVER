@@ -610,7 +610,7 @@ bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantLi
 					.arg(ufkLen).arg(mkoLen));
 	}
 
-	int maxLen = max(ufkLen, mkoLen);
+	int maxLen = qMax(ufkLen, mkoLen);
 	for (int i = 0; i < maxLen; ++i)
 	{
 		if (i > ufkLen - 1)

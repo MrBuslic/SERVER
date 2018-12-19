@@ -1049,7 +1049,7 @@ int RPC_comappFrame_SLOT_Object::PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QStri
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished PREOBRAZ_KADR_V_KU10");
 	return res.toInt();
 }
-int RPC_comappFrame_SLOT_Object::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N)
+int RPC_comappFrame_SLOT_Object::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N, int PK, int PK_ET)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
@@ -1057,8 +1057,10 @@ int RPC_comappFrame_SLOT_Object::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ET
 	tmp_list << QVariant(ETALON_SHPK);
 	tmp_list << QVariant(ETALON_UPK);
 	tmp_list << QVariant(N);
+	tmp_list << QVariant(PK);
+	tmp_list << QVariant(PK_ET);
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call POBIT_SRAVN_KADR");
-	dynamic_call("POBIT_SRAVN_KADR(QString, QString, QString, int)", tmp_list);
+	dynamic_call("POBIT_SRAVN_KADR(QString, QString, QString, int, int, int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished POBIT_SRAVN_KADR");
 	return res.toInt();
 }

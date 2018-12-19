@@ -425,7 +425,7 @@ int MApplication::SRAVNIT_MASSIV_MKO_UFK(QString BV, QString M, QVariantList NOM
 		return LOGIC_ERROR;
 	}
 
-	int maxLen = max(ufkLen, mkoLen);
+	int maxLen = qMax(ufkLen, mkoLen);
 	for (int i = 0; i < maxLen; ++i)
 	{
 		if (i > ufkLen - 1)
