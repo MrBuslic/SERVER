@@ -3,6 +3,7 @@
 
 #include "OMNI_monitor.h"
 #include <exception>
+#include <memory>
 #include "log_message.hpp"
 
 class ListenerError : public std::runtime_error
@@ -36,6 +37,8 @@ public:
 class MonitorListenerInterface
 {
 public:
+	typedef std::weak_ptr<MonitorListenerInterface> WPtr;
+	
 	virtual ~MonitorListenerInterface() {} ;
 	// Метод, передающий на обработку полученное сообщение
 	virtual void Commit(const OMNI_msg& mko_msg) = 0;

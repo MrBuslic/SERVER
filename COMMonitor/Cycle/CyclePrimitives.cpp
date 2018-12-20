@@ -69,22 +69,22 @@ namespace BUCycle
 		return opDescr + mkoParms.Description();
 	}
 
-	BaseXChgListener* MkoDataXchg::MakeAndConfigureListener()
+	std::shared_ptr<BaseXChgListener> MkoDataXchg::MakeAndConfigureListener()
 	{
-		DataXChgListener* pListener = new DataXChgListener(-1, true);
+		std::shared_ptr<DataXChgListener> pListener = std::make_shared<DataXChgListener>(-1, true);
 		pListener->setup(mkoParms.line, mkoParms.addr, mkoParms.saddr,
 			buildXChgFilter(), isReadOperation);
 		pListener->setupAwaitedSWD(mkoParms.swd);
-		return pListener;
+		return std::static_pointer_cast<BaseXChgListener>(pListener);
 	}
 
 
-	BaseXChgListener* MkoF4Xchg::MakeAndConfigureListener()
+	std::shared_ptr<BaseXChgListener> MkoF4Xchg::MakeAndConfigureListener()
 	{
-		F4XChgListener* pListener = new F4XChgListener(-1, true);
+		std::shared_ptr<F4XChgListener> pListener = std::make_shared<F4XChgListener>(-1, true);
 		pListener->setup(mkoParms.line, mkoParms.addr, f4cmd);
 		pListener->setupAwaitedSWD(mkoParms.swd);
-		return pListener;
+		return std::static_pointer_cast<BaseXChgListener>(pListener);
 	}
 
 	QString MkoF4Xchg::Description()

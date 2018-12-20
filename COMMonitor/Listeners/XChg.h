@@ -13,6 +13,9 @@ class BaseXChgListener : public QObject, public MonitorListenerInterface,
 {
 	Q_OBJECT
 public:
+	typedef std::shared_ptr<BaseXChgListener> SPtr;
+	typedef std::weak_ptr<BaseXChgListener> WPtr;
+
 	// Зарезервированные значения для ОС
 	enum
 	{

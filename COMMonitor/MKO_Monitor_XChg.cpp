@@ -1,21 +1,20 @@
 #include "MKO_Monitor.h"
+#include "ListenersCommitter.h"
 
-void Mko_Monitor::setupXChgListener(BaseXChgListener* pListener, bool activeFlag)
-{
-	auto rec = std::find(listeners.begin(), listeners.end(), pListener);
-	bool listenerActive = (rec != listeners.end()); 
-
-	if (!activeFlag && listenerActive)
-	{
-		// помечаем для сборки в цикле обработки сообщений
-		pListener->EnforceFinalization();
-	}
-	else if (activeFlag && !listenerActive)
-	{
-		pListener->SetMonitorService(pListenerHelper.get());
-		listeners.push_back(pListener);
-	}
-}
+//void Mko_Monitor::setupXChgListener(XChgListenerPtr pListener, bool activeFlag)
+//{
+//
+//	if (!activeFlag && listenerActive)
+//	{
+//		// помечаем для сборки в цикле обработки сообщений
+//		pListener->EnforceFinalization();
+//	}
+//	else if (activeFlag && !listenerActive)
+//	{
+//		pListener->SetMonitorService(pListenerHelper.get());
+//		listeners.push_back(pListener);
+//	}
+//}
 
 int Mko_Monitor::setupMkoXChgWatch(int _line, int _addr, int _saddr, 
 	double _timeStart, double _timeEnd, double _waitTime, 
@@ -26,11 +25,12 @@ int Mko_Monitor::setupMkoXChgWatch(int _line, int _addr, int _saddr,
 	newListener->setupTimeBoundaries(_timeStart, _timeEnd, _waitTime);
 	newListener->setupAwaitedSWD(_swd);
 
-	activeXChgWatchers[newListener->getId()] = newListener;
+	auto list_ptr = BaseXChgListener::SPtr(newListener);
+	activeXChgWatchers[newListener->getId()] = list_ptr;
 	connect(newListener, SIGNAL(Completed(BaseXChgListener*)),
 		this, SLOT(onExchangeCompleted(BaseXChgListener*)), Qt::DirectConnection);
 
-	setupXChgListener(newListener, true);
+	pCommitter->addListener(list_ptr);
 
 	return newListener->getId();
 }
@@ -45,12 +45,12 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 		return false;
 	}
 
-	BaseXChgListener* listener = xchgIt->second;
-	setupXChgListener(listener, false);
-
 	if (completedXChgResults.find(xchId) != completedXChgResults.cend())
 		throw std::logic_error("Дублирующийся идентификатор обмена");
 
+	auto listener = xchgIt->second;
+	listener->disconnect();
+	listener->EnforceFinalization();
 	activeXChgWatchers.erase(xchId);
 
 	if (outState != nullptr)
@@ -76,8 +76,6 @@ bool Mko_Monitor::terminateMkoXChgWatch( int xchId, XChgMon::XChgState* outState
 	}
 	sendToLog(xchgResult, ClientMessage::msgOther);
 
-	listener->disconnect();
-	
 	return true;
 }
 
@@ -110,23 +108,18 @@ bool Mko_Monitor::getMkoXChgMessages(int xchgId, QVariantList& outMsgs)
 	if (it == activeXChgWatchers.end())
 		return false;
 
-	BaseXChgListener* pList = it->second;
+	auto pList = it->second;
 	auto& msgs = pList->getMatchedMessages();
-
-
 
 	for (auto it = msgs.cbegin(); it != msgs.cend(); ++it)
 	{
-	const OMNI_msg& msg = *it;
+		const OMNI_msg& msg = *it;
 
-	if (msg.noReply)
-		outMsgs << OMNIBUS_INTERFACE::NO_SWD << 0;
-	else
-		outMsgs << msg.swd << msg.words.length() << msg.words;
-
+		if (msg.noReply)
+			outMsgs << OMNIBUS_INTERFACE::NO_SWD << 0;
+		else
+			outMsgs << msg.swd << msg.words.length() << msg.words;
 	}
-
-	
 
 	return true;
 }

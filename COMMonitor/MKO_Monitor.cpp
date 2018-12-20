@@ -173,66 +173,52 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 		// nothing to do; MBK04 will throw exceptions later
 	}
 
-	MKO_Db_Writer* mko_db_writer = new MKO_Db_Writer();
-	connect(this, &Mko_Monitor::hasMkoDbData, mko_db_writer, &MKO_Db_Writer::add_message_db);
-	connect(this, &Mko_Monitor::bvDbData, mko_db_writer, &MKO_Db_Writer::add_message_bv);
-	mko_db_writer->start();
+	db_writer = std::make_unique<MKO_Db_Writer>();
+	connect(this, &Mko_Monitor::hasMkoDbData, db_writer.get(), &MKO_Db_Writer::add_message_db);
+	connect(this, &Mko_Monitor::bvDbData, db_writer.get(), &MKO_Db_Writer::add_message_bv);
+	db_writer->start();
 
-	okStates = new BU_Data::MkoOKsStorage();
+	okStates = std::make_unique<BU_Data::MkoOKsStorage>();
 
-	pTpoWatcher = std::unique_ptr<TPOAnswerListener>(new TPOAnswerListener());
-	pBU_TimeStamp_Listener = std::unique_ptr<BU_TimeStamp_Listener>(new BU_TimeStamp_Listener(pListenerHelper.get()));
-	pPUPS_732_Listener = std::unique_ptr<PUPS_732_Listener>(new PUPS_732_Listener(pListenerHelper.get()));
-	pBAO_Listener = std::unique_ptr<BAO_Listener>(new BAO_Listener(pListenerHelper.get()));
-	pNPKDataReciever = std::unique_ptr<NPKDataReciever>(new NPKDataReciever());
+	pTpoWatcher = std::make_shared<TPOAnswerListener>();
+	pBU_TimeStamp_Listener = std::make_shared<BU_TimeStamp_Listener>(pListenerHelper.get());
+	pPUPS_732_Listener = std::make_shared<PUPS_732_Listener>(pListenerHelper.get());
+	pBAO_Listener = std::make_shared<BAO_Listener>(pListenerHelper.get());
+	pNPKDataReciever = std::make_shared<NPKDataReciever>();
+	pMCANPKListener = std::make_shared<MCANPKListener>();
+	pOKNPKVerifyer = std::make_shared<OKNPKVerifyer>(pNPKDataReciever.get());
+	pBU_OKCollector_Listener = std::make_shared<BU_OKCollector_Listener>(okStates.get());
+	pBU_MBK04Data_Listener = std::make_shared<BU_MBK04Data_Listener>(&mbk04ArrayStates, pListenerHelper.get(), m_arrayDataHolder.get());
 
-	pMCANPKListener = std::unique_ptr<MCANPKListener>(new MCANPKListener());
-
-	pOKNPKVerifyer = std::unique_ptr<OKNPKVerifyer>(new OKNPKVerifyer(pNPKDataReciever.get()));
-
-	pBU_OKCollector_Listener = std::unique_ptr<BU_OKCollector_Listener>(
-			new BU_OKCollector_Listener(okStates)
-		);
-
-	pBU_MBK04Data_Listener = std::unique_ptr<BU_MBK04Data_Listener>(
-			new BU_MBK04Data_Listener(&mbk04ArrayStates, pListenerHelper.get(), m_arrayDataHolder.get())
-		);
-
-	pTMS_Listener = std::unique_ptr<TMS_Listener>(new TMS_Listener());
-
-	pMessageDumper = std::unique_ptr<MessageDumper>(
-		new MessageDumper(pListenerHelper.get())
-		);
+	pTMS_Listener = std::make_shared<TMS_Listener>(new TMS_Listener());
+	pMessageDumper = std::make_shared<MessageDumper>(pListenerHelper.get());
 	
-	mko_db_Listener = std::unique_ptr<MKO_DB_Listener>(new MKO_DB_Listener());
+	mko_db_Listener = std::make_shared<MKO_DB_Listener>();
 	//"d://migrate//projects//env//ServerSide//mca_desc.xml"
 	//QString descPath = QAxFactory::serverDirPath() + QString("/mca_desc.xml"); //QCoreApplication::applicationDirPath();
 	//QTextCodec* codec = QTextCodec::codecForName("CP1251");
 
-	pBU_MkoData_Listener = std::unique_ptr<BU_MkoData_Listener>(
-			new BU_MkoData_Listener(&mkoArrayStates, pListenerHelper.get())
-		);
+	pBU_MkoData_Listener = std::make_shared<BU_MkoData_Listener>(&mkoArrayStates, pListenerHelper.get());
+	pTMCI_CurrentParser = std::make_unique<TMCI_Listener>(pListenerHelper.get());
+	pBU_MkoData_Listener->RegisterListener(pTMCI_CurrentParser.get());
 
-	pTMCI_CurrentParser = std::unique_ptr<BU_MkoData_ArrayReceiver>(
-		new TMCI_Listener(pListenerHelper.get())
-		);
+	pCommitter = std::make_unique<ListenersCommitter>(this);
 
-	listeners.push_back(pMessageDumper.get());
-	listeners.push_back(pBU_TimeStamp_Listener.get());
-	listeners.push_back(pPUPS_732_Listener.get());
-	listeners.push_back(pBAO_Listener.get());
-	listeners.push_back(pBU_MBK04Data_Listener.get());
-	listeners.push_back(pBU_MkoData_Listener.get());
-	listeners.push_back(pBU_OKCollector_Listener.get());
-	listeners.push_back(pMCANPKListener.get());
-	listeners.push_back(pTMS_Listener.get());
-	listeners.push_back(mko_db_Listener.get());
+	pCommitter->pushListener(pMessageDumper);
+	pCommitter->pushListener(pBU_TimeStamp_Listener);
+	pCommitter->pushListener(pPUPS_732_Listener);
+	pCommitter->pushListener(pBAO_Listener);
+	pCommitter->pushListener(pBU_MBK04Data_Listener);
+	pCommitter->pushListener(pBU_MkoData_Listener);
+	pCommitter->pushListener(pBU_OKCollector_Listener);
+	pCommitter->pushListener(pMCANPKListener);
+	pCommitter->pushListener(pTMS_Listener);
+	pCommitter->pushListener(mko_db_Listener);
 
 	pTpoWatcher->SetActive(true);
 	pNPKDataReciever->SetActive(true);
 	pOKNPKVerifyer->SetActive(true);
 
-	pCommitter = std::unique_ptr<ListenersCommitter>(new ListenersCommitter(this, listeners));
 #ifdef MULITHREADED_LISTENERS
 	pCommitter->start();
 #endif
@@ -257,13 +243,6 @@ Mko_Monitor::~Mko_Monitor()
 	end_thread();
 	DeinitOmniInterface();
 
-	for (auto it = activeXChgWatchers.begin(); it != activeXChgWatchers.end(); ++it)
-	{
-		delete it->second;
-	}
-
-	delete okStates;
-
 #ifdef MULITHREADED_LISTENERS
 	pCommitter->quit();
 #endif
@@ -273,7 +252,6 @@ Mko_Monitor::~Mko_Monitor()
 void Mko_Monitor::run()
 {
 	alive_cycles = 0;
-	counter.start("мс");
 	while(!ended)
 	{
 		ReadMKOMessages();
@@ -333,7 +311,7 @@ void Mko_Monitor::get_messages(SEQ_Handler::MSGLIST& msgs)
 	OMNI_Monitor* tmp_mon = omnibus->getMonitor();
 	tmp_mon->fetch_all_chans(msgs);
 
-	if (omnibus2 != OMNI_PTR())
+	if (omnibus2)
 	{
 		tmp_mon = omnibus2->getMonitor();
 		tmp_mon->fetch_all_chans(msgs);
@@ -389,33 +367,20 @@ int Mko_Monitor::remove_client()
 // FIXME: переделать на листенера
 void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 {
-	//Trace T("Mko_Monitor::CheckAwaitedKSs");
-
-	for (SEQ_Handler::MSGLIST::const_iterator it=msgs.begin(); it!=msgs.end(); ++it)
+	for (SEQ_Handler::MSGLIST::const_iterator it{ msgs.begin() }, end{ msgs.end() }; it != end; ++it)
 	{
+		auto msg = *it;
 		bool _flag = false;
 		{
 			QMutexLocker lock(&awaited_map_mutex);
 			if (!awaited_msgs.isEmpty())
-				_flag = awaited_msgs.contains(it->cwd);
+				_flag = awaited_msgs.contains(msg->cwd);
 		}
 		if (_flag)
 		{
 			CallProfiler pf_timer(&file_prof, "emit KSFound", 2000);
-			emit KSFound(it->cwd, it->chan, (QVariantList() << it->words), it->swd);
+			emit KSFound(msg->cwd, msg->chan, (QVariantList() << msg->words), msg->swd);
 		}
-
-		//T << QString("listeners_count %1").arg(listeners.count()).toStdString() << std::endl;
-
-		//T << QString("receive %1 msg %2 addr %3 subaddr %4 words_count %5 time_stamp %6")
-		//	.arg(it->receive ? "true" : "false")
-		//	.arg(it->msg.c_str())
-		//	.arg(it->addr)
-		//	.arg(it->saddr)
-		//	.arg(it->words.count())
-		//	.arg(it->time_stamp.c_str())
-		//	.toStdString() 
-		//	<< std::endl;
 	}
 }
 
@@ -463,42 +428,21 @@ void Mko_Monitor::ReadMKOMessages()
 {
 	try
 	{
-		//if(counter.elapsed() >= KEEP_ALIVE_DELAY)
-		//{
-		//	timer_timeout();
-		//	counter.clear();
-		//	counter.start("мс");
-		//}
 		SEQ_Handler::MSGLIST msgs;
-
 
 		{
 			CallProfiler pf_timer(&file_prof, "get_messages from omnibus", 20000);
 			get_messages(msgs);
 		}
-		//read_chan(CHANNEL_1, msgs);
-		//read_chan(CHANNEL_2, msgs);
 
 		if (msgs.empty())
 			return;
 
-		// упорядочиваем по реальному времени регистрации
-		//msgs.sort([](const OMNI_msg& l, const OMNI_msg& r)
-		//{
-		//	return l.raw_time_stamp < r.raw_time_stamp;	
-		//});
-
-		//for (SEQ_Handler::MSGLIST::iterator i=msgs.begin(); i!=msgs.end(); ++i)
-		//{
-		//	pCommitter->push_msg(*i);
-		//}
 		pCommitter->push_msgs(msgs);
 #ifndef MULITHREADED_LISTENERS
 		pCommitter->ProcessMessages();
 #endif
 		CheckAwaitedKSs(msgs);
-		//addDebugMessages(QVariantList() << QVariant(QString("read_mko %1").arg(msgs.size())));
-		//emit ProcessMessages();
 	}
 	catch(const OMNI_MON_Error& mon_err)
 	{
@@ -524,15 +468,14 @@ void Mko_Monitor::ReadMKOMessages()
 
 void Mko_Monitor::InitOmniInterface()
 {
-//	omnibus = std::unique_ptr<OMNIBUS_INTERFACE>(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
-	omnibus = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_1, CORE_2));
+	omnibus = std::make_unique<OMNIBUS_INTERFACE>(CARD_1, CORE_2);
 	omnibus->addMonitor();
 	try
 	{
-		omnibus2 = OMNI_PTR(new OMNIBUS_INTERFACE(CARD_2, CORE_2));
+		omnibus2 = std::make_unique<OMNIBUS_INTERFACE>(CARD_2, CORE_2);
 		omnibus2->addMonitor();
 	}
-	catch (std::exception)
+	catch (const std::exception&)
 	{
 	}
 }
@@ -542,7 +485,7 @@ void Mko_Monitor::DeinitOmniInterface()
 	omnibus->removeMonitor();
 	omnibus.reset();
 
-	if (omnibus2 != OMNI_PTR())
+	if (omnibus2)
 	{
 		omnibus2->removeMonitor();
 		omnibus2.reset();
@@ -596,6 +539,7 @@ void Mko_Monitor::setBAOFlags(bool flag, bool warm)
 	warm_BAO = warm;
 	pBAO_Listener.get()->setBAOFlags_control(flag, warm);
 }
+
 void Mko_Monitor::setBAOType(bool bao_type)
 {
 	type_BAO = bao_type;
@@ -622,4 +566,9 @@ void Mko_Monitor::mko_db_timer_timeout()
 	std::vector<MsgFromMonitorDB> tmp_msg = mko_db_Listener->get_mko_msg_list();
 	if (tmp_msg.size() > 0)
 		emit hasMkoDbData(tmp_msg);
+}
+
+void MonCyclogramService::enableListener(std::shared_ptr<BaseXChgListener> pListener)
+{
+	pParent->pCommitter->addListener(pListener);
 }

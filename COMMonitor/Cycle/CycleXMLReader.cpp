@@ -52,9 +52,9 @@ namespace BUCycle
 	}
 
 	template<typename T>
-	static T* MkoXchg_fromXML(const wptree& node)
+	static std::unique_ptr<T> MkoXchg_fromXML(const wptree& node)
 	{
-		T* ret = new T();
+		auto ret = std::make_unique<T>();
 		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
 		ret->isReadOperation = (!node.get<std::wstring>(L"<xmlattr>.read").compare(L"True"));
 
@@ -64,15 +64,15 @@ namespace BUCycle
 				continue;
 			ret->values.push_back(ValueFilter_fromXML(valNode.second));
 		}
-		return ret;
+		return std::move(ret);
 	}
 
-	static MkoF4Xchg* MkoF4Xchg_fromXML(const wptree& node)
+	static MkoF4Xchg::UPtr MkoF4Xchg_fromXML(const wptree& node)
 	{
-		MkoF4Xchg* ret = new MkoF4Xchg();
+		auto ret = std::make_unique<MkoF4Xchg>();
 		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
 		ret->f4cmd = node.get<int>(L"<xmlattr>.value");
-		return ret;
+		return std::move(ret);
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -213,15 +213,15 @@ namespace BUCycle
 		return pStage;
 	}
 
-	Cyclogram* Cyclogram_LoadFromFile(const std::string& fname, QThread* targetThread)
-{
-		Cyclogram* ret = nullptr;
+	std::unique_ptr<Cyclogram> Cyclogram_LoadFromFile(const std::string& fname, QThread* targetThread)
+	{
+		std::unique_ptr<Cyclogram> ret;
 		wptree T;
 		try
 		{
 			read_xml(fname, T);
 
-			ret = new Cyclogram();
+			ret = std::make_unique<Cyclogram>();
 			auto cycleData = T.get_child(L"Cycle"); // root node
 
 			BOOST_FOREACH(const wptree::value_type & stageNode, cycleData)
@@ -229,7 +229,7 @@ namespace BUCycle
 				if (stageNode.first.compare(L"Stage"))
 					continue;
 
-				Stage* pStage = StagePtr_fromXML(stageNode.second, ret);
+				Stage* pStage = StagePtr_fromXML(stageNode.second, ret.get());
 				if (pStage)
 					ret->RegisterStage(pStage);
 			}
@@ -237,12 +237,10 @@ namespace BUCycle
 			if (targetThread != nullptr)
 				ret->moveToThread(targetThread);
 
-			return ret;
+			return std::move(ret);
 		}
 		catch( const std::exception& )
 		{
-			if (ret)
-				ret->deleteLater();
 			return nullptr;
 		}
 		return nullptr;

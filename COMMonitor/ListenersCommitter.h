@@ -12,29 +12,34 @@ class ListenersCommitter : public QThread
 	Q_OBJECT
 	static const int TIMER_DELAY = 20; // in ms // DELAYS: try 13
 
+	///—писок сообщений от монитора
+	typedef QLinkedList<OMNI_msg::SPtr> msg_list_t;
+
 	// —писок сообщений
-	Mko_Monitor::msg_list msgs_1;
+	msg_list_t msgs;
 	// ”казатель на родительский объект монитора
 	Mko_Monitor* mmon;
-	// —сылка на список листенеров
-	QLinkedList<Mko_Monitor::ListenerPtr>& listeners;
-	QMutex list_mutex, listener_mutex;
+	// —писок листенеров
+	QLinkedList<MonitorListenerInterface::WPtr> listeners;
+
+	QMutex messages_mutex, listener_mutex;
 	WriteLockedLogFile file_prof;
+
+public:
+	ListenersCommitter(Mko_Monitor* mon);
+
+	// добавл€ет базовый листенер без проверок и инициализаций
+	void pushListener(MonitorListenerInterface::WPtr pListener);
+	// добавл€ет "продвинутый" листенер
+	bool addListener(BaseXChgListener::SPtr pListener);
+
+	// ƒобавление нескольких сообщений в цепочку обработки
+	void push_msgs(const SEQ_Handler::MSGLIST& in_msgs);
 
 public slots:
 	void ProcessMessages();
 
-public:
-	// ƒобавление сообщени€ в цепочку обработки
-	void push_msg(const Mko_Monitor::msg_list::value_type& msg_1);
-	// ƒобавление нескольких сообщений в цепочку обработки
-	void push_msgs(const SEQ_Handler::MSGLIST& msgs);
-	// ќстановка потока
-	ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners);
-
 protected:
-	void CleanupListeners();
-	void timerEvent(QTimerEvent *event) override;
 	void run() override;
 };
 

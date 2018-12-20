@@ -128,7 +128,7 @@ protected slots:
 		QString Description() override;
 
 		// Список контролируемых обменов
-		QList<MkoBaseXchg*> operations;
+		std::list<MkoBaseXchg::UPtr> operations;
 
 	protected slots:
 		// Принимает результат завершения операции контроля
@@ -136,10 +136,11 @@ protected slots:
 
 	protected:
 		// Создаёт листенер для операции контроля
-		BaseXChgListener* BuildAndSetupListener(MkoBaseXchg* op);
+		std::shared_ptr<BaseXChgListener> BuildAndSetupListener(MkoBaseXchg* op);
+		std::shared_ptr<BaseXChgListener> ResolveListenerPtr(BaseXChgListener* pListener) const;
 
 		// Список созданных листенеров
-		QList<BaseXChgListener*> pListeners;
+		QList<std::shared_ptr<BaseXChgListener> > pListeners;
 		// Счётчик завершившихся операций контроля
 		int nCompletedListeners;
 	};
@@ -158,13 +159,13 @@ protected slots:
 		QString Description() override;
 
 		// Описание запрещённого обмена
-		MkoForbiddenXchg* opDescr;
+		MkoForbiddenXchg::UPtr opDescr;
 
 	protected slots:
 		void onExchangeResult(BaseXChgListener* pXChgListener);
 
 	protected:
-		BaseXChgListener* pListener;
+		std::shared_ptr<BaseXChgListener> pListener;
 	};
 
 	// Операция ожидания заданного значения БВ
@@ -184,7 +185,7 @@ protected slots:
 		void onExchangeResult(BaseXChgListener* pXChgListener);
 
 	protected:
-		DummyXChgListener* pListener;
+		std::shared_ptr<DummyXChgListener> pListener;
 	};
 
 	// Операция сравнения массивов МКО
