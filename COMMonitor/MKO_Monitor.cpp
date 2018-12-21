@@ -37,34 +37,34 @@ public:
 	}
 
 	bool IsFinished() const override { return false; }
-	void Commit(const OMNI_msg& mko_msg) override
+	void Commit(const OMNI_msg::SPtr& mko_msg) override
 	{
 		msg_log.write(QString("#%1: %2 (%3 words)\n")\
-				.arg(++msg_count).arg(mko_msg.msg.c_str()).arg(mko_msg.words.length())\
+				.arg(++msg_count).arg(mko_msg->msg.c_str()).arg(mko_msg->words.length())\
 			.toUtf8());
 		if (msg_count % 100 == 0)
 			msg_log.flush();
 
 		pService->AppendToLog(
-			QVariantList() << mko_msg.receive \
-				<< QString(mko_msg.msg.c_str()) \
-				<< mko_msg.addr \
-				<< mko_msg.saddr \
-				<< QVariant(mko_msg.words) \
-				<< QString(mko_msg.time_stamp.c_str()) \
-				<< mko_msg.chan \
-				<< (mko_msg.reserveBus ? 1 : 0) \
-				<< mko_msg.cwd \
-				<< mko_msg.swd \
-				<<( ((mko_msg.errProtocol==1) ? (1 << 0) : 0) \
-					+ ((mko_msg.errSync==1) ? (1 << 1) : 0) \
-					+ ((mko_msg.errDatacount==1) ? (1 << 2) : 0) \
-					+ ((mko_msg.errManchester==1) ? (1 << 3) : 0) \
-					+ ((mko_msg.errParity==1) ? (1 << 4) : 0) \
-					+ ((mko_msg.errWord==1) ? (1 << 5) : 0) \
-					+ ((mko_msg.errRetry==1) ? (1 << 6) : 0) \
-					+ ((mko_msg.errSystem==1) ? (1 << 7) : 0) ),
-				ClientMessage::msgMkoMessage
+			QVariantList() << mko_msg->receive \
+			<< QString(mko_msg->msg.c_str()) \
+			<< mko_msg->addr \
+			<< mko_msg->saddr \
+			<< QVariant(mko_msg->words) \
+			<< QString(mko_msg->time_stamp.c_str()) \
+			<< mko_msg->chan \
+			<< (mko_msg->reserveBus ? 1 : 0) \
+			<< mko_msg->cwd \
+			<< mko_msg->swd \
+			<< (((mko_msg->errProtocol == 1) ? (1 << 0) : 0) \
+			+ ((mko_msg->errSync == 1) ? (1 << 1) : 0) \
+			+ ((mko_msg->errDatacount == 1) ? (1 << 2) : 0) \
+			+ ((mko_msg->errManchester == 1) ? (1 << 3) : 0) \
+			+ ((mko_msg->errParity == 1) ? (1 << 4) : 0) \
+			+ ((mko_msg->errWord == 1) ? (1 << 5) : 0) \
+			+ ((mko_msg->errRetry == 1) ? (1 << 6) : 0) \
+			+ ((mko_msg->errSystem == 1) ? (1 << 7) : 0)),
+			ClientMessage::msgMkoMessage
 			);
 	}
 };

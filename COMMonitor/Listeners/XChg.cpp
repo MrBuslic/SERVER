@@ -51,7 +51,7 @@ bool BaseXChgListener::checkSwdMatch(const OMNI_msg& mko_msg)
 //		либо до истечения waitTime от момента создания листенера.
 //*/
 
-void BaseXChgListener::Commit(const OMNI_msg& mko_msg)
+void BaseXChgListener::Commit(const OMNI_msg::SPtr& mko_msg)
 {	
 	if (finished)
 		return;
@@ -74,15 +74,15 @@ void BaseXChgListener::Commit(const OMNI_msg& mko_msg)
 			return reportResult();
 	}
 
-	if (checkMessageMatch(mko_msg)) // всё сошлось
+	if (checkMessageMatch(*mko_msg)) // всё сошлось
 		saveMatchedMessage(mko_msg);
 }
 
-void BaseXChgListener::saveMatchedMessage( const OMNI_msg& mko_msg )
+void BaseXChgListener::saveMatchedMessage( const OMNI_msg::SPtr& mko_msg )
 {
 	currentState = XS_Seen;
 	matchedMessages.push_back(mko_msg);
-	emit MessageMatched(&mko_msg);
+	emit MessageMatched(mko_msg.get());
 	if (singleShot)
 		reportResult();
 }

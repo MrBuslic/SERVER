@@ -123,7 +123,7 @@ public:
 
 		file.close();
 	}
-	void Commit(const OMNI_msg& mko_msg) override;
+	void Commit(const OMNI_msg::SPtr& mko_msg) override;
 	bool IsFinished() const override { return false;}
 private:
 	SKUData sku_reserve;

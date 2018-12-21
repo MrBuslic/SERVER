@@ -29,7 +29,7 @@ class OMNIBUS_INTERFACE;
 class OMNI_msg
 {
 public:
-	typedef std::shared_ptr<OMNI_msg> SPtr;
+	typedef std::shared_ptr<OMNI_msg const> SPtr;
 
 	static const int INVALID_CWD = 0xFFFF;
 	OMNI_msg(LPSEQRECORD1553 pRec1553, LPSEQRECORDMORE1553 pRecMore, int _card_num);

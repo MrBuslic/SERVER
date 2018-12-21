@@ -2,10 +2,10 @@
 
 void MKO_Db_Writer::run()
 {
-	monitor_ctrl = std::shared_ptr<MonitorDBController>(new MongoMonitorDBController());
+	monitor_ctrl = std::make_unique<MongoMonitorDBController>();
 	mko_connected = monitor_ctrl->tryConnect("", "", false);
 
-	bv_ctrl = std::shared_ptr<BVDBController>(new MongoBVDBController());
+	bv_ctrl = std::make_unique<MongoBVDBController>();
 	bv_connected = bv_ctrl->tryConnect("", "", false);
 
 	exec();

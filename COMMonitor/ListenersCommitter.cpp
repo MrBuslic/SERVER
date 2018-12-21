@@ -74,7 +74,7 @@ void ListenersCommitter::ProcessMessages()
 						if (!pListener->IsFinished())
 						{
 							itr++;
-							pListener->Commit(*pMsg.get());
+							pListener->Commit(pMsg);
 							continue;
 						}
 					}

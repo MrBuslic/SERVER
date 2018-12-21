@@ -10,11 +10,11 @@ static int BuildAddr(const unsigned char line, const unsigned char addr, const u
 
 #include "../generated/BUArray_lineparms.hpp"
 
-void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
+void BU_MkoData_Listener::Commit(const OMNI_msg::SPtr& mko_msg)
 {
-	int addrCode = BuildAddr(static_cast<unsigned char>(mko_msg.chan), 
-		static_cast<unsigned char>(mko_msg.addr), 
-		static_cast<unsigned char>(mko_msg.saddr));
+	int addrCode = BuildAddr(static_cast<unsigned char>(mko_msg->chan), 
+		static_cast<unsigned char>(mko_msg->addr), 
+		static_cast<unsigned char>(mko_msg->saddr));
 
 	auto it = s_msgMap.find(addrCode);
 	if (it == s_msgMap.end())
@@ -22,12 +22,12 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 
 	BlockDescr currentBlockDescr = it->second;
 
-	if (std::get<1>(currentBlockDescr) != mko_msg.receive)
+	if (std::get<1>(currentBlockDescr) != mko_msg->receive)
 		return; // запись-чтение
 
 	// если не было получено ОС, не обрабатываем это сообщение
 	// т.к. когда нет ОС, фрагменты идут по несколько раз 
-	if (mko_msg.noReply)
+	if (mko_msg->noReply)
 		return; 
 
 	QString errMsg;
@@ -43,7 +43,7 @@ void BU_MkoData_Listener::Commit(const OMNI_msg& mko_msg)
 	}
 
 	currentBlockType = blockId;
-	std::copy(mko_msg.words.begin(), mko_msg.words.end(),
+	std::copy(mko_msg->words.begin(), mko_msg->words.end(),
 		std::back_inserter(currentData)); // добавляем данные
 
 	int totalMsgCount = std::get<2>(currentBlockDescr);

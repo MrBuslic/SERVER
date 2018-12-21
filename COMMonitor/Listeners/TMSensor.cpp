@@ -256,32 +256,32 @@ TMS_Listener::TMS_Listener(QObject* parent)
 	}
 }
 
-void TMS_Listener::Commit(const OMNI_msg& mko_msg) 
+void TMS_Listener::Commit(const OMNI_msg::SPtr& mko_msg) 
 {
-	unsigned short id = ((mko_msg.addr << 8) | mko_msg.saddr);
+	unsigned short id = ((mko_msg->addr << 8) | mko_msg->saddr);
 	if(!id_list.contains(id))
 		return;
 
-	/*if(!mko_msg.words.isEmpty())
+	/*if(!mko_msg->words.isEmpty())
 	{
 		QString tmp_words_str = "";
 		int i = 0;
-		foreach(QVariant val, mko_msg.words)
+		foreach(QVariant val, mko_msg->words)
 			tmp_words_str += QString("№%1: 0x%2 ").arg(++i).arg(val.toUInt(), 4, 16, QChar('0'));
 	
 		//отладочный вывод слов
-		file.write(QString("\nADR: %1 SUBADR: %2 WORDS: %3\n").arg(mko_msg.addr).arg(mko_msg.saddr).arg(tmp_words_str).toUtf8());
+		file.write(QString("\nADR: %1 SUBADR: %2 WORDS: %3\n").arg(mko_msg->addr).arg(mko_msg->saddr).arg(tmp_words_str).toUtf8());
 	}*/
 	//проверка состояния СКУ СГО и обновления списка доступных датчиков
 	bool prev_state = sku_reserve.getState();
-	if(prev_state != sku_reserve.updateSkuState(mko_msg))
+	if(prev_state != sku_reserve.updateSkuState(*mko_msg))
 	{
 		for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
 			(*itr)->setSensorsStates(sku_reserve.getOKList(), sku_reserve.getState());
 	}
 
 	prev_state = sku_main.getState();
-	if(prev_state != sku_main.updateSkuState(mko_msg))
+	if(prev_state != sku_main.updateSkuState(*mko_msg))
 	{
 		for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
 			(*itr)->setSensorsStates(sku_main.getOKList(), sku_main.getState());
@@ -294,7 +294,7 @@ void TMS_Listener::Commit(const OMNI_msg& mko_msg)
 	for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
 	{
 		//file.write(QString("\t%1: ").arg((*itr)->getNum()).toUtf8());
-		(*itr)->updateTM(id, mko_msg.words);
+		(*itr)->updateTM(id, mko_msg->words);
 		//tm_list.push_back((*itr)->getAverageTM(&file));
 		tm_list.push_back((*itr)->getAverageTM(nullptr));
 	}

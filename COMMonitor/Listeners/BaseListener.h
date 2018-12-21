@@ -41,7 +41,7 @@ public:
 	
 	virtual ~MonitorListenerInterface() {} ;
 	// Метод, передающий на обработку полученное сообщение
-	virtual void Commit(const OMNI_msg& mko_msg) = 0;
+	virtual void Commit(const OMNI_msg::SPtr& mko_msg) = 0;
 	virtual bool IsFinished() const = 0;
 };
 

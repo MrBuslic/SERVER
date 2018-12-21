@@ -21,70 +21,70 @@ BAO_Listener::BAO_Listener(MonitorServicesInterface* _pService)
 }
 
 
-void BAO_Listener::Commit(const OMNI_msg& mko_msg)
+void BAO_Listener::Commit(const OMNI_msg::SPtr& mko_msg)
 {
 	if (!flag_control_BAO)
 		return;
 
-	if ((mko_msg.addr == BAO_ADDR) &&
-		(mko_msg.saddr == BAO_SADDR) &&
-		(!mko_msg.receive) && (mko_msg.swd == 0x8000))
+	if ((mko_msg->addr == BAO_ADDR) &&
+		(mko_msg->saddr == BAO_SADDR) &&
+		(!mko_msg->receive) && (mko_msg->swd == 0x8000))
 	{
-		if (mko_msg.words[0] == SZK_1)
+		if (mko_msg->words[0] == SZK_1)
 			open_SZK = true;
-		if ((open_SZK == true) && (mko_msg.words[0] == SZK_2))
+		if ((open_SZK == true) && (mko_msg->words[0] == SZK_2))
 		{
 			SZK++;
 			open_SZK = false;
 			pService->SetBAOData("SZK", SZK);
 		}
-		if (mko_msg.words[0] == turret_SHPK_2)
+		if (mko_msg->words[0] == turret_SHPK_2)
 			flag_turret_SHPK = true;
-		if ((mko_msg.words[0] == turret_SHPK_1) && (flag_turret_SHPK == true))
+		if ((mko_msg->words[0] == turret_SHPK_1) && (flag_turret_SHPK == true))
 		{
 			flag_turret_SHPK = false;
 			turret_SHPK++;
 			pService->SetBAOData("turret_SHPK", turret_SHPK);
 		}
-		if (mko_msg.words[0] == turret_UPK_2)
+		if (mko_msg->words[0] == turret_UPK_2)
 			flag_turret_UPK = true;
-		if ((mko_msg.words[0] == turret_UPK_1) && (flag_turret_UPK == true))
+		if ((mko_msg->words[0] == turret_UPK_1) && (flag_turret_UPK == true))
 		{
 			flag_turret_UPK = false;
 			turret_UPK++;
 			pService->SetBAOData("turret_UPK", turret_UPK);
 		}
-		if ((mko_msg.words[0] == OF_SHPK_1) || (mko_msg.words[0] == OF_SHPK_2))
+		if ((mko_msg->words[0] == OF_SHPK_1) || (mko_msg->words[0] == OF_SHPK_2))
 		{
 			OF_SHPK++;
 			pService->SetBAOData("OF_SHPK", OF_SHPK);
 		}
-		if ((mko_msg.words[0] == OF_UPK_1) || (mko_msg.words[0] == OF_UPK_2)) 
+		if ((mko_msg->words[0] == OF_UPK_1) || (mko_msg->words[0] == OF_UPK_2)) 
 		{
 			OF_UPK++;
 			pService->SetBAOData("OF_UPK", OF_UPK);
 		}
-		if ((mko_msg.words[0] == USD_SHPK_1) || (mko_msg.words[0] == USD_SHPK_2) || (mko_msg.words[0] == USD_SHPK_3))
+		if ((mko_msg->words[0] == USD_SHPK_1) || (mko_msg->words[0] == USD_SHPK_2) || (mko_msg->words[0] == USD_SHPK_3))
 		{
 			USD_SHPK++;
 			pService->SetBAOData("USD_SHPK", USD_SHPK);
 		}
 	}
-	if ((mko_msg.addr == 14) && (mko_msg.swd == 0x7000) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == time_SHPK_1))
+	if ((mko_msg->addr == 14) && (mko_msg->swd == 0x7000) && (mko_msg->saddr == 2) && (!mko_msg->receive) && (mko_msg->words[0] == time_SHPK_1))
 	{
 		emit time_start_SHPK(60000);
 	}
-	if (((mko_msg.addr == 14) && (mko_msg.swd == 0x7000) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == 0x0002)) ||
-		((mko_msg.addr == 4) && (mko_msg.swd == 0x2000) && (mko_msg.saddr == 28) && (!mko_msg.receive) && ((mko_msg.words[0] == 0x3001) || (mko_msg.words[0] == 0x3020))))
+	if (((mko_msg->addr == 14) && (mko_msg->swd == 0x7000) && (mko_msg->saddr == 2) && (!mko_msg->receive) && (mko_msg->words[0] == 0x0002)) ||
+		((mko_msg->addr == 4) && (mko_msg->swd == 0x2000) && (mko_msg->saddr == 28) && (!mko_msg->receive) && ((mko_msg->words[0] == 0x3001) || (mko_msg->words[0] == 0x3020))))
 	{
 		emit time_stop_SHPK();
 	}
-	if ((mko_msg.addr == 15) && (mko_msg.swd == 0x7800) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == time_UPK_1))
+	if ((mko_msg->addr == 15) && (mko_msg->swd == 0x7800) && (mko_msg->saddr == 2) && (!mko_msg->receive) && (mko_msg->words[0] == time_UPK_1))
 	{
 		emit time_start_UPK(60000);
 	}
-	if (((mko_msg.addr == 15) && (mko_msg.swd == 0x7800) && (mko_msg.saddr == 2) && (!mko_msg.receive) && (mko_msg.words[0] == 0x0002)) ||
-		((mko_msg.addr == 4) && (mko_msg.swd == 0x2000) && (mko_msg.saddr == 28) && (!mko_msg.receive) && ((mko_msg.words[0] == 0x3002) || (mko_msg.words[0] == 0x3020))))
+	if (((mko_msg->addr == 15) && (mko_msg->swd == 0x7800) && (mko_msg->saddr == 2) && (!mko_msg->receive) && (mko_msg->words[0] == 0x0002)) ||
+		((mko_msg->addr == 4) && (mko_msg->swd == 0x2000) && (mko_msg->saddr == 28) && (!mko_msg->receive) && ((mko_msg->words[0] == 0x3002) || (mko_msg->words[0] == 0x3020))))
 	{
 		emit time_stop_UPK();
 	}

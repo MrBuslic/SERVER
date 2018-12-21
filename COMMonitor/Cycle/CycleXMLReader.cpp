@@ -58,7 +58,7 @@ namespace BUCycle
 		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
 		ret->isReadOperation = (!node.get<std::wstring>(L"<xmlattr>.read").compare(L"True"));
 
-		BOOST_FOREACH(const wptree::value_type & valNode, node.get_child(L"Values"))
+		for(const wptree::value_type & valNode : node.get_child(L"Values"))
 		{
 			if (valNode.first.compare(L"Value"))
 				continue;
@@ -91,7 +91,7 @@ namespace BUCycle
 		else
 		{
 			MkoOperation* ret = new MkoOperation(parent);
-			BOOST_FOREACH(const wptree::value_type & opNode, node/*.get_child(L"Operations")*/)
+			for(const wptree::value_type & opNode : node/*.get_child(L"Operations")*/)
 			{
 				if (!opNode.first.compare(L"DataXchg"))
 					ret->operations.push_back(MkoXchg_fromXML<MkoDataXchg>(opNode.second));
@@ -117,7 +117,7 @@ namespace BUCycle
 	{
 		DataArrayVerification* ret = new DataArrayVerification(parent);
 		ret->SetArrayType(QString::fromStdWString(node.get<std::wstring>(L"<xmlattr>.id")));
-		BOOST_FOREACH(const wptree::value_type & valNode, node.get_child(L"Entries"))
+		for(const wptree::value_type & valNode : node.get_child(L"Entries"))
 		{
 			if (valNode.first.compare(L"Entry"))
 				continue;
@@ -130,7 +130,7 @@ namespace BUCycle
 	static BaseOperation* OkOperation_fromXML(const wptree& node, QObject* parent = nullptr)
 	{
 		OkOperation* ret = new OkOperation(parent);
-		BOOST_FOREACH(const wptree::value_type & block, node)
+		for(const wptree::value_type & block : node)
 		{
 			if (block.first.compare(L"Block"))
 				continue;
@@ -138,7 +138,7 @@ namespace BUCycle
 			ValueFilter flt = ValueFilter_fromXML(block.second.get_child(L"Value"));
 			QList<int> vals;
 
-			BOOST_FOREACH(const wptree::value_type & value, block.second.get_child(L"OkIDs"))
+			for(const wptree::value_type & value : block.second.get_child(L"OkIDs"))
 			{
 				if (value.first.compare(L"Ok"))
 					continue;
@@ -224,7 +224,7 @@ namespace BUCycle
 			ret = std::make_unique<Cyclogram>();
 			auto cycleData = T.get_child(L"Cycle"); // root node
 
-			BOOST_FOREACH(const wptree::value_type & stageNode, cycleData)
+			for(const wptree::value_type & stageNode : cycleData)
 			{
 				if (stageNode.first.compare(L"Stage"))
 					continue;

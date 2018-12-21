@@ -15,8 +15,8 @@ public:
 	void run();
 
 private:
-	std::shared_ptr<MonitorDBController> monitor_ctrl;
-	std::shared_ptr<BVDBController> bv_ctrl;
+	std::unique_ptr<MonitorDBController> monitor_ctrl;
+	std::unique_ptr<BVDBController> bv_ctrl;
 	bool mko_connected;
 	bool bv_connected;
 public slots:
