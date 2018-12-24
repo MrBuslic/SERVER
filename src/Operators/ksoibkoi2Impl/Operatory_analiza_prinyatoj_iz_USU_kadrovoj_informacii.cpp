@@ -64,6 +64,13 @@ int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2
 	ba1 = ba1.right(ba1.size() - NOMER);
 	ba2 = ba2.right(ba2.size() - NOMER);
 
+	if (ba1.size() != ba2.size())
+	{
+		toProtocol(QString("Не совпадает размер файлов"));
+		return OTHER_FAILURE;
+	}
+
+
 	int cur_CHBN = 0;
 
 	for (int itr; itr <= ba1.size(); ++itr)
