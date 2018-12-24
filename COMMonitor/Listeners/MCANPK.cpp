@@ -5,10 +5,10 @@
  */
 #include "MCANPK.h"
 
-void MCANPKListener::Commit(const OMNI_msg& mko_msg)
+void MCANPKListener::Commit(const OMNI_msg::SPtr& mko_msg)
 {
 	auto it = std::find(m_current_cfg.cbegin(), m_current_cfg.cend(),
-		CONTROL_DATA(mko_msg.cwd, mko_msg.words));
+		CONTROL_DATA(mko_msg->cwd, mko_msg->words));
 
 	if (it != m_current_cfg.cend())
 	{

@@ -4,16 +4,17 @@
 #include <algorithm>
 #include "log_message.hpp"
 
-ListenersCommitter::ListenersCommitter(Mko_Monitor* mon, QLinkedList<Mko_Monitor::ListenerPtr>& extern_listeners) 
-	: mmon(mon), listeners(extern_listeners),
+ListenersCommitter::ListenersCommitter(Mko_Monitor* mon) : mmon(mon),
+	listener_mutex(QMutex::Recursive), messages_mutex(QMutex::Recursive),
 	file_prof(QString("c:/%1_committer_profiler.txt")
-	.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss")))
+		.arg(QDateTime::currentDateTime().toString("yyyy.MM.dd_hh.mm.ss")))
 {
-//#ifdef MULITHREADED_LISTENERS
-	// Таймер в однопоточном режиме нужен, чтобы прибить листенеры 
-	// до смерти объектов циклограммы.
-	startTimer(TIMER_DELAY);
-//#endif
+}
+
+void ListenersCommitter::pushListener(MonitorListenerInterface::WPtr pListener)
+{
+	QMutexLocker listener_lock(&listener_mutex);
+	listeners.push_back(pListener);
 }
 
 void ListenersCommitter::run()
@@ -24,52 +25,26 @@ void ListenersCommitter::run()
 	exec();
 }
 
-void ListenersCommitter::push_msg(const Mko_Monitor::msg_list::value_type& msg_1)
+bool ListenersCommitter::addListener(BaseXChgListener::SPtr pListener)
 {
-	CallProfiler pf_timer(&file_prof, "push_msg", 200);
-	QMutexLocker lock(&list_mutex);
-	msgs_1.push_back(msg_1);
+	if (pListener->IsFinished())
+		return false;
+
+	pListener->SetMonitorService(mmon->getListenerService());
+
+	{
+		QMutexLocker listener_lock(&listener_mutex);
+		listeners.push_back(pListener);
+	}
+	return true;
 }
 
-void ListenersCommitter::push_msgs(const SEQ_Handler::MSGLIST& msgs)
+void ListenersCommitter::push_msgs(const SEQ_Handler::MSGLIST& in_msgs)
 {
 	CallProfiler pf_timer(&file_prof, "push_msgs", 400);
-	QMutexLocker lock(&list_mutex);
-	std::copy(msgs.begin(), msgs.end(), std::back_inserter(msgs_1));
-}
+	QMutexLocker msg_lock(&messages_mutex);
 
-void ListenersCommitter::CleanupListeners()
-{
-	CallProfiler pf_timer(&file_prof, "CleanupListeners", 2000);
-	try
-	{
-		// прибиваем отработавшие листенеры
-		QMutexLocker listLock(&listener_mutex);
-		auto lastListener =
-			std::remove_if(listeners.begin(), listeners.end(), [](const Mko_Monitor::ListenerPtr& pList)
-		{
-			return pList->IsFinished();
-		});
-
-		// FIXME: hedger: здесь подтекает память! 
-		// часть листенеров надо убивать тут, часть убивается владельцем. Надо унифицировать
-		//std::for_each(lastListener, listeners.end(),  [](const Mko_Monitor::ListenerPtr& pList)
-		//{
-		//	delete pList;
-		//});
-		listeners.erase(lastListener, listeners.end());
-	}
-	catch (const std::exception& other)
-	{
-		mmon->sendToLog(QVariantList()\
-			<< QString("МОНИТОР МКО: ошибка при очистке обработчиков: %1")
-			.arg(QString::fromLocal8Bit(other.what())), ClientMessage::msgWarning);
-	}
-	catch (...)
-	{
-		mmon->sendToLog(QVariantList()\
-			<< QString("МОНИТОР МКО: очистка обработчиков: всё очень плохо (3)!"), ClientMessage::msgWarning);
-	}
+	msgs += msg_list_t::fromStdList(in_msgs);
 }
 
 void ListenersCommitter::ProcessMessages()
@@ -77,27 +52,33 @@ void ListenersCommitter::ProcessMessages()
 	CallProfiler pf_timer(&file_prof, "ProcessMessages", 15000);
 	try
 	{
-		while (!msgs_1.empty())
+		while (!msgs.empty())
 		{
-			OMNI_msg msg_1(nullptr, nullptr, 0);
+			OMNI_msg::SPtr pMsg;
 			{
-				QMutexLocker lock(&list_mutex);
-				if (msgs_1.empty())
+				QMutexLocker msg_lock(&messages_mutex);
+				if (msgs.empty())
 					break;
 
-				msg_1 = msgs_1.takeFirst();
+				pMsg = msgs.takeFirst();
 			}
 
 			QApplication::processEvents();
-			QMutexLocker listLock(&listener_mutex);
-			for (auto itr(listeners.begin()), end_itr(listeners.end()); itr != end_itr; ++itr)
+			QMutexLocker listener_lock(&listener_mutex);
+			for (auto itr = listeners.begin(); itr != listeners.end(); )
 			{
 				try
 				{
-					if ((*itr)->IsFinished())
-						continue;
-
-					(*itr)->Commit(msg_1);
+					if (auto pListener = itr->lock())
+					{
+						if (!pListener->IsFinished())
+						{
+							itr++;
+							pListener->Commit(pMsg);
+							continue;
+						}
+					}
+					itr = listeners.erase(itr);
 				}
 				catch (const NPKException& e)
 				{
@@ -138,10 +119,4 @@ void ListenersCommitter::ProcessMessages()
 		mmon->sendToLog(QVariantList()\
 			<< QString("МОНИТОР МКО: всё очень плохо (2)!"), ClientMessage::msgWarning);
 	}
-}
-
-void ListenersCommitter::timerEvent(QTimerEvent *event)
-{
-	//ProcessMessages();
-	CleanupListeners();
 }

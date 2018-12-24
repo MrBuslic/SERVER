@@ -15,7 +15,7 @@ void OKNPKVerifyer::UpdateOKList(const QVariantList& oksToAdd, const QVariantLis
 	}
 }
 
-void OKNPKVerifyer::Commit(const OMNI_msg& mko_msg)
+void OKNPKVerifyer::Commit(const OMNI_msg::SPtr& mko_msg)
 {
 	if (!active)
 		return;

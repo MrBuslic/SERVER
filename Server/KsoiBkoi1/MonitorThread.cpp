@@ -24,25 +24,28 @@ void Monitor_Thread::run()
 		if (!msgs.empty())
 		{
 			QVariantList tmp_list;
-			for (SEQ_Handler::MSGLIST::iterator itr = msgs.begin(); itr != msgs.end(); itr++)
-				tmp_list << QVariant(QVariantList() << ClientMessage::msgMkoMessage << itr->receive \
-				<< QString(itr->msg.c_str()) \
-				<< itr->addr \
-				<< itr->saddr \
-				<< QVariant(itr->words) \
-				<< QString(itr->time_stamp.c_str()) \
-				<< itr->chan \
-				<< (itr->reserveBus ? 1 : 0) \
-				<< itr->cwd \
-				<< itr->swd \
-				<< (((itr->errProtocol == 1) ? (1 << 0) : 0) \
-				+ ((itr->errSync == 1) ? (1 << 1) : 0) \
-				+ ((itr->errDatacount == 1) ? (1 << 2) : 0) \
-				+ ((itr->errManchester == 1) ? (1 << 3) : 0) \
-				+ ((itr->errParity == 1) ? (1 << 4) : 0) \
-				+ ((itr->errWord == 1) ? (1 << 5) : 0) \
-				+ ((itr->errRetry == 1) ? (1 << 6) : 0) \
-				+ ((itr->errSystem == 1) ? (1 << 7) : 0)));
+			for (SEQ_Handler::MSGLIST::iterator itr{ msgs.begin() }, end{ msgs.end() }; itr != end; itr++)
+			{
+				auto& msg = *itr->get();
+				tmp_list << QVariant(QVariantList() << ClientMessage::msgMkoMessage << msg.receive \
+					<< QString(msg.msg.c_str()) \
+					<< msg.addr \
+					<< msg.saddr \
+					<< QVariant(msg.words) \
+					<< QString(msg.time_stamp.c_str()) \
+					<< msg.chan \
+					<< (msg.reserveBus ? 1 : 0) \
+					<< msg.cwd \
+					<< msg.swd \
+					<< (((msg.errProtocol == 1) ? (1 << 0) : 0) \
+					+ ((msg.errSync == 1) ? (1 << 1) : 0) \
+					+ ((msg.errDatacount == 1) ? (1 << 2) : 0) \
+					+ ((msg.errManchester == 1) ? (1 << 3) : 0) \
+					+ ((msg.errParity == 1) ? (1 << 4) : 0) \
+					+ ((msg.errWord == 1) ? (1 << 5) : 0) \
+					+ ((msg.errRetry == 1) ? (1 << 6) : 0) \
+					+ ((msg.errSystem == 1) ? (1 << 7) : 0)));
+			}
 			emit toLogsList(tmp_list);
 		}
 		Sleep(200);

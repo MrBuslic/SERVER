@@ -265,7 +265,7 @@ int MApplication::KONTROL_MOSHHNOSTI_BKUPI(int MOSHH1, int MOSHH2)
 	double u1 = (*kp50_handler)->get_uout(KPCHANNEL_1);
 	double u2 = (*kp50_handler)->get_uout(KPCHANNEL_2);
 	double u3 = (*kp50_handler)->get_uout(KPCHANNEL_3);
-	double P = max(max(u1, u2), u3) * curr;
+	double P = qMax(qMax(u1, u2), u3) * curr;
 	toProtocol(QString("Мощность потребления БКУПИ %1Вт").arg(P, 5));
 
 	return ((MOSHH1<=P) && (P<=MOSHH2)) ? SUCCESS : LOGIC_ERROR;

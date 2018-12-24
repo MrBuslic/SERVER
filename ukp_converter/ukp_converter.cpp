@@ -3,6 +3,7 @@
 #include <QString>
 #include <QStringList>
 #include <QTextSTream>
+#include <QDataStream>
 #include <QTextCodec>
 #include <QTime>
 #include <QDebug>

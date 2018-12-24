@@ -33,7 +33,7 @@ class BAO_Listener : public QObject, public MonitorListenerInterface , public Mo
 public:
 	BAO_Listener(MonitorServicesInterface* _pService);
 	~BAO_Listener();
-	void Commit(const OMNI_msg& mko_msg) override;
+	void Commit(const OMNI_msg::SPtr& mko_msg) override;
 	bool IsFinished() const override { return false; }
 
 	void read_work_bao();

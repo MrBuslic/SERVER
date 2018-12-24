@@ -179,7 +179,7 @@ void SEQ_Handler::read_seq()
 
 			//OMNI_msg tmp_msg(pRec1553, pRecMore);
 			//msg_map[static_cast<CHANNELS>(tmp_msg.chan)].push_back(tmp_msg);
-			msgs.push_back(OMNI_msg(pRec1553, pRecMore, card_interface->card_num));
+			msgs.push_back(std::make_shared<OMNI_msg>(pRec1553, pRecMore, card_interface->card_num));
 			//i++;
 		}
 		//double seq_el = seq_counter.elapsed();
@@ -210,22 +210,13 @@ void SEQ_Handler::read_seq()
 	}
 }
 
-void SEQ_Handler::read_list(CHANNELS chan, SEQ_Handler::MSGLIST& msg_list)
-{
-	//Trace T("SEQ_Handler::read_list");
-	//T << QString("chan %1").arg(chan).toStdString() << std::endl;
-
-	//auto& chanMsgs = msg_map[chan];
-	//std::copy(chanMsgs.cbegin(), chanMsgs.cend(), std::back_inserter(msg_list));
-	//chanMsgs.clear();
-	throw std::runtime_error("not supported!");
-}
-
 
 void SEQ_Handler::fetch_all(MSGLIST& msg_list)
 {
-	std::copy(msgs.cbegin(), msgs.cend(), std::back_inserter(msg_list));
-	msgs.clear();
+	if (msg_list.empty())
+		msgs.swap(msg_list);
+	else
+		msgs.splice(msgs.end(), msg_list);
 }
 
 
@@ -234,10 +225,12 @@ std::string OMNI_Monitor::timeStamp()
 	return seq_handler->timeStamp();
 }
 
+
 void OMNI_Monitor::StopChannel(CHANNELS chan)
 {
 	BTI1553_MonConfig(MONCFG1553_DEFAULT | BCCFG1553_DISABLE, chan, cur_core);
 }
+
 
 void OMNI_Monitor::StartChannel(CHANNELS chan)
 {
@@ -257,10 +250,10 @@ std::string SEQ_Handler::timeStamp()
 	BTICard_IRIGRd(&tmp_time, cur_core);
 	timeformat.clear();
 	return (timeformat	%  tmp_time.hours
-														%  tmp_time.min
-														%  tmp_time.sec
-														%  tmp_time.msec
-														%  tmp_time.usec).str();
+		%  tmp_time.min
+		%  tmp_time.sec
+		%  tmp_time.msec
+		%  tmp_time.usec).str();
 }
 
 //////////////////////////////////////////////////////////////////////////

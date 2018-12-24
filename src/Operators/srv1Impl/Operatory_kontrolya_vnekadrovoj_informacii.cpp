@@ -2010,7 +2010,7 @@ int MApplication::KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1)
 		auto chanInfo = ONA_TMChans.find(it.key());
 		if (chanInfo == ONA_TMChans.end())
 			throw std::invalid_argument("Недопустимое имя канала");
-		bool teleChanFail = (tele.at(chanInfo->second) != (it.value() & 1));
+		bool teleChanFail = (tele[chanInfo->second] != (it.value() & 1));
 		if (teleChanFail)
 			toLog(QString("ТМ ОНА %s НЕ НОРМA").arg(chanInfo->first));
 		teleOK &= (!teleChanFail);
