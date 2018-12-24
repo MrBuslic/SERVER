@@ -289,7 +289,7 @@ public slots:
 
 	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
 	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
-	int POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER);
+	int POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN);
 
 	/////////////////////////////////////////////////////////
 public slots:

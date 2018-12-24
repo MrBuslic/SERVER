@@ -33,7 +33,7 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	return true;
 }
 
-int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER)
+int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN)
 {
 	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
 	int res = COMPARE_SUCCSES;
@@ -64,7 +64,17 @@ int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2
 	ba1 = ba1.right(ba1.size() - NOMER);
 	ba2 = ba2.right(ba2.size() - NOMER);
 
-	res = (ba1 == ba2) ? COMPARE_SUCCSES : COMPARE_FAILURE;
+	int cur_CHBN = 0;
+
+	for (int itr; itr <= ba1.size(); ++itr)
+	{
+		if (ba1.at(itr) != ba2.at(itr))
+			++cur_CHBN;
+	}
+
+	toProtocol(QString("ЧБН %1 (при заданном %2)").arg(cur_CHBN).arg(CHBN));
+
+	res = (cur_CHBN > CHBN) ? COMPARE_SUCCSES : COMPARE_FAILURE;
 
 	return res;
 }

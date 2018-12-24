@@ -317,7 +317,7 @@ int MApplication::KONTROL_SP_TEST_BKOI(QString IMYA_DIR, QString REZHIM,
 		throw std::logic_error("Ошибка: массив эталонов пуст");
 
 	int cur_CHBN = 0, five_errors_byte = 0, bytes_in_str = par_rez[1];
-
+	int cur_CHByteN = 0;
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
 		throw std::logic_error(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR).toLocal8Bit());
 
@@ -370,7 +370,7 @@ int MApplication::KONTROL_SP_TEST_BKOI(QString IMYA_DIR, QString REZHIM,
 			if (tmp)
 			{
 				cur_CHBN += tmp;
-
+				cur_CHByteN++;
 				if (five_errors_byte++ < 10)
 					toProtocol(QString("Кадр %1, Строка %2, Байт %3 принято 0x%4 "\
 					"эталон(№%5) 0x%6 несовпадение бит данных")
@@ -383,10 +383,11 @@ int MApplication::KONTROL_SP_TEST_BKOI(QString IMYA_DIR, QString REZHIM,
 			}
 		}
 	}
-
+	
 	if (cur_CHBN > CHBN)
-		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 вместо %2)")
+		throw std::logic_error(QString("Превышено допустимое ЧБН (%1 (%2 байт) вместо %3)")
 		.arg(cur_CHBN)
+		.arg(cur_CHByteN)
 		.arg(CHBN).toStdString().c_str());
 
 	return res;
@@ -577,7 +578,7 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	return res;
 }
 
-int MApplication::POBIT_SRAVN_FAJLY_BKOI(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER)
+int MApplication::POBIT_SRAVN_FAJLY_BKOI(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN)
 {
 	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
 	int res = COMPARE_SUCCSES;
@@ -607,8 +608,24 @@ int MApplication::POBIT_SRAVN_FAJLY_BKOI(QString IMYA_FAJLA1, QString IMYA_FAJLA
 
 	ba1 = ba1.right(ba1.size() - NOMER);
 	ba2 = ba2.right(ba2.size() - NOMER);
+	
+	if (ba1.size() != ba2.size())
+	{
+		toProtocol(QString("Не совпадает размер файлов"));
+		return OTHER_FAILURE;
+	}
 
-	res = (ba1 == ba2) ? COMPARE_SUCCSES : COMPARE_FAILURE;
+	int cur_CHBN = 0;
+
+	for (int itr; itr <= ba1.size(); ++itr)
+	{
+		if (ba1.at(itr) != ba2.at(itr))
+			++cur_CHBN;
+	}
+
+	toProtocol(QString("ЧБН %1 (при заданном %2)").arg(cur_CHBN).arg(CHBN));
+
+	res = (cur_CHBN > CHBN) ? COMPARE_SUCCSES : COMPARE_FAILURE;
 
 	return res;
 }
