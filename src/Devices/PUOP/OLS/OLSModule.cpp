@@ -1039,11 +1039,7 @@ void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr, bool _extern)
 		stat = unols_trigger_imm(handler, REGISTER); //запуск
 		throw_error(stat);
 	}
-	else
-	{
-		////REMOVE
-		start_gen();
-	}
+
 	wait_received(count);
 	stat = unols_read_allData(handler, REGISTER, count, 0, tmp_arr);
 	throw_error(stat);

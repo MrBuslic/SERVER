@@ -64,7 +64,7 @@ public:
 	*  \param count - число данных
 	*  \param raz - флаг размера
 	*/
-	void read_data(int count, bool raz);
+	void read_data(QString pathname, int count, bool raz);
 	/**
 	*  \brief Сохранение данных в файл
 	*  \param pathname - путь
