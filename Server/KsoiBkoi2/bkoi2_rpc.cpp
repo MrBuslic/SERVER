@@ -646,15 +646,16 @@ int RPC_bkoi2_SLOT_Object::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETAL
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished POBIT_SRAVN_KADR_USU");
 	return res.toInt();
 }
-int RPC_bkoi2_SLOT_Object::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER)
+int RPC_bkoi2_SLOT_Object::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
 	tmp_list << QVariant(IMYA_FAJLA1);
 	tmp_list << QVariant(IMYA_FAJLA2);
 	tmp_list << QVariant(NOMER);
+	tmp_list << QVariant(CHBN);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call POBIT_SRAVN_FAJLY_USU");
-	dynamic_call("POBIT_SRAVN_FAJLY_USU(QString, QString, int)", tmp_list);
+	dynamic_call("POBIT_SRAVN_FAJLY_USU(QString, QString, int, int)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished POBIT_SRAVN_FAJLY_USU");
 	return res.toInt();
 }

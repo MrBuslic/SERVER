@@ -103,7 +103,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["ZAPUSK_PRIYOM_USU(int, QString, int)"] = &Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_USU;
 		operators_map["PREOBRAZ_KADR_V_KU10_USU(QString, QString)"] = &Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10_USU;
 		operators_map["POBIT_SRAVN_KADR_USU(QString, QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR_USU;
-		operators_map["POBIT_SRAVN_FAJLY_USU(QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_USU;
+		operators_map["POBIT_SRAVN_FAJLY_USU(QString, QString, int, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_USU;
 		operators_map["setDefaultPath(QString&)"] = &Socket_RPC_SLOT_Object::setDefaultPath;
 		operators_map["getStatus()"] = &Socket_RPC_SLOT_Object::getStatus;
 		///////////////////////////////////////////////////////////////////////
@@ -551,7 +551,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->stopWorking();
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -569,7 +569,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			bool res = app->is_alive();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return false;
@@ -590,7 +590,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -608,7 +608,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString res = app->time_stamp();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return QString();
@@ -629,7 +629,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -650,7 +650,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -670,7 +670,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->changeStatusFunc(key, status);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -689,7 +689,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->TestModules(modules);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -708,7 +708,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->SetDepModules(modules);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -727,7 +727,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->ReconfigModules(modules);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -745,7 +745,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->TestAllModules();
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -766,7 +766,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->ZAGRUZKA_VYDACHA_BKOI(IMYA, REZHIM, VYX_NAPR);
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -788,7 +788,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->ZAGRUZKA_VYDACHA_BKOI_PARAL(IMYA_SHPK, IMYA_UPK, VYX_NAPR_SHPK, VYX_NAPR_UPK);
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -806,7 +806,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->ZAPUSK_VYDACHA_BKOI();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -824,7 +824,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->SBROS_VYDACHA_BKOI();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -843,7 +843,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->VKL_PIT_BKOI(NAPR);
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -861,7 +861,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->VKL_PIT_POMEXA_BKOI();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -879,7 +879,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->VYKL_PIT_POMEXA_BKOI();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -897,7 +897,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->VYKL_PIT_BKOI();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -915,7 +915,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->VKL_PIT_SERVIS();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -933,7 +933,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->VYKL_PIT_SERVIS();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -951,7 +951,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->TOK_BKOI();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -969,7 +969,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->TOK_SERVIS();
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -989,7 +989,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->ZAPIS_KADR_USU(RAZR, IMYA);
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1009,7 +1009,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->VYGRUZKA_PRIYOM_USU(REZHIM, IMYA);
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1030,7 +1030,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->ZAPUSK_PRIYOM_USU(KOD, RAZR, GLUB);
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1050,7 +1050,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->PREOBRAZ_KADR_V_KU10_USU(IMYA_VX_DIR, IMYA_VYX_DIR);
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1072,7 +1072,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int res = app->POBIT_SRAVN_KADR_USU(IMYA_KADRA, ETALON_SHPK, ETALON_UPK, N);
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1090,10 +1090,11 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			QString IMYA_FAJLA1 = _values.at(0).value<QString>();
 			QString IMYA_FAJLA2 = _values.at(1).value<QString>();
 			int NOMER = _values.at(2).value<int>();
-			int res = app->POBIT_SRAVN_FAJLY_USU(IMYA_FAJLA1, IMYA_FAJLA2, NOMER);
+			int CHBN = _values.at(3).value<int>();
+			int res = app->POBIT_SRAVN_FAJLY_USU(IMYA_FAJLA1, IMYA_FAJLA2, NOMER, CHBN);
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1114,7 +1115,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -1132,7 +1133,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->getStatus();
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
