@@ -1505,7 +1505,8 @@ int MApplication::NACHAT_PRIEM_VCH(int N, QString IMYA_PAPKI)
 	
 	frame_source = MKI;
 	if(!mki_dev->setFramesPath(IMYA_PAPKI))
-		return ARGUMENT_ERROR;
+		throw std::logic_error("Ошибка в имени папки");
+		
 	mki_dev->startMKIReceiveFrames(N);
 	mki_dev->getCBKInfDescriptor().clear_chbn();
 	return res;
