@@ -233,6 +233,7 @@ public:
 	void bkoi_init_read();
 	void usu_init();
 	void usu_write_init();
+	void usu_config();
 	/**
 	*	\brief Инициализация ОЛС для устройства ГСЧ
 	*/
