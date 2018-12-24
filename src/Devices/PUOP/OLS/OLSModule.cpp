@@ -1553,3 +1553,11 @@ int OLSModuleDevice::getFrameInfo()
 	return framenum;
 }
 
+
+void OLSModuleDevice::usu_config()
+{
+	int stat = unols_synhro_trigger(handler, GENERATOR, 0); // внешний
+	throw_error(stat);
+	stat = unols_synhro_trigger(handler, REGISTER, 0); // внешний
+	throw_error(stat);
+}
