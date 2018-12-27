@@ -193,107 +193,125 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 		data_ks = OMNIBUS_INTERFACE::FormCmdWord(OWN_ADDRESS, DATA_IN, receive_words, false);
 		set_awaited_ks(data_ks);
 	}
+	bool op_success = false;
 
-	foi_handler->CBK_interupt();
-
-	/////////////////////////////////////////////
-
-	//OMNI_Controller* controller =cur_dev->getController(CHANNEL_1);
-	//unsigned short aa = 0x0000 + BU_SK;
-	//controller->send_data(1, TYPE_IN, 1, &aa);
-	//unsigned short bb = 0x00FF;
-	//Sleep(100);
-	//controller->send_data(1, RESP_IN, 1, &bb);
-	//unsigned short dd = 0x00FF;
-	//Sleep(100);
-	//controller->send_data(1, RESP_IN, 1, &dd);
-	//unsigned short* cc = new unsigned short[32];
-	//for (int i = 0; i < 32; i++)
-	//	cc[i] = i;
-	//Sleep(100);
-	//controller->send_data(1, DATA_IN, 32, cc);
-
-	/////////////////////////////////////////////
-	try {
-	QTime begin_time = QTime::currentTime();
-	while(true)
+	for (int i = 0; i < 3; i++)
 	{
-		QApplication::processEvents();
-		int code_flag, type_flag;
+		if (i > 0)
+			SSignalClass::Instance().toProtocol(QString("Повторная отправка 0х%1").arg(_data, 4, 16, QChar('0')));
+
+		foi_handler->CBK_interupt();
+
+		/////////////////////////////////////////////
+
+		//OMNI_Controller* controller =cur_dev->getController(CHANNEL_1);
+		//unsigned short aa = 0x0000 + BU_SK;
+		//controller->send_data(1, TYPE_IN, 1, &aa);
+		//unsigned short bb = 0x00FF;
+		//Sleep(100);
+		//controller->send_data(1, RESP_IN, 1, &bb);
+		//unsigned short dd = 0x00FF;
+		//Sleep(100);
+		//controller->send_data(1, RESP_IN, 1, &dd);
+		//unsigned short* cc = new unsigned short[32];
+		//for (int i = 0; i < 32; i++)
+		//	cc[i] = i;
+		//Sleep(100);
+		//controller->send_data(1, DATA_IN, 32, cc);
+
+		/////////////////////////////////////////////
+		try {
+			QTime begin_time = QTime::currentTime();
+			while (true)
+			{
+				QApplication::processEvents();
+				int code_flag, type_flag;
+				{
+					QMutexLocker lock(&KS_found_mut);
+
+					type_flag = awaited_msgs[type_ks].flag;
+					QVariantList & type_data = awaited_msgs[type_ks].data;
+					code_flag = awaited_msgs[code_ks].flag;
+					QVariantList & code_data = awaited_msgs[code_ks].data;
+
+					if (type_flag == 1)
+					{
+						if (type_data.isEmpty() || !type_data[0].canConvert(QVariant::List))
+							throw std::exception("Получен пустой массив данных для кода запроса (ошибка СПО МКПА)");
+						if ((type_data[0].toList().at(0).toInt() & 0x8000) != 0)
+							throw std::exception("СПО БУ передало отрицательную квитанцию на код запроса");
+					}
+					if (code_flag > 0)
+					{
+						if (code_data.isEmpty() || !code_data[0].canConvert(QVariant::List))
+							throw std::exception("Получен пустой массив данных для кода донесения (ошибка СПО МКПА)");
+						if (!type_flag)
+							throw std::exception("Нарушена логика работы СПО БУ: получена квитанция о коде донесения, хотя квитанция о коде запроса не получена");
+						int tmp_code = code_data[0].toList().at(0).toInt();
+
+						if (tmp_code == 0xFF00)
+							throw std::exception("СПО БУ передало отрицательную квитанцию на код донесения");
+						else if (tmp_code != 0x00FF)
+							throw std::exception(QString("СПО БУ передало неизвестную квитанцию на код донесения (%1)").arg(tmp_code).toLocal8Bit().data());
+						if (code_flag == 2)
+						{
+							tmp_code = code_data[1].toList().at(0).toInt();
+							if (tmp_code == 0xFF00)
+								throw std::exception("СПО БУ передало отрицательную квитанцию на прочитанные данные");
+							else if (tmp_code != 0x00FF)
+								throw std::exception(QString("СПО БУ передало неизвестную квитанцию на прочитанные данные (%1)").arg(tmp_code).toLocal8Bit().data());
+
+						}
+					}
+
+					if (receive_words != 0)
+					{
+						int & data_flag = awaited_msgs[data_ks].flag;
+						QVariantList & data_data = awaited_msgs[data_ks].data;
+						if (data_flag == 1)
+						{
+							if (data_data.isEmpty() || !data_data[0].canConvert(QVariant::List))
+								throw std::exception("Получен пустой массив данных для полученных данных (ошибка СПО МКПА)");
+							//if (code_flag != 2)
+							//	throw std::exception("Нарушена логика работы СПО БУ: получены данные в 4-й подадрес без квитанции об успешном приеме команды");
+							cur_dev->val = data_data[0].toList();
+						}
+					}
+
+				}
+
+				if ((type_flag == 1) && (code_flag == 2) && ((receive_words == 0) || (awaited_msgs[data_ks].flag == 1)))
+				{
+					op_success = true;
+					break;
+				}
+
+				if (begin_time.msecsTo(QTime::currentTime()) >= wait_time)
+				{
+					if ((type_flag == 0) && (code_flag == 0))
+						break;
+					throw std::exception(QString("Все необходимые ответы не были получены за время %1мс").arg(wait_time).toLocal8Bit().data());
+				}
+
+			}
+		}
+		catch (std::exception& e)
 		{
-			QMutexLocker lock(&KS_found_mut);
 
-			type_flag = awaited_msgs[type_ks].flag;
-			QVariantList & type_data = awaited_msgs[type_ks].data;
-			code_flag = awaited_msgs[code_ks].flag;
-			QVariantList & code_data = awaited_msgs[code_ks].data;
-		
-			if (type_flag == 1)
-			{
-				if (type_data.isEmpty() || !type_data[0].canConvert(QVariant::List))
-					throw std::exception("Получен пустой массив данных для кода запроса (ошибка СПО МКПА)");
-				if ((type_data[0].toList().at(0).toInt() & 0x8000) != 0)
-					throw std::exception("СПО БУ передало отрицательную квитанцию на код запроса");
-			}
-			if (code_flag > 0)
-			{
-				if (code_data.isEmpty() || !code_data[0].canConvert(QVariant::List))
-					throw std::exception("Получен пустой массив данных для кода донесения (ошибка СПО МКПА)");
-				if (!type_flag)
-					throw std::exception("Нарушена логика работы СПО БУ: получена квитанция о коде донесения, хотя квитанция о коде запроса не получена");
-				int tmp_code = code_data[0].toList().at(0).toInt();
-
-				if (tmp_code == 0xFF00)
-					throw std::exception("СПО БУ передало отрицательную квитанцию на код донесения");
-				else if (tmp_code != 0x00FF)
-					throw std::exception(QString("СПО БУ передало неизвестную квитанцию на код донесения (%1)").arg(tmp_code).toLocal8Bit().data());
-				if (code_flag == 2)
-				{
-					tmp_code = code_data[1].toList().at(0).toInt();
-					if (tmp_code == 0xFF00)
-						throw std::exception("СПО БУ передало отрицательную квитанцию на прочитанные данные");
-					else if (tmp_code != 0x00FF)
-						throw std::exception(QString("СПО БУ передало неизвестную квитанцию на прочитанные данные (%1)").arg(tmp_code).toLocal8Bit().data());
-
-				}
-			}
-		
-			if (receive_words != 0)
-			{
-				int & data_flag = awaited_msgs[data_ks].flag;
-				QVariantList & data_data = awaited_msgs[data_ks].data;
-				if (data_flag == 1)
-				{
-					if (data_data.isEmpty() || !data_data[0].canConvert(QVariant::List))
-						throw std::exception("Получен пустой массив данных для полученных данных (ошибка СПО МКПА)");
-					//if (code_flag != 2)
-					//	throw std::exception("Нарушена логика работы СПО БУ: получены данные в 4-й подадрес без квитанции об успешном приеме команды");
-					cur_dev->val = data_data[0].toList();
-				}
-			}
-
+			//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+			tmp_type[0] = 0;
+			abonent->send_data_async(TYPE_OUT, 1, tmp_type);
+			abonent->send_data_async(CODE_OUT, 1, tmp_type);
+			abonent->send_data_async(DATA_OUT, 1, tmp_type);
+			//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
+			throw e;
 		}
 
-		if ( (type_flag == 1) && (code_flag == 2) && ( (receive_words == 0) || (awaited_msgs[data_ks].flag == 1) ) )
+		if (op_success)
 			break;
-
-		if (begin_time.msecsTo(QTime::currentTime()) >= wait_time)
-			throw std::exception(QString("Все необходимые ответы не были получены за время %1мс").arg(wait_time).toLocal8Bit().data());
-
 	}
-	}
-	catch(std::exception& e)
-	{
-
-		//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
-		tmp_type[0] = 0;
-		abonent->send_data_async(TYPE_OUT, 1, tmp_type);
-		abonent->send_data_async(CODE_OUT, 1, tmp_type);
-		abonent->send_data_async(DATA_OUT, 1, tmp_type);
-		//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
-		throw e;
-	}
-
+	if (!op_success)
+		throw std::exception("Три попытки выдать слово провалились.");
 	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
 	tmp_type[0] = 0;
 	abonent->send_data_async(TYPE_OUT, 1, tmp_type);
