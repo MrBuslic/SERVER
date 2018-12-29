@@ -57,6 +57,8 @@ public:
 	*	\return Возвращает признак успешности контроля
 	*/
 	bool kont_zapros(int n);
+
+	void run_interrupt(short n);
 private:
 	///Номер канала по-умолчанию
 	static const int default_chan = 1;
