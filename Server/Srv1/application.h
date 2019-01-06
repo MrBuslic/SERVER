@@ -714,6 +714,7 @@ public slots:
 	int KONTROL_SD(int NOMER, int ZNACHENIE, int MASKA);
 	int KONTROL_NET_OS();
 	int RAZRESHIT_PRERYV(QVariantList N1);
+	int VYDAT_PRERYV(int n);
 	int PODKLYUCHIT_VYX_BRTK(int VYX, QString SREDSTVO);
 	int KONTROL_VYX_BRTK(QVariantList& IMYA_MASSIVA_ZAPISI, QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1);
 	int KONTR_SINXR_BKOI(int VX);

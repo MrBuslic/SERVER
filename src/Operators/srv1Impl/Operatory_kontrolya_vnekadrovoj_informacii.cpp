@@ -1418,6 +1418,14 @@ int MApplication::KONTROL_NET_OS()
 
 	return SUCCESS;
 }
+
+int MApplication::VYDAT_PRERYV(int n)
+{
+	getModuleReference<FOIModule>().run_interrupt(n);
+
+	return SUCCESS;
+}
+
 int MApplication::RAZRESHIT_PRERYV(QVariantList N1) 
 {
 	bool res = SUCCESS;

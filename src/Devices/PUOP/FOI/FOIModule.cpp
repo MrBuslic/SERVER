@@ -41,6 +41,11 @@ int FOIModule::CBK_interupt()
 	return (**this)->run_interrupt(default_chan, default_line, default_voltage, default_duration);
 }
 
+void FOIModule::run_interrupt(short n)
+{
+	(**this)->run_interrupt(FOIModuleDevice::InterruptChans[n], default_line, default_voltage, default_duration);
+}
+
 bool FOIModuleDevice::check_interrupt(int n, int line, double u, double t)
 {
 	run_interrupt(InterruptChans[n], line, u, t);//выдача заданного прерывания

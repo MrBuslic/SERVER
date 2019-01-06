@@ -363,7 +363,7 @@ void OLSModuleDevice::start_gen()
 }
 
 void OLSModuleDevice::set_channels(const Chan_group& chan_group,
-	bool mask_flag, int _cycles, bool extern_trig)
+	bool mask_flag, int _cycles, bool extern_trig, bool sync)
 {
 	ViUInt32 periods_form[1];
 	int tmp_periods = chan_group.get_periods();
@@ -418,12 +418,12 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group,
 	throw_error(stat);
 	wait_ready();
 	sent = false;
-	if (!extern_trig)
+	if (!extern_trig && !sync)
 	{
 		stat = unols_trigger_imm(handler, GENERATOR); //запуск
 		throw_error(stat);
 	}
-	if (_cycles != -1)
+	if ((_cycles != -1) && !sync)
 		wait_sended(_cycles);
 
 }
@@ -803,7 +803,7 @@ void OLSModuleDevice::usu_init()
 	throw_error(stat);
 
 	// оба программный
-	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 2);
+	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 0);
 	throw_error(stat);
 
 	//оба не код
