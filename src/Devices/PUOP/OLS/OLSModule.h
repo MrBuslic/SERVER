@@ -202,6 +202,7 @@ public:
 	QByteArray read_data_arr(int count);
 	void set_data(int _periods, const QByteArray& _mask, const QByteArray& _values);
 	void start_gen();
+	void reset_ols();
 	/**
 	*	\brief Выдача данных через ОЛС
 	*	\param Chan_group - структура содержащая как массив данных, так и массив масок
