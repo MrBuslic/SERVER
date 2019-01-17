@@ -561,6 +561,7 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 
 				if (mt_data.size() < bytes_in_str)
 				{
+					frame_mutex.unlock();
 					turn_off();
 					return;
 				}
