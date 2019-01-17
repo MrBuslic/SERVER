@@ -377,6 +377,7 @@ void FrameThread::run()
 	{
 		int j = -1;
 		int string_count;
+		on = true;
 		while(on)
 		{
 			frame_mutex.lock();
@@ -494,6 +495,7 @@ void FRAMEModule::new_mt_data(QByteArray new_data)
 {
 	try
 	{
+		running = false;
 		int tmp_size = frame_thread->new_mt_data(new_data);
 		if (!frame_thread->isRunning() && (tmp_size > 10000))
 		{
@@ -513,10 +515,11 @@ void FRAMEModule::new_mt_data(QByteArray new_data)
 
 			frame_thread->set_ols(0, dev_map[0]);
 			frame_thread->set_ols(1, dev_map[1]);
-
+			OLSModuleDevice::string_end = false;
 			set_mt_flag(true);
 			frame_thread->start();
 			frame_thread->turn_on();
+			running = true;
 		}
 	}
 	catch (std::exception& err)
