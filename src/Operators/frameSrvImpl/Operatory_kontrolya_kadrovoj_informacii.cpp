@@ -2118,6 +2118,13 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA,
 	QDir dir(IMYA_DIR);
 	int cur_cadr = 1;	//i-ый кадр
 	int end_kadr = START_KADR + KOLICHESTVO_KADROV;	// Последний кадр для контроля
+	//1 + 199 1+200
+	if (end_kadr > dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files).size() + 1)
+	{
+		toProtocol(QString("Ошибка: не хватает кадров для анализа"));
+		return LOGIC_ERROR;
+	}
+
 	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"),
 		QDir::NoDotAndDotDot | QDir::Files)
 		)
