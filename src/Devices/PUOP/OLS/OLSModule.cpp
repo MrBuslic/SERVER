@@ -793,11 +793,8 @@ void OLSModuleDevice::usu_init()
 	//throw_error(stat);
 
 	//регистрация внешний фронт авто ...
-	stat = unols_synhro_gener(handler, REGISTER | GENERATOR, UNOLS_EXT_GEN, UNOLS_SREZ, 0, 0);
+	stat = unols_synhro_gener(handler, REGISTER | GENERATOR, UNOLS_EXT_GEN, UNOLS_FRONT, 0, 0);
 	throw_error(stat);
-
-	////REMOVE
-	set_ols_freq_ext(1.0 / 10000000);
 
 	stat = unols_set_synhro_mode(handler, UNOLS_MODE_SYNCH);
 	throw_error(stat);
