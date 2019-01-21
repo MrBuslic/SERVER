@@ -633,7 +633,6 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		vvk->config_u(); //ВВК Ix/-Ux ->SUM  & +Ux ->EI
 		is4->prepare_for_u(2); // ИС4 с границами -100 +100
 
-		vvk->switch_chan_off(SUM,"13,14,101,102,110");
 		vvk->switch_chan_on(EI,101);
 		vvk->switch_chan_on(SUM,102);
 		Sleep(1000);
@@ -646,8 +645,9 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 			toLog(QString("Контроль сопротивлений утечки: Напряжение БС равно %1В").arg(Ubs, 0, 'g', 6));
 	
 		vvk->switch_chan_off(SUM,102);
-		vvk->switch_chan_on(SUM,"13,110");
-		vvk->switch_chan_on(EI,14);
+		vvk->switch_chan_on(SUM,110);
+		vvk->switch_chan_on(SUM, meas_r_a);
+		vvk->switch_chan_on(EI, meas_r_b);
 		Sleep(3000);
 		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
 		// уже не ждём ;)
@@ -710,7 +710,8 @@ void ResistUIKsoi_thread::run()
 	SettingsManager m_config("Cometa", "СПО МКПА МЦА");
 	puop_minus = m_config.GetFloat("puop_minus", 10e9);
 	puop_plus = m_config.GetFloat("puop_plus", 10e9);
-	
+	meas_r_a = m_config.GetFloat("meas_r_a", 13);
+	meas_r_b = m_config.GetFloat("meas_r_b", 14);
 	running = true;
 	while(running)
 	{
