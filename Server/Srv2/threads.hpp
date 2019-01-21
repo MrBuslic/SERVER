@@ -106,6 +106,9 @@ private:
 	VVKModuleDevice* vvk;
 	bool running;
 	bool measuring_flag;
+
+	int meas_r_a;
+	int meas_r_b;
 signals:
 	void toProtocol(QString msg);
 	void toLog(QString msg);
