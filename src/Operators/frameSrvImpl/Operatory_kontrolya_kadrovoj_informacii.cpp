@@ -3329,8 +3329,8 @@ int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QStr
 		if (pict_data == nullptr)
 			LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
 
-		Spectrum s1(QString("%1/fft_%2.bin").arg(IMYA_DIR1).arg(pict_data->name));
-		Spectrum s2(QString("%1/fft_%2.bin").arg(IMYA_DIR2).arg(pict_data->name));
+		Spectrum s1(QString("%1/fft_%2_0.bin").arg(IMYA_DIR1).arg(pict_data->name));
+		Spectrum s2(QString("%1/fft_%2_0.bin").arg(IMYA_DIR2).arg(pict_data->name));
 
 		const double FREQ_EPSILON = 1E-3;
 		if (std::abs(s1.getResolution() - s2.getResolution()) > FREQ_EPSILON)
