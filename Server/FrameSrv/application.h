@@ -318,9 +318,11 @@ public slots:
 	int VYVESTI_VCH(QString SOOBSHHENIE);
 	int KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON, QVariantList TIP_INF1, QVariantList ETALON1, int CHBN);
 	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
+	int PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, QString IMYA_VYX_DIR);
 	int POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS);
 	int SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL);
-	int PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, QString IMYA_VYX_DIR);
+	int POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS, int N_KADR_SERIYA);
+	int SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IMYA_DIR_EKSPERIMENT, QString REZHIM, double MIN_CHAST, double MAKS_CHAST, double N_SIGMA);
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI);
@@ -427,6 +429,7 @@ private:
 	bool compare_UFK_VCH(const QVariantList& mkoData_full, const QMap<WORD, WORD>& vchData, \
 									const ProcessFrameInf& pfi, int arrID);
 	void GetVideoFromFile(QString fname, QLinkedList<VideoCadrInfo*>& vect);
+	QStringList getMatchingFilenames(const QString& in_dir, const QString& name_mask);
 
 	/*typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
 	COUNTER_MAP m_counters;*/

@@ -1272,6 +1272,20 @@ int RPC_comappFrame_SLOT_Object::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_
 	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished SRAVN_SI_BKOI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_comappFrame_SLOT_Object::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, QString IMYA_VYX_DIR)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(IMYA_VX_FAIL);
+	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(IMYA_VYX_DIR);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call PREOBRAZ_KIA_BAO_V_KU10 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("PREOBRAZ_KIA_BAO_V_KU10(QString, QString, QString)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished PREOBRAZ_KIA_BAO_V_KU10 %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comappFrame_SLOT_Object::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS)
 {
 	if(!connected) return 1;
@@ -1305,18 +1319,38 @@ int RPC_comappFrame_SLOT_Object::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString 
 	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished SRAVN_SPEKTR_SI_BAO %1").arg(tmp_ret_params));
 	return res.toInt();
 }
-int RPC_comappFrame_SLOT_Object::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, QString IMYA_VYX_DIR)
+int RPC_comappFrame_SLOT_Object::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS, int N_KADR_SERIYA)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
 	QString tmp_ret_params;
-	tmp_list << QVariant(IMYA_VX_FAIL);
+	tmp_list << QVariant(IMYA_DIR);
 	tmp_list << QVariant(REZHIM);
-	tmp_list << QVariant(IMYA_VYX_DIR);
-	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call PREOBRAZ_KIA_BAO_V_KU10 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
-	dynamic_call("PREOBRAZ_KIA_BAO_V_KU10(QString, QString, QString)", tmp_list);
+	tmp_list << QVariant(IMYA_FAJLA_GAS);
+	tmp_list << QVariant(N_STR);
+	tmp_list << QVariant(N_OTS);
+	tmp_list << QVariant(N_KADR_SERIYA);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call POSTR_SPEKTR_SI_BAO_ETALON %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("POSTR_SPEKTR_SI_BAO_ETALON(QString, QString, QString, int, int, int)", tmp_list);
 	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
-	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished PREOBRAZ_KIA_BAO_V_KU10 %1").arg(tmp_ret_params));
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished POSTR_SPEKTR_SI_BAO_ETALON %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_comappFrame_SLOT_Object::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IMYA_DIR_EKSPERIMENT, QString REZHIM, double MIN_CHAST, double MAKS_CHAST, double N_SIGMA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(IMYA_DIR_ETALON);
+	tmp_list << QVariant(IMYA_DIR_EKSPERIMENT);
+	tmp_list << QVariant(REZHIM);
+	tmp_list << QVariant(MIN_CHAST);
+	tmp_list << QVariant(MAKS_CHAST);
+	tmp_list << QVariant(N_SIGMA);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call SRAVN_SPEKTR_SI_BAO_ETALON %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("SRAVN_SPEKTR_SI_BAO_ETALON(QString, QString, QString, double, double, double)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished SRAVN_SPEKTR_SI_BAO_ETALON %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_comappFrame_SLOT_Object::KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1)

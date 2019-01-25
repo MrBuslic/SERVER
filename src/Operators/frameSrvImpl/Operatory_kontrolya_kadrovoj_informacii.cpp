@@ -3161,7 +3161,7 @@ std::vector<double> get_magnitudes(fftw::Value_array& src, uint32_t num_freq = 0
 }
 
 
-int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS)
+int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS, int N_KADR_SERIYA)
 {
 	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZHIM) };
 	if (pict_data == nullptr)
@@ -3175,15 +3175,11 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 		LOG_AND_RETURN(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR), LOGIC_ERROR);
 
 	const QString FRAME_NAME_MASK = "*.q10";
+	
+	QStringList frames_to_process = getMatchingFilenames(IMYA_DIR, FRAME_NAME_MASK);
+	if (frames_to_process.empty())
+		LOG_AND_RETURN("Ошибка: не найдены кадры для обработки", LOGIC_ERROR);
 
-	toProtocol("Вычисление СКО и МО");
-	FrameSeriesMath math{ IMYA_DIR, FRAME_NAME_MASK, pict_data };
-	const QStringList& files = math.get_files();
-	const qint32 n_files = math.n_files();
-	toProtocol(QString("Обработано файлов: %1").arg(n_files));
-
-	auto TMP_SRED = math.get_avg();
-	auto TMP_SKO = math.get_sd();
 
 	// Вычисляем маску пикселей, которые можно брать для анализа
 	// Грузим гасящий, если есть
@@ -3199,19 +3195,8 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	if (!res)
 		toProtocol(QString("Применение масок: %1").arg(err_list.join(', ')));
 
-	// Выбрасываем пиксели с 0 СКО
-	quint64 nDead = 0;
-	if (!BKOIMath::applySDToMask(TMP_SKO, mask, &nDead))
-		LOG_AND_RETURN("Ошибка расчёта маски по СКО пикселей!", LOGIC_ERROR);
-	toProtocol(QString("Исключено пикселей с 0 СКО: %1").arg(nDead));
 
-	// Проверяем, что нам хватит данных для набора запрошенного числа пикселей
-	int count_mark = std::count(mask.begin() + N_STR * pict_data->string_length, mask.end(), 0);
-	if (count_mark < N_OTS)
-		LOG_AND_RETURN("Недостаточно эффективных пикселей. Измените номер строки или число отсчетов.", LOGIC_ERROR);
-
-	int out_N = N_OTS / 2;
-
+	// Инициализация ФФТ
 	fftw::Value_array in{ N_OTS }, out{ N_OTS };
 	static const char WISDOM_CACHE[] = "fftwisdom.bin";
 
@@ -3226,73 +3211,111 @@ int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString 
 	toProtocol("План FFT создан");
 
 
+	// Параметры для расчёта спектра
 	static const double fT_cadr = 4.104;
 	const double fFs = 2 * pict_data->n_pix / fT_cadr;
 	const double fTpix = 1 / fFs;
 	const double f_step = fFs / 2 / N_OTS; // !!!! 
-
-	Spectrum spc(out_N, f_step);
-	const qreal* p_avg_data = TMP_SRED.data();
-#pragma omp parallel for
-	for (int i = 0; i < n_files; ++i)
-	{
-		const QString& tmp_fname = files.at(i);
-
-		std::vector<double> synth_str;
-		synth_str.resize(N_OTS);
-
-		Q10File frame{ tmp_fname, pict_data };
-		if (!frame.open(false))
-		{
-			toProtocol(QString("Кадр %1: ошибка чтения!").arg(tmp_fname));
-			continue;
-		}
-		else
-			toProtocol(QString("Кадр %1: обработка...").arg(tmp_fname));
-
-		for (int subframe_idx = 0; subframe_idx < frame.get_n_subframes(); subframe_idx++)
-		{
-			int synth_ind = 0;
-			Q10File::DataElement* subframe_data = frame.get_subframe_data_ptr(subframe_idx);
-			for (int pix_idx = N_STR * pict_data->string_length; (pix_idx < pict_data->n_pix) && (synth_ind < N_OTS); pix_idx++)
-			{
-				if (!mask[pix_idx])
-					synth_str[synth_ind++] = p_avg_data[pix_idx] - static_cast<double>(subframe_data[pix_idx]);
-			}
-
-			///////////////////////////// FFT
-#pragma omp critical
-			{
-				fill_data(synth_str, in);
-				plan.execute();
-				out.normalize();
-				auto res = get_magnitudes(out, out_N);
-				spc.add_partial(res);
-			}
-		}
-	}
-
-	spc.normalize();
-
-	QString bin_spectrum = QString("%1/fft_%2.bin").arg(IMYA_DIR).arg(pict_data->name);
-	QString csv_spectrum = QString("%1/fft_%2.csv").arg(IMYA_DIR).arg(pict_data->name);
+	int out_N = N_OTS / 2;
 
 	bool save_ok = true;
-	if (!spc.save(bin_spectrum))
-	{
-		toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(bin_spectrum));
-		save_ok = false;
-	}
-	else
-		toProtocol(QString("Данные спектра сохранёны в файл '%1'").arg(bin_spectrum));
 
-	if (!spc.saveCsv(csv_spectrum))
+
+	// Цикл по мини-сериям кадров
+	int block_idx = 0, block_stride = (N_KADR_SERIYA > 0) ? N_KADR_SERIYA : frames_to_process.size();
+	for (QStringList frames_batch = frames_to_process.mid(block_idx, block_stride); !frames_batch.empty(); 
+		block_idx += block_stride, frames_batch = frames_to_process.mid(block_idx, block_stride))
 	{
-		toProtocol(QString("Ошибка сохранения данных спектра в файл %1!").arg(csv_spectrum));
-		save_ok = false;
+		if (frames_batch.empty() || frames_batch.size() != block_stride)
+			break;
+
+		toProtocol("Вычисление СКО и МО");
+		FrameSeriesMath math{ frames_batch, pict_data };
+		const QStringList& files = math.get_files();
+		const qint32 n_files = math.n_files();
+		toProtocol(QString("Обработано файлов: %1").arg(n_files));
+
+		auto TMP_SRED = math.get_avg();
+		auto TMP_SKO = math.get_sd();
+
+		// Выбрасываем пиксели с 0 СКО
+		quint64 nDead = 0;
+		if (!BKOIMath::applySDToMask(TMP_SKO, mask, &nDead))
+			LOG_AND_RETURN("Ошибка расчёта маски по СКО пикселей!", LOGIC_ERROR);
+		toProtocol(QString("Исключено пикселей с 0 СКО: %1").arg(nDead));
+
+		// Проверяем, что нам хватит данных для набора запрошенного числа пикселей
+		int count_mark = std::count(mask.begin() + N_STR * pict_data->string_length, mask.end(), 0);
+		if (count_mark < N_OTS)
+			LOG_AND_RETURN("Недостаточно эффективных пикселей. Измените номер строки или число отсчетов.", LOGIC_ERROR);
+
+		Spectrum spc(out_N, f_step);
+		const qreal* p_avg_data = TMP_SRED.data();
+#pragma omp parallel for
+		for (int i = 0; i < n_files; ++i)
+		{
+			const QString& tmp_fname = files.at(i);
+
+			std::vector<double> synth_str;
+			synth_str.resize(N_OTS);
+
+			Q10File frame{ tmp_fname, pict_data };
+			if (!frame.open(false))
+			{
+				toProtocol(QString("Кадр %1: ошибка чтения!").arg(tmp_fname));
+				continue;
+			}
+			else
+				toProtocol(QString("Кадр %1: обработка...").arg(tmp_fname));
+
+			for (int subframe_idx = 0; subframe_idx < frame.get_n_subframes(); subframe_idx++)
+			{
+				int synth_ind = 0;
+				Q10File::DataElement* subframe_data = frame.get_subframe_data_ptr(subframe_idx);
+				for (int pix_idx = N_STR * pict_data->string_length; (pix_idx < pict_data->n_pix) && (synth_ind < N_OTS); pix_idx++)
+				{
+					if (!mask[pix_idx])
+						synth_str[synth_ind++] = p_avg_data[pix_idx] - static_cast<double>(subframe_data[pix_idx]);
+				}
+
+				///////////////////////////// FFT
+#pragma omp critical
+				{
+					fill_data(synth_str, in);
+					plan.execute();
+					out.normalize();
+					auto res = get_magnitudes(out, out_N);
+					spc.add_partial(res);
+				}
+			}
+		}
+
+		spc.normalize();
+
+		QString bin_spectrum = QString("%1/fft_%2_%3.bin").arg(IMYA_DIR).arg(pict_data->name).arg(block_idx / block_stride);
+		QString csv_spectrum = QString("%1/fft_%2_%3.csv").arg(IMYA_DIR).arg(pict_data->name).arg(block_idx / block_stride); // math.get_series_suffix()
+
+		if (!spc.save(bin_spectrum))
+		{
+			toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(bin_spectrum));
+			save_ok = false;
+		}
+		else
+			toProtocol(QString("Данные спектра сохранёны в файл '%1'").arg(bin_spectrum));
+
+		if (!spc.saveCsv(csv_spectrum))
+		{
+			toProtocol(QString("Ошибка сохранения данных спектра в файл %1!").arg(csv_spectrum));
+			save_ok = false;
+		}
+		else
+			toProtocol(QString("Csv-данные спектра сохранены в файл '%1'").arg(csv_spectrum));
+
 	}
-	else
-		toProtocol(QString("Csv-данные спектра сохранены в файл '%1'").arg(csv_spectrum));
+
+	int skipped_frames = frames_to_process.size() - block_idx;
+	if (skipped_frames)
+		toProtocol(QString("ВНИМАНИЕ: не вместилось в полную подсерию и пропущено кадров из обработки: %1 шт.").arg(skipped_frames));
 
 	return save_ok ? SUCCESS : LOGIC_ERROR;
 }
@@ -3310,7 +3333,7 @@ int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QStr
 		Spectrum s2(QString("%1/fft_%2.bin").arg(IMYA_DIR2).arg(pict_data->name));
 
 		const double FREQ_EPSILON = 1E-3;
-		if (std::abs(s1.get_resolution() - s2.get_resolution()) > FREQ_EPSILON)
+		if (std::abs(s1.getResolution() - s2.getResolution()) > FREQ_EPSILON)
 			throw std::exception("У спектров различается шаг частоты!");
 
 		if (s1.get().size() != s2.get().size())
@@ -3320,8 +3343,8 @@ int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QStr
 		toProtocol(QString("Спектральная мощность в полосе (%1÷%2) Гц: серия 1 = %3, серия 2 = %4")\
 			.arg(MIN_CHAST, 0, 'g', 5)\
 			.arg(MAX_CHAST, 0, 'g', 5)\
-			.arg(s1_power, 0, 'f', 10)\
-			.arg(s2_power, 0, 'f', 10));
+			.arg(s1_power, 0, 'f', 6)\
+			.arg(s2_power, 0, 'f', 6));
 
 		double power_diff = std::abs((s1_power - s2_power) / s1_power * 100.);
 		toProtocol(QString("Разница мощности: %1%").arg(power_diff, 0, 'g', 3));
@@ -3331,4 +3354,68 @@ int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QStr
 	{
 		LOG_AND_RETURN(QString("Ошибка обработки спектра: %1").arg(e.what()), LOGIC_ERROR);
 	}
+}
+
+int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS)
+{
+	return POSTR_SPEKTR_SI_BAO_ETALON(IMYA_DIR, REZHIM, IMYA_FAJLA_GAS, N_STR, N_OTS, -1);
+}
+
+int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IMYA_DIR_EKSPERIMENT, QString REZHIM, double MIN_CHAST, double MAKS_CHAST, double N_SIGMA)
+{
+	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZHIM) };
+	if (pict_data == nullptr)
+		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
+
+	const QString SPECTRUM_NAME_MASK = QString("fft_%1_*.bin").arg(pict_data->name);
+
+	QStringList et_spectrums = getMatchingFilenames(IMYA_DIR_ETALON, SPECTRUM_NAME_MASK);
+	if (et_spectrums.empty())
+		LOG_AND_RETURN("Ошибка: не найдены файлы спектра для эталонной серии", LOGIC_ERROR);
+
+	toProtocol(QString("Обнаружено %1 файлов спектра для эталонной серии").arg(et_spectrums.size()));
+
+	Spectrum s_experimental(QString("%1/fft_%2_0.bin").arg(IMYA_DIR_EKSPERIMENT).arg(pict_data->name));
+	double exp_power{ s_experimental.getPower(MIN_CHAST, MAKS_CHAST) };
+	double exp_res{ s_experimental.getResolution() };
+
+	double avg_et = 0.0, sd_et = 0.0;
+	for (const QString& et_spectrum : et_spectrums)
+	{
+		toProtocol(QString("Обработка спектра %1 эталонной серии").arg(et_spectrum));
+
+		Spectrum s_etal(et_spectrum);
+
+		const double FREQ_EPSILON = 1E-3;
+		if (std::abs(s_etal.getResolution() - exp_res) > FREQ_EPSILON)
+			throw std::exception("У спектров различается шаг частоты!");
+
+		double et_power{ s_etal.getPower(MIN_CHAST, MAKS_CHAST) };
+		toProtocol(QString("Спектральная мощность фрагмента эталонной серии = %3").arg(et_power, 0, 'f', 6));
+
+		avg_et += et_power;
+		sd_et += et_power * et_power;
+	}
+
+	int n_spectrums = et_spectrums.count();
+
+	avg_et /= static_cast<double>(n_spectrums);
+	sd_et = std::sqrt(static_cast<double>(sd_et - avg_et * avg_et * n_spectrums) / static_cast<double>(n_spectrums - 1));
+
+	toProtocol(QString("Спектральная мощность эталонной серии в диапазоне (%1÷%2) Гц: МО = %3, СКО = %4")\
+		.arg(MIN_CHAST, 0, 'g', 5)\
+		.arg(MAKS_CHAST, 0, 'g', 5)\
+		.arg(avg_et, 0, 'f', 6)\
+		.arg(sd_et, 0, 'f', 6));
+
+	toProtocol(QString("Спектральная мощность экспериментальной серии в диапазоне (%1÷%2) Гц = %3")\
+		.arg(MIN_CHAST, 0, 'g', 5)\
+		.arg(MAKS_CHAST, 0, 'g', 5)\
+		.arg(exp_power, 0, 'f', 6));
+
+	double power_delta = std::abs(exp_power - avg_et);
+	double sigma_offs = power_delta / sd_et;
+	toProtocol(QString("Экспериментальная мощность в пределах %1 сигма").arg(sigma_offs, 0, 'f', 4));
+
+	return (sigma_offs < N_SIGMA)? SUCCESS : LOGIC_ERROR;
 }
