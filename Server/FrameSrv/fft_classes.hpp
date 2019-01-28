@@ -46,7 +46,7 @@ public:
 		if ((f_max <= f_min) || (f_min < 0))
 			throw std::exception("Некорректные значения частот!");
 
-		int freq_idx_min{ static_cast<int>(f_min / get_resolution()) }, freq_idx_max{ static_cast<int>(f_max / get_resolution()) };
+		int freq_idx_min{ static_cast<int>(f_min / getResolution()) }, freq_idx_max{ static_cast<int>(f_max / getResolution()) };
 
 		if (freq_idx_max > get().size())
 			throw std::exception("Частота за пределами спектра!");
@@ -120,7 +120,7 @@ public:
 		return res_str;
 	}
 
-	double get_resolution() const
+	double getResolution() const
 	{
 		return freq_step;
 	}
@@ -271,7 +271,7 @@ public:
 	{
 		QDir vx_dir(path);
 		QString in_path = vx_dir.absolutePath() + "/";
-		files = vx_dir.entryList(QStringList() << pattern, QDir::NoDotAndDotDot | QDir::Files);
+		files = vx_dir.entryList(QStringList() << pattern, QDir::NoDotAndDotDot | QDir::Files, QDir::Type | QDir::Name | QDir::IgnoreCase);
 		if (files.empty())
 			return;
 
@@ -287,6 +287,12 @@ public:
 		files = fnames;
 		if (files.empty())
 			return;
+
+		// TODO: use better hash
+		QString crc_key_str = files.join(QChar(';'));
+		QByteArray crc_key_bytes = crc_key_str.toLocal8Bit();
+		quint16 crc = qChecksum(crc_key_bytes.data(), crc_key_bytes.length());
+		series_suffix = QString::number(crc, 16);
 
 		QString in_path = QFileInfo(files[0]).absoluteDir().absolutePath() + "/";
 		init_cache_fns(in_path);
@@ -313,11 +319,16 @@ public:
 		return avg_frame;
 	}
 
-protected:
-	void init_cache_fns(QString dir_path)
+	QString get_series_suffix()
 	{
-		avg_cache_fn = QString("%1/frame_avg_%2.cache").arg(dir_path).arg(pic_mode->name);
-		sd_cache_fn = QString("%1/frame_sd_%2.cache").arg(dir_path).arg(pic_mode->name);
+		return series_suffix;
+	}
+
+protected:
+	void init_cache_fns(const QString& dir_path)
+	{
+		avg_cache_fn = QString("%1/frame_avg_%2_%3.cache").arg(dir_path).arg(pic_mode->name).arg(series_suffix);
+		sd_cache_fn = QString("%1/frame_sd_%2_%3.cache").arg(dir_path).arg(pic_mode->name).arg(series_suffix);
 	}
 
 	void process()
@@ -347,6 +358,9 @@ protected:
 			Q10File frame{ fname, pic_mode };
 			if (!frame.open(false))
 				throw std::logic_error("Ошибка чтения кадра!");
+
+			if (!frame.is_open())
+				return;
 
 			for (int i_subframe = 0; i_subframe < frame.get_n_subframes(); i_subframe++)
 			{
@@ -413,6 +427,7 @@ protected:
 	}
 
 	QStringList files;
+	QString series_suffix;
 	FrameData sd_frame, avg_frame;
 	std::unique_ptr<CachingStorage>	p_sd_cache, p_avg_cache;
 	QString sd_cache_fn, avg_cache_fn;

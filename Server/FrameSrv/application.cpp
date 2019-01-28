@@ -592,6 +592,21 @@ bool MApplication::compare_UFK_VCH(const QVariantList& ufkData, const QMap<WORD,
 	return (retFlag &= compare_res.isEmpty());
 }
 
+
+QStringList MApplication::getMatchingFilenames(const QString& in_dir, const QString& name_mask)
+{
+	QDir vx_dir(in_dir);
+	QString in_path = vx_dir.absolutePath() + "/";
+	QStringList files = vx_dir.entryList(QStringList() << name_mask, QDir::NoDotAndDotDot | QDir::Files, QDir::Type | QDir::Name | QDir::IgnoreCase);
+	if (files.empty())
+		return files;
+
+	for (QString& fn : files)
+		fn.prepend(in_path);
+
+	return files;
+}
+
 bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantList& ufkData)
 {
 	bool retFlag = true;
