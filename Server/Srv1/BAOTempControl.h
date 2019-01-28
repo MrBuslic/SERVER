@@ -26,6 +26,13 @@ private:
 	double dt2;
 	double dt7;
 	double dt8;
+	double dt3;
+	double dt4;
+	double dt5;
+	double dt6;
+	double dt9;
+	double dt11;
+	double dt12;
 
 	bool on;
 	QSemaphore* sem;

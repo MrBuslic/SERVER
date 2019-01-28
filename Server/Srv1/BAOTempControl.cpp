@@ -34,6 +34,13 @@ void BAOTempControlThread::init()
 	dt2 = 0;
 	dt7 = 0;
 	dt8 = 0;
+	dt3 = 0;
+	dt4 = 0;
+	dt5 = 0;
+	dt6 = 0;
+	dt9 = 0;
+	dt11 = 0;
+	dt12 = 0;
 }
 
 bool BAOTempControlThread::check_blk()
@@ -148,7 +155,7 @@ bool BAOTempControlThread::vkl_sku()
 
 bool BAOTempControlThread::getTermRezPri()
 {
-	if (SUCCESS != parent->read_ab(17, 10, 10, res))
+	if (SUCCESS != parent->read_ab(17, 10, 31, res))
 		return false;
 	if (res.length() < 10)
 	{
@@ -157,15 +164,22 @@ bool BAOTempControlThread::getTermRezPri()
 	}
 	dt1 = static_cast<double>(res.at(0).toInt() & 0x07FF);
 	dt2 = static_cast<double>(res.at(1).toInt() & 0x07FF);
+	dt3 = static_cast<double>(res.at(2).toInt() & 0x07FF);
+	dt4 = static_cast<double>(res.at(3).toInt() & 0x07FF);
+	dt5 = static_cast<double>(res.at(4).toInt() & 0x07FF);
+	dt6 = static_cast<double>(res.at(5).toInt() & 0x07FF);
 	dt7 = static_cast<double>(res.at(6).toInt() & 0x07FF);
 	dt8 = static_cast<double>(res.at(7).toInt() & 0x07FF);
+	dt9 = static_cast<double>(res.at(8).toInt() & 0x07FF);
+	dt11 = static_cast<double>(res.at(9).toInt() & 0x07FF);
+	dt12 = static_cast<double>(res.at(10).toInt() & 0x07FF);
 	calculateTemp(0.5);
 	return true;
 }
 
 bool BAOTempControlThread::getTermOsnPri()
 {
-	if (SUCCESS != parent->read_ab(17, 1, 10, res))
+	if (SUCCESS != parent->read_ab(17, 1, 31, res))
 		return false;
 	if (res.length() < 10)
 	{
@@ -174,15 +188,22 @@ bool BAOTempControlThread::getTermOsnPri()
 	}
 	dt1 = static_cast<double>(res.at(1).toInt() & 0x07FF);
 	dt2 = static_cast<double>(res.at(2).toInt() & 0x07FF);
+	dt3 = static_cast<double>(res.at(3).toInt() & 0x07FF);
+	dt4 = static_cast<double>(res.at(4).toInt() & 0x07FF);
+	dt5 = static_cast<double>(res.at(5).toInt() & 0x07FF);
+	dt6 = static_cast<double>(res.at(6).toInt() & 0x07FF);
 	dt7 = static_cast<double>(res.at(7).toInt() & 0x07FF);
 	dt8 = static_cast<double>(res.at(8).toInt() & 0x07FF);
+	dt9 = static_cast<double>(res.at(9).toInt() & 0x07FF);
+	dt11 = static_cast<double>(res.at(10).toInt() & 0x07FF);
+	dt12 = static_cast<double>(res.at(11).toInt() & 0x07FF);
 	calculateTemp(0.25);
 	return true;
 }
 
 bool BAOTempControlThread::getTermRez400()
 {
-	if (parent->read_ab(17, 5, 8, res))
+	if (parent->read_ab(17, 5, 31, res))
 		return false;
 	if (res.length() < 8)
 	{
@@ -191,15 +212,20 @@ bool BAOTempControlThread::getTermRez400()
 	}
 	dt1 = static_cast<double>(res.at(1).toInt() & 0x07FF);
 	dt2 = static_cast<double>(res.at(2).toInt() & 0x07FF);
+	dt3 = static_cast<double>(res.at(3).toInt() & 0x07FF);
+	dt4 = static_cast<double>(res.at(4).toInt() & 0x07FF);
+	dt5 = static_cast<double>(res.at(5).toInt() & 0x07FF);
 	dt7 = static_cast<double>(res.at(6).toInt() & 0x07FF);
 	dt8 = static_cast<double>(res.at(7).toInt() & 0x07FF);
+	dt9 = static_cast<double>(res.at(8).toInt() & 0x07FF);
+	dt12 = static_cast<double>(res.at(9).toInt() & 0x07FF);
 	calculateTemp(0.25);
 	return true;
 }
 
 bool BAOTempControlThread::getTermOsn400()
 {
-	if (parent->read_ab(17, 1, 8, res))
+	if (parent->read_ab(17, 1, 31, res))
 		return false;
 	if (res.length() < 8)
 	{
@@ -208,8 +234,13 @@ bool BAOTempControlThread::getTermOsn400()
 	}
 	dt1 = static_cast<double>(res.at(1).toInt() & 0x07FF);
 	dt2 = static_cast<double>(res.at(2).toInt() & 0x07FF);
+	dt3 = static_cast<double>(res.at(3).toInt() & 0x07FF);
+	dt4 = static_cast<double>(res.at(4).toInt() & 0x07FF);
+	dt5 = static_cast<double>(res.at(5).toInt() & 0x07FF);
 	dt7 = static_cast<double>(res.at(6).toInt() & 0x07FF);
 	dt8 = static_cast<double>(res.at(7).toInt() & 0x07FF);
+	dt9 = static_cast<double>(res.at(8).toInt() & 0x07FF);
+	dt12 = static_cast<double>(res.at(9).toInt() & 0x07FF);
 	calculateTemp(0.25);
 	return true;
 }
@@ -218,34 +249,84 @@ void BAOTempControlThread::calculateTemp(double cmr)
 {
 	dt1 = dt1 * cmr;
 	dt2 = dt2 * cmr;
+	dt3 = dt3 * cmr;
+	dt4 = dt4 * cmr;
+	dt5 = dt5 * cmr;
+	dt6 = dt6 * cmr;
 	dt7 = dt7 * cmr;
 	dt8 = dt8 * cmr;
+	dt9 = dt9 * cmr;
+	dt11 = dt11 * cmr;
+	dt12 = dt12 * cmr;
 }
 
 void BAOTempControlThread::checkTerm()
 {
-	if ((dt1 < 81.0f) || (dt1 > 85.0f))
+	switch (type)
 	{
-		emit toProtocol("Ошибка температуры основного уровня (ДТ1СГО)");
-	}
-	emit toProtocol(QString("ДТ1СГО = %1").arg(dt1));
-	if ((dt2 < 81.0f) || (dt2 > 85.0f))
+	case TYPE::BAOPRI:
 	{
-		emit toProtocol("Ошибка температуры основного уровня (ДТ2СГО)");
-	}
-	emit toProtocol(QString("ДТ2СГО = %1").arg(dt2));
+		if ((dt1 < 81.0f) || (dt1 > 85.0f))
+		{
+			emit toProtocol("Ошибка температуры основного уровня (ДТ1СГО)");
+	    }
+		emit toProtocol(QString("ДТ1СГО = %1").arg(dt1));
+		if ((dt2 < 81.0f) || (dt2 > 85.0f))
+		{
+			emit toProtocol("Ошибка температуры основного уровня (ДТ2СГО)");
+		}
+		emit toProtocol(QString("ДТ2СГО = %1").arg(dt2));
+		if ((dt7 < 180.0f) || (dt7 > 215.0f))
+		{
+			emit toProtocol("Ошибка температуры охранного уровня (ДТ7СГО)");
+		}
+		emit toProtocol(QString("ДТ7СГО = %1").arg(dt7));
 
-	if ((dt7 < 180.0f) || (dt7 > 215.0f))
-	{
-		emit toProtocol("Ошибка температуры охранного уровня (ДТ7СГО)");
-	}
-	emit toProtocol(QString("ДТ7СГО = %1").arg(dt7));
+		if ((dt8 < 180.0f) || (dt8 > 215.0f))
+		{
+			emit toProtocol("Ошибка температуры охранного уровня (ДТ8СГО)");
+		}
+		emit toProtocol(QString("ДТ8СГО = %1").arg(dt8));
 
-	if ((dt8 < 180.0f) || (dt8 > 215.0f))
-	{
-		emit toProtocol("Ошибка температуры охранного уровня (ДТ8СГО)");
+		emit toProtocol(QString("ДТ3СГО = %1").arg(dt3));
+		emit toProtocol(QString("ДТ4СГО = %1").arg(dt4));
+		emit toProtocol(QString("ДТ5СГО = %1").arg(dt5));
+		emit toProtocol(QString("ДТ6СГО = %1").arg(dt6));
+		emit toProtocol(QString("ДТ9СГО = %1").arg(dt9));
+		emit toProtocol(QString("ДТ11СГО = %1").arg(dt11));
+		emit toProtocol(QString("ДТ12СГО = %1").arg(dt12));
+		break;
 	}
-	emit toProtocol(QString("ДТ8СГО = %1").arg(dt8));
+	case TYPE::BAO400:
+		if ((dt1 < 81.0f) || (dt1 > 85.0f))
+		{
+			emit toProtocol("Ошибка температуры основного уровня (ДТ1-ТМ)");
+		}
+		emit toProtocol(QString("ДТ1-ТМ = %1").arg(dt1));
+		if ((dt2 < 81.0f) || (dt2 > 85.0f))
+		{
+			emit toProtocol("Ошибка температуры основного уровня (ДТ2-ТМ)");
+		}
+		emit toProtocol(QString("ДТ2-ТМ = %1").arg(dt2));
+		if ((dt7 < 180.0f) || (dt7 > 215.0f))
+		{
+			emit toProtocol("Ошибка температуры охранного уровня (ДТ7-ТМ)");
+		}
+		emit toProtocol(QString("ДТ7-ТМ = %1").arg(dt7));
+
+		if ((dt8 < 180.0f) || (dt8 > 215.0f))
+		{
+			emit toProtocol("Ошибка температуры охранного уровня (ДТ8-ТМ)");
+		}
+		emit toProtocol(QString("ДТ8-ТМ= %1").arg(dt8));
+
+		emit toProtocol(QString("ДТ3-ТМ = %1").arg(dt3));
+		emit toProtocol(QString("ДТ4-ТМ = %1").arg(dt4));
+		emit toProtocol(QString("ДТ5-ТМ = %1").arg(dt5));
+		emit toProtocol(QString("ДТ9-ТМ = %1").arg(dt9));
+		emit toProtocol(QString("ДТ12-ТМ = %1").arg(dt12));
+		break;
+	}
 }
 
 void BAOTempControlThread::setType(int _type)

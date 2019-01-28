@@ -2500,10 +2500,16 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 
 		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : (is_fkpch ? "ФКПЧ" : "УПК")));
 		QByteArray mask = vci->mask;
-		if (is_fkpch && (PK != 0))
+		if (is_fkpch && ((PK == 0) || (PK_ET == 0)))
 		{
-			mask = vci->mask.mid((PK-1)*vci->count_number*vci->string_number, vci->count_number*vci->string_number);
+			toProtocol("Для ФКПЧ необходимо указать номер фрагмента от 1 до 8.");
+			res = OTHER_FAILURE;
+			continue;
 		}
+		//if (is_fkpch && (PK != 0))
+		//{
+		//	mask = vci->mask.mid((PK-1)*vci->count_number*vci->string_number, vci->count_number*vci->string_number);
+		//}
 		QString ret_str = "";
 		if(vci->compression)
 		{

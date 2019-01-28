@@ -57,6 +57,7 @@ int MApplication::SNYAT_ISKAZHENIYA_MKO()
 
 int MApplication::ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	tmp_handler.Apply_command("ЗАПАБ", A, P_A, SD1);
@@ -66,6 +67,7 @@ int MApplication::ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1)
 
 int MApplication::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	tmp_handler.Apply_command("ЧТАБ", A, P_A, QVariantList() << CHSD);
@@ -79,6 +81,7 @@ int MApplication::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
 
 int MApplication::VYDAT_OU_NEP(QString IMYA, int A)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	tmp_handler.Apply_command(IMYA, A, 31, QVariantList());
@@ -88,6 +91,7 @@ int MApplication::VYDAT_OU_NEP(QString IMYA, int A)
 
 int MApplication::VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	tmp_handler.ExecuteFromList(IMYA, SD1_ZNACHENIE1, false);
@@ -97,6 +101,7 @@ int MApplication::VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 
 int MApplication::VYDAT_NEP_KOM(int KS, QVariantList SD1)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	tmp_handler.Apply_command("НЕПКОМ", KS, 0, SD1);
@@ -106,6 +111,7 @@ int MApplication::VYDAT_NEP_KOM(int KS, QVariantList SD1)
 
 int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	tmp_handler.Apply_command("АБЗАПАБ", A, P_A, SD1);
@@ -115,6 +121,7 @@ int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 
 int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	tmp_handler.Apply_command("АБЧТАБ", A, P_A, QVariantList() << CHSD);
@@ -129,6 +136,7 @@ int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
 
 int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	tmp_handler.Apply_command(IMYA.insert(0, "АБ"), A, 31, QVariantList());
@@ -138,6 +146,7 @@ int MApplication::VYDAT_OU_TPO(QString IMYA, int A)
 
 int MApplication::VYDAT_TPO_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	tmp_handler.ExecuteFromList(IMYA, SD1_ZNACHENIE1, true);
@@ -147,6 +156,7 @@ int MApplication::VYDAT_TPO_SP(QString IMYA, QVariantList SD1_ZNACHENIE1)
 
 int MApplication::VYDAT_TPO_KOM(int KS, QVariantList SD1)
 {
+	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	tmp_handler.SendKsSdTPO(KS, SD1);
 
@@ -206,6 +216,7 @@ int MApplication::ZADAT_DANNYE_OS(int A, int P_A, QVariantList SDN_, int OS)
 
 int MApplication::VYDAT_DIR(QVariantList SK1, QVariantList SD1, int VREMYA)
 {
+	QMutexLocker locker(&mko_mutex);
 	if (SK1.isEmpty())
 		throw std::exception("Переданная команда пуста");
 	if (VREMYA == 0)
