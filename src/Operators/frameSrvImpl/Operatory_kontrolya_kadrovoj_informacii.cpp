@@ -2176,7 +2176,7 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA,
 				res = OTHER_ERROR;
 			}
 			else
-				foreach(BitStruct point, R1PointVector)
+				foreach(const BitStruct& point, R1PointVector)
 				{
 					if (point.kn > POROG_KANALA)
 					{

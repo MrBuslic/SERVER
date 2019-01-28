@@ -174,6 +174,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["CHBN()"] = &Socket_RPC_SLOT_Object::CHBN;
 		rpc_socket = new QTcpSocket();
 		rpc_socket->setSocketDescriptor(socketDescriptor);
+		rpc_socket->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
 		connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));
 		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
 	}
@@ -200,6 +201,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		rpc_socket = _rpc_socket;
 		connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));
 		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
+		rpc_socket->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
 	}
 
 	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
