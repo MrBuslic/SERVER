@@ -3187,7 +3187,7 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
 		LOG_AND_RETURN(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR), LOGIC_ERROR);
 
-	const QString FRAME_NAME_MASK = "*.q10";
+	const QString FRAME_NAME_MASK = QString("*frame*%1.q10").arg(pict_data->name); // "*.q10";
 	
 	QStringList frames_to_process = getMatchingFilenames(IMYA_DIR, FRAME_NAME_MASK);
 	if (frames_to_process.empty())

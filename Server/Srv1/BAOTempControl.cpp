@@ -15,7 +15,7 @@ void BAOTempControlThread::run()
 					checkTerm();
 			}
 		}
-		on = sem->tryAcquire(1, 600000);
+		on = sem->tryAcquire(1, 300000);
 	}
 	delete sem;
 }
@@ -270,31 +270,31 @@ void BAOTempControlThread::checkTerm()
 		{
 			emit toProtocol("Ошибка температуры основного уровня (ДТ1СГО)");
 	    }
-		emit toProtocol(QString("ДТ1СГО = %1").arg(dt1));
+		emit toProtocol(QString("ДТ1СГО = %1").arg(dt1 - 273.15));
 		if ((dt2 < 81.0f) || (dt2 > 85.0f))
 		{
 			emit toProtocol("Ошибка температуры основного уровня (ДТ2СГО)");
 		}
-		emit toProtocol(QString("ДТ2СГО = %1").arg(dt2));
+		emit toProtocol(QString("ДТ2СГО = %1").arg(dt2 - 273.15));
 		if ((dt7 < 180.0f) || (dt7 > 215.0f))
 		{
 			emit toProtocol("Ошибка температуры охранного уровня (ДТ7СГО)");
 		}
-		emit toProtocol(QString("ДТ7СГО = %1").arg(dt7));
+		emit toProtocol(QString("ДТ7СГО = %1").arg(dt7 - 273.15));
 
 		if ((dt8 < 180.0f) || (dt8 > 215.0f))
 		{
 			emit toProtocol("Ошибка температуры охранного уровня (ДТ8СГО)");
 		}
-		emit toProtocol(QString("ДТ8СГО = %1").arg(dt8));
+		emit toProtocol(QString("ДТ8СГО = %1").arg(dt8 - 273.15));
 
-		emit toProtocol(QString("ДТ3СГО = %1").arg(dt3));
-		emit toProtocol(QString("ДТ4СГО = %1").arg(dt4));
-		emit toProtocol(QString("ДТ5СГО = %1").arg(dt5));
-		emit toProtocol(QString("ДТ6СГО = %1").arg(dt6));
-		emit toProtocol(QString("ДТ9СГО = %1").arg(dt9));
-		emit toProtocol(QString("ДТ11СГО = %1").arg(dt11));
-		emit toProtocol(QString("ДТ12СГО = %1").arg(dt12));
+		emit toProtocol(QString("ДТ3СГО = %1").arg(dt3 - 273.15));
+		emit toProtocol(QString("ДТ4СГО = %1").arg(dt4 - 273.15));
+		emit toProtocol(QString("ДТ5СГО = %1").arg(dt5 - 273.15));
+		emit toProtocol(QString("ДТ6СГО = %1").arg(dt6 - 273.15));
+		emit toProtocol(QString("ДТ9СГО = %1").arg(dt9 - 273.15));
+		emit toProtocol(QString("ДТ11СГО = %1").arg(dt11 - 273.15));
+		emit toProtocol(QString("ДТ12СГО = %1").arg(dt12 - 273.15));
 		break;
 	}
 	case TYPE::BAO400:
@@ -302,29 +302,29 @@ void BAOTempControlThread::checkTerm()
 		{
 			emit toProtocol("Ошибка температуры основного уровня (ДТ1-ТМ)");
 		}
-		emit toProtocol(QString("ДТ1-ТМ = %1").arg(dt1));
+		emit toProtocol(QString("ДТ1-ТМ = %1").arg(dt1 - 273.15));
 		if ((dt2 < 81.0f) || (dt2 > 85.0f))
 		{
 			emit toProtocol("Ошибка температуры основного уровня (ДТ2-ТМ)");
 		}
-		emit toProtocol(QString("ДТ2-ТМ = %1").arg(dt2));
+		emit toProtocol(QString("ДТ2-ТМ = %1").arg(dt2 - 273.15));
 		if ((dt7 < 180.0f) || (dt7 > 215.0f))
 		{
 			emit toProtocol("Ошибка температуры охранного уровня (ДТ7-ТМ)");
 		}
-		emit toProtocol(QString("ДТ7-ТМ = %1").arg(dt7));
+		emit toProtocol(QString("ДТ7-ТМ = %1").arg(dt7 - 273.15));
 
 		if ((dt8 < 180.0f) || (dt8 > 215.0f))
 		{
 			emit toProtocol("Ошибка температуры охранного уровня (ДТ8-ТМ)");
 		}
-		emit toProtocol(QString("ДТ8-ТМ= %1").arg(dt8));
+		emit toProtocol(QString("ДТ8-ТМ= %1").arg(dt8 - 273.15));
 
-		emit toProtocol(QString("ДТ3-ТМ = %1").arg(dt3));
-		emit toProtocol(QString("ДТ4-ТМ = %1").arg(dt4));
-		emit toProtocol(QString("ДТ5-ТМ = %1").arg(dt5));
-		emit toProtocol(QString("ДТ9-ТМ = %1").arg(dt9));
-		emit toProtocol(QString("ДТ12-ТМ = %1").arg(dt12));
+		emit toProtocol(QString("ДТ3-ТМ = %1").arg(dt3 - 273.15));
+		emit toProtocol(QString("ДТ4-ТМ = %1").arg(dt4 - 273.15));
+		emit toProtocol(QString("ДТ5-ТМ = %1").arg(dt5 - 273.15));
+		emit toProtocol(QString("ДТ9-ТМ = %1").arg(dt9 - 273.15));
+		emit toProtocol(QString("ДТ12-ТМ = %1").arg(dt12 - 273.15));
 		break;
 	}
 }
