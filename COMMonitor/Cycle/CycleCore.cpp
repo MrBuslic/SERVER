@@ -120,7 +120,7 @@ namespace BUCycle
 		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Операция завершена: %2 (%3)")\
 			.arg(id).arg((*currentOp)->Description()).arg(opRes));
 
-		if (++currentOp == operations.end())
+		if (!noFailures || (++currentOp == operations.end()))
 		{
 			return reportResult(noFailures);
 		}
