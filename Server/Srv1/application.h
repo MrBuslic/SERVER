@@ -368,6 +368,7 @@ private:
 	int MApplication::FormKeyVal(const QVariantList& src, QVariantList* K, QVariantList* V);
 
 	int test_var;
+	QMutex mko_mutex;
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
 	 *

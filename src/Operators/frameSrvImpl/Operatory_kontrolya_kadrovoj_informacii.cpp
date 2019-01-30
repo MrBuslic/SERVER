@@ -2118,6 +2118,13 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA,
 	QDir dir(IMYA_DIR);
 	int cur_cadr = 1;	//i-ый кадр
 	int end_kadr = START_KADR + KOLICHESTVO_KADROV;	// Последний кадр для контроля
+	//1 + 199 1+200
+	if (end_kadr > dir.entryList(QStringList() << QString("*frame*.bin"), QDir::NoDotAndDotDot | QDir::Files).size() + 1)
+	{
+		toProtocol(QString("Ошибка: не хватает кадров для анализа"));
+		return LOGIC_ERROR;
+	}
+
 	foreach(QString f_name, dir.entryList(QStringList() << QString("*frame*.bin"),
 		QDir::NoDotAndDotDot | QDir::Files)
 		)
@@ -2169,7 +2176,7 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA,
 				res = OTHER_ERROR;
 			}
 			else
-				foreach(BitStruct point, R1PointVector)
+				foreach(const BitStruct& point, R1PointVector)
 				{
 					if (point.kn > POROG_KANALA)
 					{
@@ -2493,10 +2500,16 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 
 		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : (is_fkpch ? "ФКПЧ" : "УПК")));
 		QByteArray mask = vci->mask;
-		if (is_fkpch && (PK != 0))
+		if (is_fkpch && ((PK == 0) || (PK_ET == 0)))
 		{
-			mask = vci->mask.mid((PK-1)*vci->count_number*vci->string_number, vci->count_number*vci->string_number);
+			toProtocol("Для ФКПЧ необходимо указать номер фрагмента от 1 до 8.");
+			res = OTHER_FAILURE;
+			continue;
 		}
+		//if (is_fkpch && (PK != 0))
+		//{
+		//	mask = vci->mask.mid((PK-1)*vci->count_number*vci->string_number, vci->count_number*vci->string_number);
+		//}
 		QString ret_str = "";
 		if(vci->compression)
 		{
@@ -3174,7 +3187,7 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
 		LOG_AND_RETURN(QString("Ошибка: директория %1 не существует").arg(IMYA_DIR), LOGIC_ERROR);
 
-	const QString FRAME_NAME_MASK = "*.q10";
+	const QString FRAME_NAME_MASK = QString("*frame*%1.q10").arg(pict_data->name); // "*.q10";
 	
 	QStringList frames_to_process = getMatchingFilenames(IMYA_DIR, FRAME_NAME_MASK);
 	if (frames_to_process.empty())

@@ -1550,6 +1550,12 @@ int OLSModuleDevice::getFrameInfo()
 	return framenum;
 }
 
+void OLSModuleDevice::reset_ols()
+{
+	int stat = unols_reset(handler);
+	throw_error(stat);
+}
+
 
 void OLSModuleDevice::usu_config()
 {

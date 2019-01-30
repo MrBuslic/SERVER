@@ -223,6 +223,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString tim_str;
 				tmp_stream >> tim_str;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" tim_str = "+RPCSignalClass::QVariantToString(tim_str));
 				emit timeStamp(tim_str);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -241,6 +242,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString msg;
 				tmp_stream >> msg;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" msg = "+RPCSignalClass::QVariantToString(msg));
 				emit SelfTestStart(msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -256,6 +258,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString msg;
 				tmp_stream >> msg;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" msg = "+RPCSignalClass::QVariantToString(msg));
 				emit SelfTestComplete(msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -271,8 +274,10 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString message;
 				tmp_stream >> message;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
 				int accepted;
 				tmp_stream >> accepted;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" accepted = "+RPCSignalClass::QVariantToString(accepted));
 				emit QueryOption(message, accepted);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -292,6 +297,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString message;
 				tmp_stream >> message;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
 				emit toProtocols(message);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -307,6 +313,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString message;
 				tmp_stream >> message;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
 				emit toLogs(message);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -322,6 +329,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QVariantList message_list;
 				tmp_stream >> message_list;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" message_list = "+RPCSignalClass::QVariantToString(message_list));
 				emit toLogsList(message_list);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -337,10 +345,13 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString key;
 				tmp_stream >> key;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" key = "+RPCSignalClass::QVariantToString(key));
 				QString status;
 				tmp_stream >> status;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" status = "+RPCSignalClass::QVariantToString(status));
 				QString time;
 				tmp_stream >> time;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" time = "+RPCSignalClass::QVariantToString(time));
 				emit changeStatus(key, status, time);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -356,8 +367,10 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString service_name;
 				tmp_stream >> service_name;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" service_name = "+RPCSignalClass::QVariantToString(service_name));
 				int return_code;
 				tmp_stream >> return_code;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" return_code = "+RPCSignalClass::QVariantToString(return_code));
 				emit emitAskReconnect(service_name, return_code);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -377,6 +390,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QStringList addr_list;
 				tmp_stream >> addr_list;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" addr_list = "+RPCSignalClass::QVariantToString(addr_list));
 				emit client_list_updated(addr_list);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -392,10 +406,13 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString name;
 				tmp_stream >> name;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" name = "+RPCSignalClass::QVariantToString(name));
 				QVariantList args;
 				tmp_stream >> args;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" args = "+RPCSignalClass::QVariantToString(args));
 				int res;
 				tmp_stream >> res;
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" res = "+RPCSignalClass::QVariantToString(res));
 				emit emitRemoteCall(name, args, res);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -436,40 +453,46 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 void RPC_test1003srv_SLOT_Object::stopWorking()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call stopWorking");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call stopWorking %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("stopWorking()", tmp_list);
 	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished stopWorking");
 }
 bool RPC_test1003srv_SLOT_Object::is_alive()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call is_alive");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call is_alive %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("is_alive()", tmp_list);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished is_alive");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished is_alive %1").arg(tmp_ret_params));
 	return res.toBool();
 }
 void RPC_test1003srv_SLOT_Object::keepClientAlive(int& _code)
 {
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(_code);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call keepClientAlive");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call keepClientAlive %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("keepClientAlive(int&)", tmp_list);
 	_code = tmp_list.at(0).toInt();
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished keepClientAlive");
+	tmp_ret_params += " _code="+RPCSignalClass::QVariantToString(tmp_list.at(0));
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished keepClientAlive %1").arg(tmp_ret_params));
 }
 QString RPC_test1003srv_SLOT_Object::time_stamp()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call time_stamp");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call time_stamp %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("time_stamp()", tmp_list);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished time_stamp");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished time_stamp %1").arg(tmp_ret_params));
 	return res.toString();
 }
 void RPC_test1003srv_SLOT_Object::toProtocol(QString message)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(message);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call toProtocol");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call toProtocol %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("toProtocol(QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished toProtocol");
 }
@@ -477,7 +500,7 @@ void RPC_test1003srv_SLOT_Object::toLog(QString message)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(message);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call toLog");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call toLog %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("toLog(QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished toLog");
 }
@@ -486,7 +509,7 @@ void RPC_test1003srv_SLOT_Object::changeStatusFunc(QString key, QString status)
 	QVariantList tmp_list;
 	tmp_list << QVariant(key);
 	tmp_list << QVariant(status);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call changeStatusFunc");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call changeStatusFunc %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("changeStatusFunc(QString, QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished changeStatusFunc");
 }
@@ -494,7 +517,7 @@ void RPC_test1003srv_SLOT_Object::TestModules(QVariantList modules)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(modules);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call TestModules");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call TestModules %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("TestModules(QVariantList)", tmp_list);
 	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished TestModules");
 }
@@ -502,7 +525,7 @@ void RPC_test1003srv_SLOT_Object::SetDepModules(QVariantList modules)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(modules);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call SetDepModules");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call SetDepModules %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("SetDepModules(QVariantList)", tmp_list);
 	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished SetDepModules");
 }
@@ -510,14 +533,14 @@ void RPC_test1003srv_SLOT_Object::ReconfigModules(QVariantList modules)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(modules);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call ReconfigModules");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call ReconfigModules %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("ReconfigModules(QVariantList)", tmp_list);
 	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished ReconfigModules");
 }
 void RPC_test1003srv_SLOT_Object::TestAllModules()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call TestAllModules");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call TestAllModules %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("TestAllModules()", tmp_list);
 	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished TestAllModules");
 }
@@ -525,73 +548,87 @@ int RPC_test1003srv_SLOT_Object::VREMYA_TEST1003()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call VREMYA_TEST1003");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call VREMYA_TEST1003 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("VREMYA_TEST1003()", tmp_list);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished VREMYA_TEST1003");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished VREMYA_TEST1003 %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_test1003srv_SLOT_Object::SAMOKONTROL_TEST1003()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call SAMOKONTROL_TEST1003");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call SAMOKONTROL_TEST1003 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("SAMOKONTROL_TEST1003()", tmp_list);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished SAMOKONTROL_TEST1003");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished SAMOKONTROL_TEST1003 %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_test1003srv_SLOT_Object::SBROS_TEST1003()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call SBROS_TEST1003");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call SBROS_TEST1003 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("SBROS_TEST1003()", tmp_list);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished SBROS_TEST1003");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished SBROS_TEST1003 %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_test1003srv_SLOT_Object::PROGRAMMA_TEST1003(int N, QString IMYA)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(N);
 	tmp_list << QVariant(IMYA);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call PROGRAMMA_TEST1003");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call PROGRAMMA_TEST1003 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("PROGRAMMA_TEST1003(int, QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished PROGRAMMA_TEST1003");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished PROGRAMMA_TEST1003 %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_test1003srv_SLOT_Object::PUSK_TEST1003(int NOMER, int CIKL)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(NOMER);
 	tmp_list << QVariant(CIKL);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call PUSK_TEST1003");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call PUSK_TEST1003 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("PUSK_TEST1003(int, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished PUSK_TEST1003");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished PUSK_TEST1003 %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_test1003srv_SLOT_Object::STOP_TEST1003()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call STOP_TEST1003");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call STOP_TEST1003 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("STOP_TEST1003()", tmp_list);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished STOP_TEST1003");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished STOP_TEST1003 %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_test1003srv_SLOT_Object::ZAPROS_TEST1003()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call ZAPROS_TEST1003");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call ZAPROS_TEST1003 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("ZAPROS_TEST1003()", tmp_list);
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished ZAPROS_TEST1003");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call finished ZAPROS_TEST1003 %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 void RPC_test1003srv_SLOT_Object::getStatus()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call getStatus");
+	SRPCSignalClass::Instance().toLog(QString("test1003srv dynamic_call getStatus %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("getStatus()", tmp_list);
 	SRPCSignalClass::Instance().toLog("test1003srv dynamic_call finished getStatus");
 }

@@ -18,7 +18,10 @@ public:
 private:
 	QVariantList td_data;
 	QSemaphore* sem;
-	QStringList provod_res;
+	QList<double> tech_res_bsdk;
+	QList<double> tech_res_ukp;
+	QList<double> poprav_res_bsdk;
+	QList<double> poprav_res_ukp;
 
 	bool writeBsdkData(QVariantList& _data);
 	bool writeUkpData(QVariantList& _data);

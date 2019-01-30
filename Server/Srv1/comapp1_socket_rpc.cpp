@@ -215,6 +215,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_SD(int, int, int)"] = &Socket_RPC_SLOT_Object::KONTROL_SD;
 		operators_map["KONTROL_NET_OS()"] = &Socket_RPC_SLOT_Object::KONTROL_NET_OS;
 		operators_map["RAZRESHIT_PRERYV(QVariantList)"] = &Socket_RPC_SLOT_Object::RAZRESHIT_PRERYV;
+		operators_map["VYDAT_PRERYV(int)"] = &Socket_RPC_SLOT_Object::VYDAT_PRERYV;
 		operators_map["PODKLYUCHIT_VYX_BRTK(int, QString)"] = &Socket_RPC_SLOT_Object::PODKLYUCHIT_VYX_BRTK;
 		operators_map["KONTROL_VYX_BRTK(QVariantList&, QVariantList, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_VYX_BRTK;
 		operators_map["KONTR_SINXR_BKOI(int)"] = &Socket_RPC_SLOT_Object::KONTR_SINXR_BKOI;
@@ -4158,6 +4159,27 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList N1 = _values.at(0).value<QVariantList>();
 			int res = app->RAZRESHIT_PRERYV(N1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::VYDAT_PRERYV(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			int n = _values.at(0).value<int>();
+			int res = app->VYDAT_PRERYV(n);
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
