@@ -236,7 +236,7 @@ MApplication::MApplication(QObject *parent)
 		addModule<MT8K4LModule>();
 		addModule<OSC5Module>();
 		addModule<RFSWModule>();
-		addModule<PSModule>();
+		//addModule<PSModule>();
 		addModule<MSModule>();
 		addModule<MBKOIModule>();
 		addModule<MBKUPIModule>();

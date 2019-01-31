@@ -98,7 +98,7 @@ set(HEADERS mon_application.h
 						)
 
 add_definitions(-DSTATIC_LIBMONGOCLIENT)
-
+add_definitions(-DNOMINMAX)
 source_group(Cyclogram FILES ${CYCLOGRAM_HEADERS} ${CYCLOGRAM})
 source_group(Listeners FILES ${LISTENERS_HEADERS} ${LISTENERS})
 source_group(Core FILES ${MON_CORE} MKO_Monitor.h})
@@ -128,7 +128,8 @@ set (CMAKE_AUTOMOC ON)
 
 #source_group(MOC FILES ${MOC_SOURCES})
 
-include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src ../../lib/mongo_ctrl ../../lib/db_ctrl)
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src ../../lib/mongo_ctrl ../../lib/mongo_ctrl_v3 ../../lib/db_ctrl)
+include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib $ENV{MONGO_HOME}/lib ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 

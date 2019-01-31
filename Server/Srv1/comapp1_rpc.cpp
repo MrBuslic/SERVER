@@ -2345,6 +2345,18 @@ int RPC_comapp1_SLOT_Object::RAZRESHIT_PRERYV(QVariantList N1)
 	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished RAZRESHIT_PRERYV %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_comapp1_SLOT_Object::VYDAT_PRERYV(int n)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(n);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call VYDAT_PRERYV %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("VYDAT_PRERYV(int)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished VYDAT_PRERYV %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comapp1_SLOT_Object::PODKLYUCHIT_VYX_BRTK(int VYX, QString SREDSTVO)
 {
 	if(!connected) return 1;
