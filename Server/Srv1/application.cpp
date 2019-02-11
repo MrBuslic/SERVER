@@ -931,7 +931,7 @@ int MApplication::write_ab(int A, int P_A, QVariantList data)
 	return tmp_res;
 }
 
-bool MApplication::get_mode()
+MApplication::MODE MApplication::get_mode()
 {
 	mode = MODE::MODE_ERR;
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
@@ -939,7 +939,6 @@ bool MApplication::get_mode()
 	if (!tmp_handler.hasTPOConnected(CHANNELS::CHANNEL_2))
 	{
 		mode = MODE::MODE_KSH;
-		return true;
 	}
 	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 	for (int i = 0; i < CBK_VM_COUNT; i++)
@@ -949,17 +948,14 @@ bool MApplication::get_mode()
 			if (getSpoType(i) == CBK_SPO_TYPE_t::SPO)
 			{
 				mode = MODE::MODE_SPO;
-				return true;
 			}
 			if (getSpoType(i) == CBK_SPO_TYPE_t::TPO)
 			{
 				mode = MODE::MODE_TPO;
-				return true;
 			}
-			return false;
 		}
 	}
-	return false;
+	return mode;
 }
 
 void MApplication::saveSpoType(int vm_idx, CBK_SPO_TYPE_t spo_type)

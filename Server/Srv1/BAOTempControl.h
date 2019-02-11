@@ -11,14 +11,16 @@ class BAOTempControlThread : public QThread
 
 public:
 	enum TYPE{ BAOPRI = 0, BAO400 };
-	BAOTempControlThread(MApplication* _parent) : parent(_parent), SKU(0), BLK(0), on(false), new_type(BAOPRI){};
+	BAOTempControlThread(MApplication* _parent) : parent(_parent), SKU(0), BLK(0), counter(1), on(false), new_type(BAOPRI){};
 	void run();
 	void stop();
 
 private:
 	MApplication* parent;
+	int mode;
 	int SKU;
 	int BLK;
+	int counter;
 	TYPE type;
 	TYPE new_type;
 	QVariantList res;

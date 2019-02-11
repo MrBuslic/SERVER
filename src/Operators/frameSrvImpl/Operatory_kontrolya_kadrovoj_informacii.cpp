@@ -2506,6 +2506,23 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 			res = OTHER_FAILURE;
 			continue;
 		}
+
+		QString mask_name = (is_shpk ? ETALON_SHPK : ETALON_UPK);
+		mask_name.chop(4);
+		mask_name += "_mask.bin";
+		QFile mask_file(mask_name);
+		if (mask_file.exists())
+		{
+			mask_file.open(QIODevice::ReadOnly);
+			QByteArray ba = mask_file.readAll();
+			BKOIMath::calcMask(ba, mask);
+			mask_file.close();
+		}
+
+		
+
+
+
 		//if (is_fkpch && (PK != 0))
 		//{
 		//	mask = vci->mask.mid((PK-1)*vci->count_number*vci->string_number, vci->count_number*vci->string_number);

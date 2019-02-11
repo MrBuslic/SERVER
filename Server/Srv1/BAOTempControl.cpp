@@ -7,7 +7,7 @@ void BAOTempControlThread::run()
 	while (!on)
 	{
 		init();
-		if (parent->get_mode())
+		if (mode != MApplication::MODE_ERR)
 		{
 			if (check_blk())
 			{
@@ -29,6 +29,7 @@ void BAOTempControlThread::init()
 {
 	SKU = 0;
 	BLK = 0;
+	counter = 1;
 	type = new_type;
 	dt1 = 0;
 	dt2 = 0;
@@ -41,13 +42,20 @@ void BAOTempControlThread::init()
 	dt9 = 0;
 	dt11 = 0;
 	dt12 = 0;
+	mode = parent->get_mode();
 }
 
 bool BAOTempControlThread::check_blk()
 {
 	if (SUCCESS != parent->read_ab(17, 1, 31, res))
 	{
-
+		while (counter <= 3)
+		{
+			counter++;
+			sleep(4);
+			if (SUCCESS == parent->read_ab(17, 1, 31, res))
+				return true;
+		}
 		if (vkl_blk())
 			return check_blk();
 		else
@@ -70,14 +78,17 @@ bool BAOTempControlThread::vkl_blk()
 		return false;
 	BLK++;
 	sleep(36);
-	if (SUCCESS != parent->write_ab(14, 2, QVariantList() << 0xE020))
-		return false;
-	if (SUCCESS != parent->write_ab(15, 2, QVariantList() << 0xE020))
-		return false;
-	if (SUCCESS != parent->write_ab(16, 2, QVariantList() << 0xE020))
-		return false;
-	if (SUCCESS != parent->write_ab(17, 2, QVariantList() << 0xE020))
-		return false;
+	if (mode == MApplication::MODE_TPO)
+	{
+		if (SUCCESS != parent->write_ab(14, 2, QVariantList() << 0xE020))
+			return false;
+		if (SUCCESS != parent->write_ab(15, 2, QVariantList() << 0xE020))
+			return false;
+		if (SUCCESS != parent->write_ab(16, 2, QVariantList() << 0xE020))
+			return false;
+		if (SUCCESS != parent->write_ab(17, 2, QVariantList() << 0xE020))
+			return false;
+	}
 	return true;
 }
 
@@ -247,17 +258,17 @@ bool BAOTempControlThread::getTermOsn400()
 
 void BAOTempControlThread::calculateTemp(double cmr)
 {
-	dt1 = dt1 * cmr;
-	dt2 = dt2 * cmr;
-	dt3 = dt3 * cmr;
-	dt4 = dt4 * cmr;
-	dt5 = dt5 * cmr;
-	dt6 = dt6 * cmr;
-	dt7 = dt7 * cmr;
-	dt8 = dt8 * cmr;
-	dt9 = dt9 * cmr;
-	dt11 = dt11 * cmr;
-	dt12 = dt12 * cmr;
+	dt1 = dt1 * cmr - 273;
+	dt2 = dt2 * cmr - 273;
+	dt3 = dt3 * cmr - 273;
+	dt4 = dt4 * cmr - 273;
+	dt5 = dt5 * cmr - 273;
+	dt6 = dt6 * cmr - 273;
+	dt7 = dt7 * cmr - 273;
+	dt8 = dt8 * cmr - 273;
+	dt9 = dt9 * cmr - 273;
+	dt11 = dt11 * cmr - 273;
+	dt12 = dt12 * cmr - 273;
 }
 
 void BAOTempControlThread::checkTerm()
@@ -266,65 +277,65 @@ void BAOTempControlThread::checkTerm()
 	{
 	case TYPE::BAOPRI:
 	{
-		if ((dt1 < 81.0f) || (dt1 > 85.0f))
+		if ((dt1 < -192.0f) || (dt1 > -188.0f))
 		{
 			emit toProtocol("Ошибка температуры основного уровня (ДТ1СГО)");
 	    }
-		emit toProtocol(QString("ДТ1СГО = %1").arg(dt1 - 273.15));
-		if ((dt2 < 81.0f) || (dt2 > 85.0f))
+		emit toProtocol(QString("ДТ1СГО = %1 °C").arg(dt1));
+		if ((dt2 < -192.0f) || (dt2 > -188.0f))
 		{
 			emit toProtocol("Ошибка температуры основного уровня (ДТ2СГО)");
 		}
-		emit toProtocol(QString("ДТ2СГО = %1").arg(dt2 - 273.15));
-		if ((dt7 < 180.0f) || (dt7 > 215.0f))
+		emit toProtocol(QString("ДТ2СГО = %1 °C").arg(dt2));
+		if ((dt7 < -97.0f) || (dt7 > -79.0f))
 		{
 			emit toProtocol("Ошибка температуры охранного уровня (ДТ7СГО)");
 		}
-		emit toProtocol(QString("ДТ7СГО = %1").arg(dt7 - 273.15));
+		emit toProtocol(QString("ДТ7СГО = %1 °C").arg(dt7));
 
-		if ((dt8 < 180.0f) || (dt8 > 215.0f))
+		if ((dt8 < -93.0f) || (dt8 > -79.0f))
 		{
 			emit toProtocol("Ошибка температуры охранного уровня (ДТ8СГО)");
 		}
-		emit toProtocol(QString("ДТ8СГО = %1").arg(dt8 - 273.15));
+		emit toProtocol(QString("ДТ8СГО = %1 °C").arg(dt8));
 
-		emit toProtocol(QString("ДТ3СГО = %1").arg(dt3 - 273.15));
-		emit toProtocol(QString("ДТ4СГО = %1").arg(dt4 - 273.15));
-		emit toProtocol(QString("ДТ5СГО = %1").arg(dt5 - 273.15));
-		emit toProtocol(QString("ДТ6СГО = %1").arg(dt6 - 273.15));
-		emit toProtocol(QString("ДТ9СГО = %1").arg(dt9 - 273.15));
-		emit toProtocol(QString("ДТ11СГО = %1").arg(dt11 - 273.15));
-		emit toProtocol(QString("ДТ12СГО = %1").arg(dt12 - 273.15));
+		emit toProtocol(QString("ДТ3СГО = %1 °C").arg(dt3));
+		emit toProtocol(QString("ДТ4СГО = %1 °C").arg(dt4));
+		emit toProtocol(QString("ДТ5СГО = %1 °C").arg(dt5));
+		emit toProtocol(QString("ДТ6СГО = %1 °C").arg(dt6));
+		emit toProtocol(QString("ДТ9СГО = %1 °C").arg(dt9));
+		emit toProtocol(QString("ДТ11СГО = %1 °C").arg(dt11));
+		emit toProtocol(QString("ДТ12СГО = %1 °C").arg(dt12));
 		break;
 	}
 	case TYPE::BAO400:
-		if ((dt1 < 81.0f) || (dt1 > 85.0f))
+		if ((dt1 < -192.0f) || (dt1 > -188.0f))
 		{
 			emit toProtocol("Ошибка температуры основного уровня (ДТ1-ТМ)");
 		}
-		emit toProtocol(QString("ДТ1-ТМ = %1").arg(dt1 - 273.15));
-		if ((dt2 < 81.0f) || (dt2 > 85.0f))
+		emit toProtocol(QString("ДТ1-ТМ = %1 °C").arg(dt1));
+		if ((dt2 < -192.0f) || (dt2 > -188.0f))
 		{
 			emit toProtocol("Ошибка температуры основного уровня (ДТ2-ТМ)");
 		}
-		emit toProtocol(QString("ДТ2-ТМ = %1").arg(dt2 - 273.15));
-		if ((dt7 < 180.0f) || (dt7 > 215.0f))
+		emit toProtocol(QString("ДТ2-ТМ = %1 °C").arg(dt2));
+		if ((dt7 < -93.0f) || (dt7 > -79.0f))
 		{
 			emit toProtocol("Ошибка температуры охранного уровня (ДТ7-ТМ)");
 		}
-		emit toProtocol(QString("ДТ7-ТМ = %1").arg(dt7 - 273.15));
+		emit toProtocol(QString("ДТ7-ТМ = %1 °C").arg(dt7));
 
-		if ((dt8 < 180.0f) || (dt8 > 215.0f))
+		if ((dt8 < -93.0f) || (dt8 > -79.0f))
 		{
 			emit toProtocol("Ошибка температуры охранного уровня (ДТ8-ТМ)");
 		}
-		emit toProtocol(QString("ДТ8-ТМ= %1").arg(dt8 - 273.15));
+		emit toProtocol(QString("ДТ8-ТМ= %1 °C").arg(dt8));
 
-		emit toProtocol(QString("ДТ3-ТМ = %1").arg(dt3 - 273.15));
-		emit toProtocol(QString("ДТ4-ТМ = %1").arg(dt4 - 273.15));
-		emit toProtocol(QString("ДТ5-ТМ = %1").arg(dt5 - 273.15));
-		emit toProtocol(QString("ДТ9-ТМ = %1").arg(dt9 - 273.15));
-		emit toProtocol(QString("ДТ12-ТМ = %1").arg(dt12 - 273.15));
+		emit toProtocol(QString("ДТ3-ТМ = %1 °C").arg(dt3));
+		emit toProtocol(QString("ДТ4-ТМ = %1 °C").arg(dt4));
+		emit toProtocol(QString("ДТ5-ТМ = %1 °C").arg(dt5));
+		emit toProtocol(QString("ДТ9-ТМ = %1 °C").arg(dt9));
+		emit toProtocol(QString("ДТ12-ТМ = %1 °C").arg(dt12));
 		break;
 	}
 }
