@@ -2627,6 +2627,10 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 			primary_defect_pix.push_back(i);
 	}
 
+	int n_primary_defect_pix = primary_defect_pix.count();
+	toProtocol(QString("%1 пикселей отфильтрованы по %2 сигма (%3% кадра)").arg(n_primary_defect_pix).arg(N_SIGMA, 0, 'G', 3)
+		.arg(100. * n_primary_defect_pix / pict_data->n_pix, 0, 'G', 4));
+
 	// DEBUG: visual for primary defects
 	Q10File defect_raw_visual{ QString("%1/defect_raw_%2.q10").arg(IMYA_DIR).arg(pict_data->name), pict_data };
 	if (!defect_raw_visual.open(true))
@@ -2651,10 +2655,15 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 				expanded_defect_pix += extended_row * pict_data->string_length + extended_column;
 	}
 
+	int n_expanded_defect_pix = expanded_defect_pix.count();
+	toProtocol(QString("%1 пикселей определены как дефектные (%2% кадра)").arg(n_expanded_defect_pix).arg(100. * n_expanded_defect_pix / pict_data->n_pix, 0, 'G', 4));
+
 	// OUTPUT: visual for extended defects
-	Q10File defect_ext_visual{ QString("%1/defect_%2.q10").arg(IMYA_DIR).arg(pict_data->name), pict_data };
+	QString defect_output_fn = QString("%1/defect_%2.q10").arg(IMYA_DIR).arg(pict_data->name);
+	Q10File defect_ext_visual{ defect_output_fn, pict_data };
 	if (!defect_ext_visual.open(true))
 		LOG_AND_RETURN("Ошибка создания файла с первичными отметками дефектов!", LOGIC_ERROR);
+	toProtocol(QString("Маска дефектов сохранена в файл '%1'.").arg(defect_output_fn));
 	//auto out_ptr = defect_ext_visual.get_subframe_data_ptr(0);
 	auto out_frame = defect_ext_visual.get_subframe(0);
 	std::fill(out_frame.begin(), out_frame.end(), 0);
@@ -2701,8 +2710,11 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	QStringList err_list;
 	QByteArray mask = g_ba;
 	if (!BKOIMath::calcGeneralMask(IMYA_DIR, pict_data->name, mask, err_list))
+		toProtocol("Файлов маски для кадров не существует.");
+
+	if (mask.isEmpty())
 	{
-		toProtocol("Файлов маски не существует.");
+		toProtocol("Внимание: маска не определена, используются все пискели!");
 		mask.resize(pict_data->n_pix);
 		mask.fill(0);
 	}
@@ -2713,7 +2725,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	auto TMP_SKO = math.get_sd();
 	fThreshold = 0.5 / static_cast<double>(math.n_files() * pict_data->kadr_count);
 
-	toProtocol("Вычисление мёртвые пиксели");
+	toProtocol("Вычисление мёртвых пикселей");
 	int dead_count = 0;
 	for (int i = 0; i < pict_data->n_pix; ++i)
 	{
@@ -2776,27 +2788,65 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 
 	toProtocol("Создаем общую маску");
 	QByteArray mask_res;
-	mask_res.resize(pict_data->n_pix);
+	//mask_res.resize(pict_data->n_pix);
+
 	Q10File mask_1{ QString("%1/Mask_%2.q10").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
 	Q10File mask_2{ QString("%1/Mask_%2.q10").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
 	if (!mask_1.open() || !mask_2.open())
 		LOG_AND_RETURN("Ошибка открытия файлов с масками пикселях!", LOGIC_ERROR);
-	
-	Q10File::DataElement* mask1_data = mask_1.get_data_ptr();
-	Q10File::DataElement* mask2_data = mask_2.get_data_ptr();
-	for (quint32 i_pix = 0; i_pix < pict_data->n_pix; ++i_pix)
-	{
-		mask_res[i_pix] = (mask1_data[i_pix] || mask2_data[i_pix]) ? 1 : 0;
-	}
+
+	if (!BKOIMath::mergeMaskFromQ10Frame(mask_res, mask_1))
+		LOG_AND_RETURN("Ошибка применения маски для первой серии!", LOGIC_ERROR);
+	if (!BKOIMath::mergeMaskFromQ10Frame(mask_res, mask_2))
+		LOG_AND_RETURN("Ошибка применения маски для второй серии!", LOGIC_ERROR);
+
 	mask_1.close();
 	mask_2.close();
+
+	Q10File def_mask_1{ QString("%1/defect_%2.q10").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
+	if (def_mask_1.open())
+	{
+		if (!BKOIMath::mergeMaskFromQ10Frame(mask_res, def_mask_1))
+			LOG_AND_RETURN("Ошибка применения маски дефектов для первой серии!", LOGIC_ERROR);
+		def_mask_1.close();
+	}
+	else
+		toProtocol("Ошибка открытия файла с маской дефектов для первой серии! Маска дефектов не применяется.");
+
+	Q10File def_mask_2{ QString("%1/defect_%2.q10").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
+	if (def_mask_2.open())
+	{
+		if (!BKOIMath::mergeMaskFromQ10Frame(mask_res, def_mask_2))
+			LOG_AND_RETURN("Ошибка применения маски дефектов для второй серии!", LOGIC_ERROR);
+		def_mask_2.close();
+	}
+	else
+		toProtocol("Ошибка открытия файла с маской дефектов для второй серии! Маска дефектов не применяется.");
+
+	// DEBUG
+	quint32 n_masked_pix = std::count_if(mask_res.begin(), mask_res.end(), [](QChar pix){
+		return (pix != 0);
+	});
+	toProtocol(QString("Число маскированных пикселей равно %1 (%2% кадра)").arg(n_masked_pix).arg(100. * n_masked_pix / pict_data->n_pix, 0, 'G', 4));
+
+	Q10File combined_mask{ QString("%1/out_mask_%2.q10").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
+	if (!combined_mask.open(true))
+		LOG_AND_RETURN("Ошибка создания файла с суммарной маской для серий!", LOGIC_ERROR);
+	auto combined_dest = combined_mask.get_subframe(0);
+	std::fill(combined_dest.begin(), combined_dest.end(), 0);
+	std::transform(mask_res.cbegin(), mask_res.cend(), combined_dest.begin(), [](QChar flag) -> short { 
+		return (flag == 0) ? 0 : 1000;
+	});
+	combined_mask.close();
+	// END DEBUG
 
 	MapFile map_avg_1{ QString("%1/MO_%2.map").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
 	MapFile map_avg_2{ QString("%1/MO_%2.map").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
 	if (!map_avg_1.open() || !map_avg_2.open())
 		LOG_AND_RETURN("Ошибка открытия файлов с данными МО!", LOGIC_ERROR);
 
-	Q10File mo_visual{ QString("%1/mo_failed_%2.q10").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
+	const QString mo_visual_fn = QString("%1/mo_failed_%2.q10").arg(IMYA_DIR2).arg(pict_data->name);
+	Q10File mo_visual{ mo_visual_fn, pict_data };
 	if (!mo_visual.open(true))
 		LOG_AND_RETURN("Ошибка создания файла с точками несравнениия MO!", LOGIC_ERROR);
 	auto out_mo_frame_ptr = mo_visual.get_subframe_data_ptr(0);
@@ -2812,6 +2862,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	MapFile::DataElement* sd1_data = map_sd_1.get_data_ptr();
 	MapFile::DataElement* sd2_data = map_sd_2.get_data_ptr();
 
+	std::fill(mo_visual.get_subframe(0).begin(), mo_visual.get_subframe(0).end(), 0);
 	for (quint32 i_pix = 0; i_pix < pict_data->n_pix; ++i_pix)
 	{
 		if (!mask_res[i_pix] && (qFabs(avg1_data[i_pix] - avg2_data[i_pix]) > sd1_data[i_pix] * MO))
@@ -2825,14 +2876,17 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	map_avg_1.close();
 	map_avg_2.close();
 	toProtocol(QString("Количество ошибок сравнения МО равно %1 (%2% кадра)").arg(MOerr).arg(100. * MOerr / pict_data->n_pix, 0, 'G', 4));
+	toProtocol(QString("Кадр с отметками ошибок несравнения МО сохранён в '%1'").arg(mo_visual_fn));
 
 	toProtocol("Сравниваем СКО");
 
-	Q10File sko_visual{ QString("%1/sko_failed_%2.q10").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
+	const QString sko_visual_fn = QString("%1/sko_failed_%2.q10").arg(IMYA_DIR2).arg(pict_data->name);
+	Q10File sko_visual{ sko_visual_fn, pict_data };
 	if (!sko_visual.open(true))
 		LOG_AND_RETURN("Ошибка создания файла с точками несравнениия СКО!", LOGIC_ERROR);
 	auto out_sko_frame_ptr = sko_visual.get_subframe_data_ptr(0);
 
+	std::fill(sko_visual.get_subframe(0).begin(), sko_visual.get_subframe(0).end(), 0);
 	for (quint32 i_pix = 0; i_pix < pict_data->n_pix; ++i_pix)
 	{
 		if (!mask_res[i_pix] && (((sd1_data[i_pix] / sd2_data[i_pix]) > SKO) || ((sd2_data[i_pix] / sd1_data[i_pix]) > SKO)))
@@ -2845,6 +2899,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	map_sd_1.close();
 	map_sd_2.close();
 	toProtocol(QString("Количество ошибок сравнения СКО равно %1 (%2% кадра)").arg(SKOerr).arg(100. * SKOerr / pict_data->n_pix, 0, 'G', 4));
+	toProtocol(QString("Кадр с отметками ошибок несравнения СКО сохранён в '%1'").arg(sko_visual_fn));
 
 	toProtocol("Сравниваем массивы мёртвых пикселей");
 	Q10File dead_1{ QString("%1/DeadPixel_%2.q10").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
@@ -2865,7 +2920,6 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	toProtocol(QString("Количество ошибок сравнения мёртвых пикселей равно %1 (%2% кадра)").arg(DEADerr).arg(100. * DEADerr / pict_data->n_pix, 0, 'G', 4));
 
 	return ((MOerr == 0) && (SKOerr == 0) && (DEADerr == 0)) ? SUCCESS : LOGIC_ERROR;
-
 }
 
 
