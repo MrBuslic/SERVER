@@ -20,7 +20,7 @@ include_directories(${Boost_INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/../../vend
 
 #include_directories(${PROJECT_SOURCE_DIR}/../../vendor/zlib/include)
 
-link_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
+link_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
 #link_directories(${PROJECT_SOURCE_DIR}/vendors/zlib/lib)
 
 SET(SERVICE_SOURCES main.cpp graphic_msg.cpp zip.cpp)

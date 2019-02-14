@@ -42,6 +42,11 @@ OMNI_Abonent::~OMNI_Abonent()
 	BTI1553_RTConfig(RTCFG1553_DEFAULT|RTCFG1553_DISABLE, address, cur_channel, cur_core);
 }
 
+void OMNI_Abonent::set_state(bool on)
+{
+	BTI1553_RTSetMode(on ? RTCFG1553_SIMULATE : RTCFG1553_DISABLE, address, cur_channel, cur_core);
+}
+
 int OMNI_Abonent::get_next_wait_time()
 {
 	auto res = std::find_if(blocking_listeners.begin(), blocking_listeners.end(), [](const LISTENERS_LIST::value_type& val){return val->isBlocker();});
