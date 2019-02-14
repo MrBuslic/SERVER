@@ -136,6 +136,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		operators_map["KONTROL_BAO_DEFEKT(QString, QVariantList, QVariantList, int, int, int, QString)"] = &Socket_RPC_SLOT_Object::KONTROL_BAO_DEFEKT;
 		operators_map["PREOBRAZ_KADR_V_KU10(QString, QString)"] = &Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10;
 		operators_map["POBIT_SRAVN_KADR(QString, QString, QString, int, int, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR;
+		operators_map["RASCHET_MASKA_DEFEKTY_BAO(QString, QString, QString, double, int, int)"] = &Socket_RPC_SLOT_Object::RASCHET_MASKA_DEFEKTY_BAO;
 		operators_map["OBRABOTKA_SI_BAO(QString, QString, QString, int, int)"] = &Socket_RPC_SLOT_Object::OBRABOTKA_SI_BAO;
 		operators_map["SRAVNIT_SI_BAO(QString, QString, QString, int, double, int)"] = &Socket_RPC_SLOT_Object::SRAVNIT_SI_BAO;
 		operators_map["VYVESTI_VCH(QString)"] = &Socket_RPC_SLOT_Object::VYVESTI_VCH;
@@ -1977,6 +1978,32 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			int PK = _values.at(4).value<int>();
 			int PK_ET = _values.at(5).value<int>();
 			int res = app->POBIT_SRAVN_KADR(IMYA_KADRA, ETALON_SHPK, ETALON_UPK, N, PK, PK_ET);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::RASCHET_MASKA_DEFEKTY_BAO(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString IMYA_DIR = _values.at(0).value<QString>();
+			QString REZIM = _values.at(1).value<QString>();
+			QString GAS = _values.at(2).value<QString>();
+			double N_SIGMA = _values.at(3).value<double>();
+			int KONTUR_STOLBEC = _values.at(4).value<int>();
+			int KONTUR_STROKA = _values.at(5).value<int>();
+			int res = app->RASCHET_MASKA_DEFEKTY_BAO(IMYA_DIR, REZIM, GAS, N_SIGMA, KONTUR_STOLBEC, KONTUR_STROKA);
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

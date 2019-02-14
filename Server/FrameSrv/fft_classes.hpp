@@ -120,6 +120,11 @@ public:
 		return res_str;
 	}
 
+	int getN() const
+	{
+		return n_data;
+	}
+
 	double getResolution() const
 	{
 		return freq_step;

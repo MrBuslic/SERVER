@@ -1198,6 +1198,23 @@ int RPC_comappFrame_SLOT_Object::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ET
 	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished POBIT_SRAVN_KADR %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_comappFrame_SLOT_Object::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QString GAS, double N_SIGMA, int KONTUR_STOLBEC, int KONTUR_STROKA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(IMYA_DIR);
+	tmp_list << QVariant(REZIM);
+	tmp_list << QVariant(GAS);
+	tmp_list << QVariant(N_SIGMA);
+	tmp_list << QVariant(KONTUR_STOLBEC);
+	tmp_list << QVariant(KONTUR_STROKA);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call RASCHET_MASKA_DEFEKTY_BAO %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("RASCHET_MASKA_DEFEKTY_BAO(QString, QString, QString, double, int, int)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished RASCHET_MASKA_DEFEKTY_BAO %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comappFrame_SLOT_Object::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX)
 {
 	if(!connected) return 1;
