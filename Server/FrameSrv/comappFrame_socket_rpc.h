@@ -171,6 +171,7 @@ public:
 	QVariant KONTROL_BAO_DEFEKT(QVariantList& _values);
 	QVariant PREOBRAZ_KADR_V_KU10(QVariantList& _values);
 	QVariant POBIT_SRAVN_KADR(QVariantList& _values);
+	QVariant RASCHET_MASKA_DEFEKTY_BAO(QVariantList& _values);
 	QVariant OBRABOTKA_SI_BAO(QVariantList& _values);
 	QVariant SRAVNIT_SI_BAO(QVariantList& _values);
 	QVariant VYVESTI_VCH(QVariantList& _values);
