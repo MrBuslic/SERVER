@@ -431,6 +431,7 @@ private:
 									const ProcessFrameInf& pfi, int arrID);
 	void GetVideoFromFile(QString fname, QLinkedList<VideoCadrInfo*>& vect);
 	QStringList getMatchingFilenames(const QString& in_dir, const QString& name_mask);
+	QByteArray getEffectiveMaskForFrames(const QString& in_frame_dir, const QString& gas, const PictStruct* pict_data);
 
 	/*typedef QMap<QString, std::shared_ptr<Counter> > COUNTER_MAP;
 	COUNTER_MAP m_counters;*/

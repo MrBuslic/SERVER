@@ -2216,7 +2216,7 @@ int MApplication::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, 
 }
 
 
-bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
+bool readGMatrix(const QString& fname, QByteArray& g_ba, QString& err)
 {
 	err.clear();
 	if(fname.isEmpty())
@@ -2247,6 +2247,39 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	
 	return true;
 }
+
+QByteArray MApplication::getEffectiveMaskForFrames(const QString& in_frame_dir, const QString& gas, const PictStruct* pict_data)
+{
+	QByteArray mask;
+	QString err_str = "";
+
+	if (gas.isEmpty())
+		toProtocol("Гасящий кадр не задан");
+	else
+	{
+		toProtocol(QString("Загрузка \"гасящего\" кадра ('%1')").arg(gas));
+		if (!readGMatrix(gas, mask, err_str))
+			toProtocol(err_str);
+	}
+
+	QStringList err_list;
+	if (!BKOIMath::calcGeneralMask(in_frame_dir, pict_data->name, mask, err_list))
+		toProtocol(QString("Ошибка загрузки масок кадров: %1").arg(err_list.join((','))));
+
+	if (mask.isEmpty())
+	{
+		toProtocol("Внимание: маска не определена, используются все пискели!");
+		mask.resize(pict_data->n_pix);
+		mask.fill(0);
+	}
+
+	static const int LAST_SPK_LINE_WITH_DATA = 2020;
+	if (pict_data->string_count > LAST_SPK_LINE_WITH_DATA)
+		std::fill(mask.begin() + LAST_SPK_LINE_WITH_DATA * pict_data->string_length, mask.end(), 1);
+
+	return mask;
+}
+
 
 int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVariantList D_UPK1, 
 											int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS)
@@ -2561,7 +2594,6 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	if (pict_data == nullptr)
 		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
 
-
 	//проверяем, существует ли путь к папке
 	if (!FrameConverter::checkDirPath(IMYA_DIR))
 	{
@@ -2569,20 +2601,16 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 		return LOGIC_ERROR;
 	}
 
-	QByteArray g_ba;
-	QString err_str = "";
-	if (!readGMatrix(GAS, g_ba, err_str))
-		LOG_AND_RETURN(err_str, ARGUMENT_ERROR);
-
-	if (g_ba.length() != pict_data->n_pix)
+	QByteArray mask = getEffectiveMaskForFrames(IMYA_DIR, GAS, pict_data);
+	if (mask.length() != pict_data->n_pix)
 		LOG_AND_RETURN("Ошибка: число пикселей в \"гасящем\" кадре неверно!", LOGIC_ERROR);
 
 	// DEBUG: visual for G
 	Q10File g_visual{ QString("%1/g_debug_%2.q10").arg(IMYA_DIR).arg(pict_data->name), pict_data };
 	if (!g_visual.open(true))
-		LOG_AND_RETURN("Ошибка создания файла с визуализацией \"гасящего\" кадра!", LOGIC_ERROR);
+		LOG_AND_RETURN("Ошибка создания файла с визуализацией маски кадра!", LOGIC_ERROR);
 	//auto out_mo_frame_ptr = g_visual.get_subframe_data_ptr(0);
-	std::transform(g_ba.cbegin(), g_ba.cend(), g_visual.get_subframe_data_ptr(0), [](const QChar val) -> short {
+	std::transform(mask.cbegin(), mask.cend(), g_visual.get_subframe_data_ptr(0), [](const QChar val) -> short {
 		return val == 0 ? 0 : 1000;
 	});
 	g_visual.close();
@@ -2596,7 +2624,7 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	int n_valued_pix = 0;
 	for (int i = 0; i < pict_data->n_pix; ++i)
 	{
-		if (g_ba[i])
+		if (mask[i])
 			continue;
 
 		n_valued_pix += 1;
@@ -2619,7 +2647,7 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	const double delta_Nsigma = N_SIGMA * sd_val;
 	for (int i = 0; i < pict_data->n_pix; ++i)
 	{
-		if (g_ba[i])
+		if (mask[i])
 			continue;
 
 		double pix_val = TMP_SRED[i];
@@ -2644,6 +2672,7 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	defect_raw_visual.close();
 	// END DEBUG
 
+
 	QSet<int> expanded_defect_pix = QSet<int>::fromList(primary_defect_pix);
 	for (int defect_idx : primary_defect_pix)
 	{
@@ -2651,8 +2680,8 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 		const int column = defect_idx % pict_data->string_length;
 
 		for (int extended_row = max(0, row - KONTUR_STOLBEC); extended_row <= min(row + KONTUR_STOLBEC, pict_data->string_count - 1); ++extended_row)
-			for (int extended_column = max(0, column - KONTUR_STROKA); extended_column <= min(column + KONTUR_STROKA, pict_data->string_length - 1); ++extended_column)
-				expanded_defect_pix += extended_row * pict_data->string_length + extended_column;
+		for (int extended_column = max(0, column - KONTUR_STROKA); extended_column <= min(column + KONTUR_STROKA, pict_data->string_length - 1); ++extended_column)
+			expanded_defect_pix += extended_row * pict_data->string_length + extended_column;
 	}
 
 	int n_expanded_defect_pix = expanded_defect_pix.count();
@@ -2702,22 +2731,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 		return LOGIC_ERROR;
 	}
 
-	QByteArray g_ba;
-	QString err_str = "";
-	if (!readGMatrix(GAS, g_ba, err_str))
-		toProtocol(err_str);
-
-	QStringList err_list;
-	QByteArray mask = g_ba;
-	if (!BKOIMath::calcGeneralMask(IMYA_DIR, pict_data->name, mask, err_list))
-		toProtocol("Файлов маски для кадров не существует.");
-
-	if (mask.isEmpty())
-	{
-		toProtocol("Внимание: маска не определена, используются все пискели!");
-		mask.resize(pict_data->n_pix);
-		mask.fill(0);
-	}
+	QByteArray mask = getEffectiveMaskForFrames(IMYA_DIR, GAS, pict_data);
 
 	toProtocol("Вычисление СКО и МО");
 	FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
@@ -2786,6 +2800,11 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	int str_count = 0;
 	int MOerr = 0, SKOerr = 0, DEADerr = 0;
 
+	const QString frameFn = QString("*frame*%1.q10").arg(pict_data->name);
+	auto etalon_files = getMatchingFilenames(IMYA_DIR1, frameFn);
+	const quint32 n_etalon_files = etalon_files.count();
+	toProtocol(QString("Число файлов в эталонной серии %1").arg(n_etalon_files));
+
 	toProtocol("Создаем общую маску");
 	QByteArray mask_res;
 	//mask_res.resize(pict_data->n_pix);
@@ -2829,7 +2848,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	});
 	toProtocol(QString("Число маскированных пикселей равно %1 (%2% кадра)").arg(n_masked_pix).arg(100. * n_masked_pix / pict_data->n_pix, 0, 'G', 4));
 
-	Q10File combined_mask{ QString("%1/out_mask_%2.q10").arg(IMYA_DIR1).arg(pict_data->name), pict_data };
+	Q10File combined_mask{ QString("%1/out_mask_%2.q10").arg(IMYA_DIR2).arg(pict_data->name), pict_data };
 	if (!combined_mask.open(true))
 		LOG_AND_RETURN("Ошибка создания файла с суммарной маской для серий!", LOGIC_ERROR);
 	auto combined_dest = combined_mask.get_subframe(0);
@@ -2889,10 +2908,24 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	std::fill(sko_visual.get_subframe(0).begin(), sko_visual.get_subframe(0).end(), 0);
 	for (quint32 i_pix = 0; i_pix < pict_data->n_pix; ++i_pix)
 	{
-		if (!mask_res[i_pix] && (((sd1_data[i_pix] / sd2_data[i_pix]) > SKO) || ((sd2_data[i_pix] / sd1_data[i_pix]) > SKO)))
+		/// 
+		if (!mask_res[i_pix] && (qFabs(sd1_data[i_pix] - sd2_data[i_pix]) > (SKO * sd1_data[i_pix] / std::sqrt(static_cast<double>(n_etalon_files)))))
+			//if (!mask_res[i_pix] && (((sd1_data[i_pix] / sd2_data[i_pix]) > SKO) || ((sd2_data[i_pix] / sd1_data[i_pix]) > SKO)))
 		{
 			out_sko_frame_ptr[i_pix] = 1000;
 			SKOerr++;
+			// DEBUG OUTPUT, nb: filmviewer adds +1/+1 to coords
+			//if (i_pix > 1000 * pict_data->string_length)
+			//{
+			//	const int idx_ii = i_pix / pict_data->string_length;
+			//	const int idx_jj = i_pix % pict_data->string_length;
+
+			//	toProtocol(QString("(%4, %5): СКО ЭТ = %1, ЭКСП = %2, дельта = %3")
+			//		.arg(sd1_data[i_pix], 0, 'G', 4)
+			//		.arg(sd2_data[i_pix], 0, 'G', 4)
+			//		.arg(SKO * sd1_data[i_pix] / std::sqrt(static_cast<double>(n_etalon_files)), 0, 'G', 4)
+			//		.arg(idx_ii).arg(idx_jj));
+			//}
 		}
 	}
 	sko_visual.close();
@@ -3371,20 +3404,7 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 
 	bool useAllFiles = (N_KADR_SERIYA <= 0);
 
-	// Вычисляем маску пикселей, которые можно брать для анализа
-	// Грузим гасящий, если есть
-	QByteArray g_ba;
-	QString err_str = "";
-	if (!readGMatrix(IMYA_FAJLA_GAS, g_ba, err_str))
-		toProtocol(err_str);
-
-	// Применяем маску, если есть
-	QStringList err_list;
-	QByteArray mask = g_ba;
-	bool res = BKOIMath::calcGeneralMask(IMYA_DIR, pict_data->name, mask, err_list);
-	if (!res)
-		toProtocol(QString("Применение масок: %1").arg(err_list.join(', ')));
-
+	QByteArray mask = getEffectiveMaskForFrames(IMYA_DIR, IMYA_FAJLA_GAS, pict_data);
 
 	// Инициализация ФФТ
 	fftw::Value_array in{ N_OTS }, out{ N_OTS };
