@@ -2649,9 +2649,8 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	{
 		const int row = defect_idx / pict_data->string_length;
 		const int column = defect_idx % pict_data->string_length;
-
-		for (int extended_row = max(0, row - KONTUR_STOLBEC); extended_row <= min(row + KONTUR_STOLBEC, pict_data->string_count - 1); ++extended_row)
-			for (int extended_column = max(0, column - KONTUR_STROKA); extended_column <= min(column + KONTUR_STROKA, pict_data->string_length - 1); ++extended_column)
+		for (int extended_row = qMax(0, row - KONTUR_STOLBEC); extended_row <= qMin(row + KONTUR_STOLBEC, pict_data->string_count - 1); ++extended_row)
+			for (int extended_column = qMax(0, column - KONTUR_STROKA); extended_column <= qMin(column + KONTUR_STROKA, pict_data->string_length - 1); ++extended_column)
 				expanded_defect_pix += extended_row * pict_data->string_length + extended_column;
 	}
 

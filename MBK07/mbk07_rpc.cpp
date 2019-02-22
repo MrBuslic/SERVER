@@ -116,6 +116,8 @@ void RPC_mbk07_SIGNAL_Object::read_data()
 		{
 			QString op_name;
 			tmp_stream >> op_name;
+			int call_number;
+			tmp_stream >> call_number;
 
 			SRPCSignalClass::Instance().toLog("mbk07 new signal " + op_name);
 
@@ -123,10 +125,10 @@ void RPC_mbk07_SIGNAL_Object::read_data()
 			{
 				QString message;
 				tmp_stream >> message;
-				SRPCSignalClass::Instance().toLog("mbk07 " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
+				SRPCSignalClass::Instance().toLog("mbk07 " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				int code;
 				tmp_stream >> code;
-				SRPCSignalClass::Instance().toLog("mbk07 " + op_name +" code = "+RPCSignalClass::QVariantToString(code));
+				SRPCSignalClass::Instance().toLog("mbk07 " + op_name +" call_number "+ QString::number(call_number) + " code = "+RPCSignalClass::QVariantToString(code));
 				emit toLog(message, code);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -136,13 +138,13 @@ void RPC_mbk07_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toProtocol(QString)")
 			{
 				QString message;
 				tmp_stream >> message;
-				SRPCSignalClass::Instance().toLog("mbk07 " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
+				SRPCSignalClass::Instance().toLog("mbk07 " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				emit toProtocol(message);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -152,7 +154,7 @@ void RPC_mbk07_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("mbk07 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 		}
 	}
