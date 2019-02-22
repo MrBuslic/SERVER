@@ -2238,8 +2238,7 @@ bool readGMatrix(const QString& fname, QByteArray& g_ba, QString& err)
 		tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
 		for(auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
 		{
-			g_ba.push_back(*itr);
-			if(++itr == end)
+ 			if(++itr == end)
 				break;
 		}
 	}
@@ -2617,7 +2616,11 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	// END DEBUG
 
 	toProtocol("Вычисление СКО и МО");
-	FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
+	//FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
+	FilteredFrameSeriesMath math(IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data); // FIXME: use braces!
+	math.set_percentile(10);
+	math.process();
+
 	auto TMP_SRED = math.get_avg();
 
 	double avg_val = 0.0, sd_val = 0.0;
@@ -2734,7 +2737,11 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 	QByteArray mask = getEffectiveMaskForFrames(IMYA_DIR, GAS, pict_data);
 
 	toProtocol("Вычисление СКО и МО");
-	FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
+	//FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
+	FilteredFrameSeriesMath math(IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data); // FIXME: use braces!
+	math.set_percentile(10);
+	math.process();
+
 	auto TMP_SRED = math.get_avg();
 	auto TMP_SKO = math.get_sd();
 	fThreshold = 0.5 / static_cast<double>(math.n_files() * pict_data->kadr_count);
@@ -2888,6 +2895,19 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 		{
 			out_mo_frame_ptr[i_pix] = 1000;
 			MOerr++;
+
+			// DEBUG OUTPUT, nb: filmviewer adds +1/+1 to coords
+			//if (i_pix > 0 * pict_data->string_length)
+			//{
+			//	const int idx_ii = i_pix / pict_data->string_length;
+			//	const int idx_jj = i_pix % pict_data->string_length;
+
+			//	toProtocol(QString("(%4, %5): MO ЭТ = %1, ЭКСП = %2, дельта = %3")
+			//		.arg(avg1_data[i_pix], 0, 'G', 4)
+			//		.arg(avg2_data[i_pix], 0, 'G', 4)
+			//		.arg(sd1_data[i_pix] * MO, 0, 'G', 4)
+			//		.arg(idx_ii).arg(idx_jj));
+			//}
 		}
 	}
 
@@ -2914,8 +2934,9 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 		{
 			out_sko_frame_ptr[i_pix] = 1000;
 			SKOerr++;
+
 			// DEBUG OUTPUT, nb: filmviewer adds +1/+1 to coords
-			//if (i_pix > 1000 * pict_data->string_length)
+			//if (i_pix > 0 * pict_data->string_length)
 			//{
 			//	const int idx_ii = i_pix / pict_data->string_length;
 			//	const int idx_jj = i_pix % pict_data->string_length;

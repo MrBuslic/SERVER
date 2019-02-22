@@ -2,9 +2,258 @@
 
 #include <vector>
 #include <algorithm>
+#include <vector>
+#include <queue>
+#include <set>
+
 #include <QString>
 #include <QDataStream>
+
 #include <easy_frame_io.h>
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+template<typename value_type>
+class fixed_max_queue_v4
+{
+public:
+	fixed_max_queue_v4(uint32_t sample_size_, uint32_t n_samples_) :
+		sample_size(sample_size_), n_samples(n_samples_), min_values(std::make_unique<value_type[]>(n_samples_))
+	{
+		storage = std::unique_ptr<value_type[]>(new value_type[sample_size * n_samples]);
+		std::fill(&min_values[0], &min_values[n_samples], (std::numeric_limits<value_type>::min)());
+		std::fill(sample_ptr(0), sample_ptr(n_samples), (std::numeric_limits<value_type>::min)());
+	}
+
+	fixed_max_queue_v4(const fixed_max_queue_v4&) = delete;
+
+	inline value_type& get_min(const uint32_t iSample)
+	{
+		return min_values[iSample];
+	}
+
+	inline value_type* sample_ptr(const uint32_t iSample) const
+	{
+		return &storage[iSample * sample_size];
+	}
+
+	void push(const uint32_t iSample, const value_type& v)
+	{
+		value_type& min_value = get_min(iSample);
+		if (min_value > v)
+			return;
+
+		auto minIt = std::min_element(sample_ptr(iSample), sample_ptr(iSample + 1));
+		*minIt = v;
+		min_value = *std::min_element(sample_ptr(iSample), sample_ptr(iSample + 1));
+	}
+
+	void seal()
+	{
+		for (uint32_t i = 0; i < n_samples; ++i)
+			seal(i);
+	}
+
+	void seal(const uint32_t iSample)
+	{
+		std::sort(sample_ptr(iSample), sample_ptr(iSample + 1));
+
+		auto minItr = std::find_if_not(sample_ptr(iSample), sample_ptr(iSample + 1), [](const value_type& v){
+			return (v == (std::numeric_limits<value_type>::min)());
+		});
+
+		value_type& min_value = get_min(iSample);
+		if (minItr == sample_ptr(iSample + 1))
+			min_value = (std::numeric_limits<value_type>::min)();
+		else
+			min_value = *minItr;
+	}
+
+	void dump()
+	{
+		for (int i = 0; i < n_samples; ++i)
+		{
+			std::cout << "sample#" << i << " :";
+			dump(i);
+		}
+	}
+
+	void dump(const uint32_t iSample)
+	{
+		std::cout << "(min=" << get_min(iSample) << ") ";
+		auto pSample = sample_ptr(iSample);
+		for (uint32_t i = 0; i < sample_size; ++i)
+			std::cout << pSample[i] << " ";
+		std::cout << std::endl;
+	}
+
+	bool is_valid(const uint32_t iSample, const value_type& v)
+	{
+		if (get_min(iSample) == (std::numeric_limits<value_type>::min)())
+			return true;
+
+		auto p = std::equal_range(sample_ptr(iSample), sample_ptr(iSample + 1), v);
+		if ((p.first != sample_ptr(iSample + 1)) && (*p.first == v))
+		{
+			//std::cout << "max#" << iSample << " popping " << v << std::endl;
+			//dump(iSample);
+
+			*p.first = (std::numeric_limits<value_type>::min)();
+			seal(iSample);
+
+			//dump(iSample);
+			return false;
+		}
+
+		return true;
+	}
+
+protected:
+	std::unique_ptr<value_type[]> storage;
+	std::unique_ptr<value_type[]> min_values;
+	uint32_t sample_size, n_samples;
+};
+
+
+template<typename value_type>
+class fixed_min_queue_v4
+{
+public:
+	fixed_min_queue_v4(uint32_t sample_size_, uint32_t n_samples_) :
+		sample_size(sample_size_), n_samples(n_samples_), max_values(std::make_unique<value_type[]>(n_samples_))
+	{
+		storage = std::unique_ptr<value_type[]>(new value_type[sample_size * n_samples]);
+		std::fill(&max_values[0], &max_values[n_samples], (std::numeric_limits<value_type>::max)());
+		std::fill(sample_ptr(0), sample_ptr(n_samples), (std::numeric_limits<value_type>::max)());
+	}
+
+	fixed_min_queue_v4(const fixed_min_queue_v4&) = delete;
+
+	inline value_type& get_max(const uint32_t iSample)
+	{
+		return max_values[iSample];
+	}
+
+	inline value_type* sample_ptr(const uint32_t iSample) const
+	{
+		return &storage[iSample * sample_size];
+	}
+
+	void push(const uint32_t iSample, const value_type& v)
+	{
+		value_type& max_value = get_max(iSample);
+		if (max_value < v)
+			return;
+
+		auto maxIt = std::max_element(sample_ptr(iSample), sample_ptr(iSample + 1));
+		*maxIt = v;
+		max_value = *std::max_element(sample_ptr(iSample), sample_ptr(iSample + 1));
+	}
+
+	void seal()
+	{
+		for (uint32_t i = 0; i < n_samples; ++i)
+			seal(i);
+	}
+
+	void seal(const uint32_t iSample)
+	{
+		std::sort(sample_ptr(iSample), sample_ptr(iSample + 1));
+
+		auto maxItr = std::find_if_not(sample_ptr(iSample), sample_ptr(iSample + 1), [](const value_type& v){
+			return (v == (std::numeric_limits<value_type>::max)());
+		});
+
+		value_type& max_value = get_max(iSample);
+		if (maxItr == sample_ptr(iSample + 1))
+			max_value = (std::numeric_limits<value_type>::max)();
+		else
+			max_value = *maxItr;
+	}
+
+	void dump()
+	{
+		for (uint32_t i = 0; i < n_samples; ++i)
+		{
+			std::cout << "sample#" << i << " :";
+			dump(i);
+		}
+	}
+
+	void dump(const uint32_t iSample)
+	{
+		std::cout << "(max=" << get_max(iSample) << ") ";
+		auto pSample = sample_ptr(iSample);
+		for (uint32_t i = 0; i < sample_size; ++i)
+			std::cout << pSample[i] << " ";
+		std::cout << std::endl;
+	}
+
+	bool is_valid(const uint32_t iSample, const value_type& v)
+	{
+		if (get_max(iSample) == (std::numeric_limits<value_type>::max)())
+			return true;
+
+		auto p = std::equal_range(sample_ptr(iSample), sample_ptr(iSample + 1), v);
+		if ((p.first != sample_ptr(iSample + 1)) && (*p.first == v))
+		{
+			//std::cout << "min#" << iSample << " popping " << v << std::endl;
+			//dump(iSample);
+			*p.first = (std::numeric_limits<value_type>::max)();
+			seal(iSample);
+			//dump(iSample);
+			return false;
+		}
+
+		return true;
+	}
+
+protected:
+	std::unique_ptr<value_type[]> storage;
+	std::unique_ptr<value_type[]> max_values;
+	uint32_t sample_size, n_samples;
+};
+
+
+
+template <typename element_type_>
+class NthPercentileFilter_v3
+{
+public:
+	typedef element_type_ element_type;
+
+	NthPercentileFilter_v3(uint32_t sample_size, uint32_t n_samples) : maxQ{ max_queue_t{ sample_size, n_samples } }, minQ{ min_queue_t{ sample_size, n_samples } } {};
+
+	NthPercentileFilter_v3(const NthPercentileFilter_v3&) = delete;
+
+	void observe(uint32_t iSample, const element_type& value)
+	{
+		maxQ.push(iSample, value);
+		minQ.push(iSample, value);
+	}
+
+	void seal()
+	{
+		maxQ.seal();
+		minQ.seal();
+	}
+
+	bool is_valid(uint32_t iSample, const element_type& value)
+	{
+		return maxQ.is_valid(iSample, value) && minQ.is_valid(iSample, value);
+	}
+
+protected:
+	typedef fixed_max_queue_v4<element_type> max_queue_t;
+	typedef fixed_min_queue_v4<element_type> min_queue_t;
+	max_queue_t maxQ;
+	min_queue_t minQ;
+};
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 class Spectrum
 {
@@ -46,7 +295,7 @@ public:
 		if ((f_max <= f_min) || (f_min < 0))
 			throw std::exception("Некорректные значения частот!");
 
-		int freq_idx_min{ static_cast<int>(f_min / getResolution()) }, freq_idx_max{ static_cast<int>(f_max / getResolution()) };
+		unsigned int freq_idx_min{ static_cast<unsigned int>(f_min / getResolution()) }, freq_idx_max{ static_cast<unsigned int>(f_max / getResolution()) };
 
 		if (freq_idx_max > get().size())
 			throw std::exception("Частота за пределами спектра!");
@@ -210,7 +459,7 @@ public:
 		return data_stream;
 	}
 
-	static QByteArray getFileListDTSHash(const QStringList& fnames)
+	static QByteArray getFileListDTSHash(const QStringList& fnames, const QString& extra_key = "")
 	{
 		//quint64 ret = 0LL;
 		QByteArray key = "frame";
@@ -228,6 +477,11 @@ public:
 
 			hasher.addData(reinterpret_cast<char*>(&modStamp), sizeof(modStamp));
 			hasher.addData(reinterpret_cast<char*>(&fileSize), sizeof(fileSize));
+		}
+
+		if (!extra_key.isEmpty())
+		{
+			hasher.addData(extra_key.toLocal8Bit());
 		}
 
 		return hasher.result();
@@ -272,6 +526,8 @@ class FrameSeriesMath
 public:
 	typedef QVector<double> FrameData;
 
+	virtual ~FrameSeriesMath() {};
+
 	FrameSeriesMath(const QString& path, const QString& pattern, const PictStruct* mode) : pic_mode(mode)
 	{
 		QDir vx_dir(path);
@@ -284,7 +540,7 @@ public:
 			fn.prepend(in_path);
 
 		init_cache_fns(in_path);
-		process();
+		//process();
 	}
 
 	FrameSeriesMath(const QStringList& fnames, const PictStruct* mode) : pic_mode(mode)
@@ -301,7 +557,7 @@ public:
 
 		QString in_path = QFileInfo(files[0]).absoluteDir().absolutePath() + "/";
 		init_cache_fns(in_path);
-		process();
+		//process();
 	}
 
 	qint32 n_files() const
@@ -329,16 +585,9 @@ public:
 		return series_suffix;
 	}
 
-protected:
-	void init_cache_fns(const QString& dir_path)
-	{
-		avg_cache_fn = QString("%1/frame_avg_%2_%3.cache").arg(dir_path).arg(pic_mode->name).arg(series_suffix);
-		sd_cache_fn = QString("%1/frame_sd_%2_%3.cache").arg(dir_path).arg(pic_mode->name).arg(series_suffix);
-	}
-
 	void process()
 	{
-		QByteArray series_hash = CachingStorage::getFileListDTSHash(files);
+		QByteArray series_hash = get_hash_key();
 		p_sd_cache = std::make_unique<CachingStorage>(sd_cache_fn, series_hash);
 		p_avg_cache = std::make_unique<CachingStorage>(avg_cache_fn, series_hash);
 
@@ -351,7 +600,19 @@ protected:
 		}
 	}
 
-	void calculate()
+protected:
+	virtual QByteArray get_hash_key()
+	{
+		return CachingStorage::getFileListDTSHash(files);
+	}
+
+	void init_cache_fns(const QString& dir_path)
+	{
+		avg_cache_fn = QString("%1/frame_avg_%2_%3.cache").arg(dir_path).arg(pic_mode->name).arg(series_suffix);
+		sd_cache_fn = QString("%1/frame_sd_%2_%3.cache").arg(dir_path).arg(pic_mode->name).arg(series_suffix);
+	}
+
+	virtual void calculate()
 	{
 		sd_frame.clear();
 		avg_frame.clear();
@@ -437,4 +698,110 @@ protected:
 	std::unique_ptr<CachingStorage>	p_sd_cache, p_avg_cache;
 	QString sd_cache_fn, avg_cache_fn;
 	const PictStruct* pic_mode;
+};
+
+class FilteredFrameSeriesMath : public FrameSeriesMath
+{
+	using FrameSeriesMath::FrameSeriesMath;
+public:
+	FilteredFrameSeriesMath(const QString& path, const QString& pattern, const PictStruct* mode) : FrameSeriesMath(path, pattern, mode)
+	{ };
+
+	FilteredFrameSeriesMath(const QStringList& fnames, const PictStruct* mode) : FrameSeriesMath(fnames, mode)
+	{ };
+
+	void set_percentile(int prc)
+	{
+		percentile = prc;
+	}
+
+protected:
+	virtual QByteArray get_hash_key() override
+	{
+		return CachingStorage::getFileListDTSHash(files, QString::number(percentile));
+	}
+
+	virtual void calculate() override
+	{
+		sd_frame.clear();
+		avg_frame.clear();
+		sd_frame.resize(pic_mode->n_pix);
+		avg_frame.resize(pic_mode->n_pix);
+
+		typedef NthPercentileFilter_v3<short> filter_t;
+		typedef std::unique_ptr<filter_t> filter_ptr_t;
+
+		const int total_frame_count = n_files() * pic_mode->kadr_count;
+		if (total_frame_count <= 1)
+			throw std::logic_error("Недостаточное число кадров!");
+
+
+		const int n_frames_to_filter = total_frame_count * percentile / 100;
+		const int excluded_frames = n_frames_to_filter * 2;
+		const int frames_to_process = total_frame_count - excluded_frames;
+
+		filter_ptr_t pixelFilter = std::make_unique<filter_t>(n_frames_to_filter, pic_mode->n_pix);
+		{
+			// Filter init
+			for (QString& fname : files)
+			{
+				Q10File frame{ fname, pic_mode };
+				if (!frame.open(false))
+					throw std::logic_error("Ошибка чтения кадра!");
+
+				if (!frame.is_open())
+					return;
+
+				for (int i_subframe = 0; i_subframe < frame.get_n_subframes(); i_subframe++)
+				{
+					const Q10File::DataElement* p_subframe_data = frame.get_subframe_data_ptr(i_subframe);
+
+					for (int i_pix = 0; i_pix < pic_mode->n_pix; ++i_pix)
+					//int end_pix_idx = min(pic_mode->n_pix, (stride_i + 1) * N_PIXELS_BATCH);
+					//for (int i_pix = stride_i * N_PIXELS_BATCH; i_pix < end_pix_idx; ++i_pix)
+						pixelFilter->observe(i_pix, p_subframe_data[i_pix]);
+				}
+			}
+
+			// Sealing
+			pixelFilter->seal();
+		}
+
+		// Processing
+		for (QString& fname : files)
+		{
+			Q10File frame{ fname, pic_mode };
+			if (!frame.open(false))
+				throw std::logic_error("Ошибка чтения кадра!");
+
+			if (!frame.is_open())
+				return;
+
+			for (int i_subframe = 0; i_subframe < frame.get_n_subframes(); i_subframe++)
+			{
+				const Q10File::DataElement* p_subframe_data = frame.get_subframe_data_ptr(i_subframe);
+
+				for (int i_pix = 0; i_pix < pic_mode->n_pix; ++i_pix)
+				{
+					auto pix_val_raw = p_subframe_data[i_pix];
+					if (!pixelFilter->is_valid(i_pix, pix_val_raw))
+						continue;
+						
+					double pix_val = static_cast<double>(pix_val_raw);
+					
+					avg_frame[i_pix] += pix_val;
+					sd_frame[i_pix] += pix_val * pix_val;
+				}
+			}
+		}
+
+		for (int i_pix = 0; i_pix < pic_mode->n_pix; i_pix++)
+		{
+			avg_frame[i_pix] /= static_cast<double>(frames_to_process);
+			sd_frame[i_pix] = std::sqrt(static_cast<double>(sd_frame[i_pix] - avg_frame[i_pix] * avg_frame[i_pix] * frames_to_process) / static_cast<double>(frames_to_process - 1));
+		}
+
+	}
+
+	int percentile = 1;
 };
