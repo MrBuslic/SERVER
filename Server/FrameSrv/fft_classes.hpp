@@ -521,10 +521,25 @@ protected:
 	QDataStream data_stream;
 };
 
-class FrameSeriesMath
+class IFrameSeriesMath
 {
 public:
 	typedef QVector<double> FrameData;
+
+	virtual ~IFrameSeriesMath() {};
+	virtual FrameData get_sd() = 0;
+	virtual FrameData get_avg() = 0;
+	virtual void process() = 0;
+	virtual qint32 n_files() const = 0;
+
+protected:
+	virtual QByteArray get_hash_key() const = 0;
+	virtual void calculate() = 0;
+};
+
+class FrameSeriesMath : public IFrameSeriesMath
+{
+public:
 
 	virtual ~FrameSeriesMath() {};
 
@@ -560,7 +575,7 @@ public:
 		//process();
 	}
 
-	qint32 n_files() const
+	qint32 n_files() const override
 	{
 		return files.length();
 	}
@@ -570,12 +585,12 @@ public:
 		return files;
 	}
 
-	FrameData get_sd()
+	FrameData get_sd() override
 	{
 		return sd_frame;
 	}
 
-	FrameData get_avg()
+	FrameData get_avg() override
 	{
 		return avg_frame;
 	}
@@ -585,7 +600,7 @@ public:
 		return series_suffix;
 	}
 
-	void process()
+	void process() override
 	{
 		QByteArray series_hash = get_hash_key();
 		p_sd_cache = std::make_unique<CachingStorage>(sd_cache_fn, series_hash);
@@ -601,7 +616,7 @@ public:
 	}
 
 protected:
-	virtual QByteArray get_hash_key()
+	virtual QByteArray get_hash_key() const override
 	{
 		return CachingStorage::getFileListDTSHash(files);
 	}
@@ -704,19 +719,14 @@ class FilteredFrameSeriesMath : public FrameSeriesMath
 {
 	using FrameSeriesMath::FrameSeriesMath;
 public:
-	FilteredFrameSeriesMath(const QString& path, const QString& pattern, const PictStruct* mode) : FrameSeriesMath(path, pattern, mode)
+	FilteredFrameSeriesMath(const QString& path, const QString& pattern, const PictStruct* mode, int percentile_) : FrameSeriesMath(path, pattern, mode), percentile(percentile_)
 	{ };
 
-	FilteredFrameSeriesMath(const QStringList& fnames, const PictStruct* mode) : FrameSeriesMath(fnames, mode)
+	FilteredFrameSeriesMath(const QStringList& fnames, const PictStruct* mode, int percentile_) : FrameSeriesMath(fnames, mode), percentile(percentile_)
 	{ };
-
-	void set_percentile(int prc)
-	{
-		percentile = prc;
-	}
 
 protected:
-	virtual QByteArray get_hash_key() override
+	virtual QByteArray get_hash_key() const override
 	{
 		return CachingStorage::getFileListDTSHash(files, QString::number(percentile));
 	}

@@ -2586,7 +2586,7 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 }
 
 
-int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QString GAS, double N_SIGMA, int KONTUR_STOLBEC, int KONTUR_STROKA)
+int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QString GAS, double N_SIGMA, int KONTUR_STOLBEC, int KONTUR_STROKA, int PERCENTILE)
 {
 	BKOIInfDescriptor& bkoi_desc = *get_current_bkoi_desc();
 	const PictStruct* pict_data{ bkoi_desc.getPictParams(REZIM) };
@@ -2616,12 +2616,19 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	// END DEBUG
 
 	toProtocol("Вычисление СКО и МО");
-	//FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
-	FilteredFrameSeriesMath math(IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data); // FIXME: use braces!
-	math.set_percentile(10);
-	math.process();
+	QString frameNameMask = QString("*frame*%1.q10").arg(pict_data->name);
+	IFrameSeriesMath::FrameData TMP_SRED;
+	{
+		std::unique_ptr<IFrameSeriesMath> pSeriesMath;
+		if (PERCENTILE == 0)
+			pSeriesMath = std::make_unique<FrameSeriesMath>(IMYA_DIR, frameNameMask, pict_data);
+		else
+			pSeriesMath = std::make_unique<FilteredFrameSeriesMath>(IMYA_DIR, frameNameMask, pict_data, PERCENTILE);
 
-	auto TMP_SRED = math.get_avg();
+		pSeriesMath->process();
+
+		TMP_SRED = pSeriesMath->get_avg();
+	}
 
 	double avg_val = 0.0, sd_val = 0.0;
 	int n_valued_pix = 0;
@@ -2710,10 +2717,8 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	return NOT_IMPLEMENTED;
 }
 
-int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX)
+int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX, int PERCENTILE)
 {
-	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
-
 	BKOIInfDescriptor& bkoi_desc = *get_current_bkoi_desc();
 	const PictStruct* pict_data{ bkoi_desc.getPictParams(REZIM) };
 	if (pict_data == nullptr)
@@ -2736,15 +2741,24 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 
 	QByteArray mask = getEffectiveMaskForFrames(IMYA_DIR, GAS, pict_data);
 
-	toProtocol("Вычисление СКО и МО");
-	//FrameSeriesMath math{ IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data };
-	FilteredFrameSeriesMath math(IMYA_DIR, QString("*frame*%1.q10").arg(pict_data->name), pict_data); // FIXME: use braces!
-	math.set_percentile(10);
-	math.process();
 
-	auto TMP_SRED = math.get_avg();
-	auto TMP_SKO = math.get_sd();
-	fThreshold = 0.5 / static_cast<double>(math.n_files() * pict_data->kadr_count);
+	toProtocol("Вычисление СКО и МО");
+	QString frameNameMask = QString("*frame*%1.q10").arg(pict_data->name);
+	IFrameSeriesMath::FrameData TMP_SRED, TMP_SKO;
+	{
+		std::unique_ptr<IFrameSeriesMath> pSeriesMath;
+		if (PERCENTILE == 0)
+			pSeriesMath = std::make_unique<FrameSeriesMath>(IMYA_DIR, frameNameMask, pict_data);
+		else
+			pSeriesMath = std::make_unique<FilteredFrameSeriesMath>(IMYA_DIR, frameNameMask, pict_data, PERCENTILE);
+
+		pSeriesMath->process();
+
+		TMP_SRED = pSeriesMath->get_avg();
+		TMP_SKO = pSeriesMath->get_sd();
+		
+		fThreshold = 0.5 / static_cast<double>(pSeriesMath->n_files() * pict_data->kadr_count);
+	}
 
 	toProtocol("Вычисление мёртвых пикселей");
 	int dead_count = 0;
@@ -2795,7 +2809,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 }
 
 
-int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, int MO, double SKO, int MERTV)
+int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, double MO, double SKO, int MERTV)
 {
 	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZIM) };
 	if (!pict_data)
