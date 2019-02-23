@@ -2230,17 +2230,20 @@ bool readGMatrix(const QString& fname, QByteArray& g_ba, QString& err)
 							"не существует\nРасчет будет без кадра \"гасящего\".").arg(fname);
 		return false;
 	}
+
 	QFile g_file(fname);
-	if(g_file.open(QIODevice::ReadOnly))
+	if (!g_file.open(QIODevice::ReadOnly))
+		return false;
+
+	const int q10_header_size = 48;
+	QByteArray tmp_g_ba = g_file.readAll();
+	tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
+	g_ba.reserve(tmp_g_ba.length() - 48);
+	for(auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
 	{
-		const int q10_header_size = 48;
-		QByteArray tmp_g_ba = g_file.readAll();
-		tmp_g_ba.remove(0, q10_header_size);//удаляем заголовок
-		for(auto itr(tmp_g_ba.begin()), end(tmp_g_ba.end()); itr != end; ++itr)
-		{
- 			if(++itr == end)
-				break;
-		}
+		g_ba.push_back(*itr);
+		if (++itr == end)
+			break;
 	}
 	g_file.close();
 	
