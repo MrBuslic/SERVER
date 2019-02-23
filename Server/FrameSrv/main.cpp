@@ -23,7 +23,7 @@ int main(int argc, char **argv)
 	fftw::Threading::init();
 	fftw::Threading::use_nthreads(std::thread::hardware_concurrency());
 
-	//QMessageBox::critical(0, "crab", "<_^____^_>");
+	//QMessageBox::critical(0, "crab", "Y<_^___^_>Y");
 	LogWidget log_widget;
 	log_widget.show();
 	MApplication appobject;

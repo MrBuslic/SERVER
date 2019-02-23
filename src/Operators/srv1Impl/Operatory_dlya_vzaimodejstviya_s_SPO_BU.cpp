@@ -95,6 +95,8 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 	}
 	if (KU_Mode == "МКО") 
 	{
+		QMutexLocker locker(&mko_mutex);
+
 		auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 		omni_bu.send_SK(KS, IS, receive_words, wait_time);
 		return SUCCESS;
