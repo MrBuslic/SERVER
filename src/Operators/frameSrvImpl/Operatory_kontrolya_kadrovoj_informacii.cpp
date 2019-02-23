@@ -3,6 +3,8 @@
 #include "msg_data.h"
 #include "fftw_wrapper.hpp"
 #include "fft_classes.hpp"
+
+#include "frameseries.h"
 #include <cadr_converter.h>
 #include <easy_frame_io.h>
 #include <boost/range/combine.hpp>
@@ -2619,6 +2621,9 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	// END DEBUG
 
 	toProtocol("Вычисление СКО и МО");
+	if (PERCENTILE)
+		toProtocol(QString("Отбрасывается %1% максимальных и минимальных значений отсчётов").arg(PERCENTILE));
+
 	QString frameNameMask = QString("*frame*%1.q10").arg(pict_data->name);
 	IFrameSeriesMath::FrameData TMP_SRED;
 	{
@@ -2635,7 +2640,7 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 
 	double avg_val = 0.0, sd_val = 0.0;
 	int n_valued_pix = 0;
-	for (int i = 0; i < pict_data->n_pix; ++i)
+	for (quint32 i = 0; i < pict_data->n_pix; ++i)
 	{
 		if (mask[i])
 			continue;
@@ -2658,7 +2663,7 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 
 	QList<int> primary_defect_pix;
 	const double delta_Nsigma = N_SIGMA * sd_val;
-	for (int i = 0; i < pict_data->n_pix; ++i)
+	for (quint32 i = 0; i < pict_data->n_pix; ++i)
 	{
 		if (mask[i])
 			continue;
@@ -2765,7 +2770,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 
 	toProtocol("Вычисление мёртвых пикселей");
 	int dead_count = 0;
-	for (int i = 0; i < pict_data->n_pix; ++i)
+	for (quint32 i = 0; i < pict_data->n_pix; ++i)
 	{
 		if ((mask.at(i) == 0) && ((i / pict_data->string_length) <= iNstr))
 			if ((AMIN < TMP_SRED[i]) && (TMP_SRED[i] < AMAX))
@@ -3521,7 +3526,7 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 
 			for (int subframe_idx = 0; subframe_idx < frame.get_n_subframes(); subframe_idx++)
 			{
-				int synth_ind = 0, pix_idx;
+				quint32 synth_ind = 0, pix_idx;
 				Q10File::DataElement* subframe_data = frame.get_subframe_data_ptr(subframe_idx);
 				for (pix_idx = N_STR * pict_data->string_length; (pix_idx < pict_data->n_pix) && (synth_ind < N_OTS); pix_idx++)
 				{

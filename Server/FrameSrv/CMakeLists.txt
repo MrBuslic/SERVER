@@ -28,8 +28,8 @@ include_directories(${Qt5Gui_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
 
 
-SET(SERV_SOURCES main.cpp application.cpp FrameDBThread.cpp)
-SET(SERV_HEADERS application.h FrameReadThread.h fftw_wrapper.hpp fft_classes.hpp FrameDBThread.h)
+SET(SERV_SOURCES main.cpp application.cpp FrameDBThread.cpp frameseries.cpp)
+SET(SERV_HEADERS application.h FrameReadThread.h frameseries.h percentile.hpp fftw_wrapper.hpp fft_classes.hpp FrameDBThread.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
