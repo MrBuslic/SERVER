@@ -1,4 +1,4 @@
-#include "frameseries.h"
+	#include "frameseries.h"
 #include "percentile.hpp"
 
 #include <easy_frame_io.h>
@@ -18,7 +18,8 @@
 
 //////////////////////////////////////////////////////////////////////////
 
-FrameSeriesMath::FrameSeriesMath(const QString& path, const QString& pattern, const PictStruct* mode) : pic_mode(mode)
+FrameSeriesMath::FrameSeriesMath(const QString& path, const QString& pattern, const PictStruct* mode) 
+	: pic_mode(mode), series_suffix("all"), src_path(path)
 {
 	QDir vx_dir(path);
 	QString in_path = vx_dir.absolutePath() + "/";
@@ -29,7 +30,6 @@ FrameSeriesMath::FrameSeriesMath(const QString& path, const QString& pattern, co
 	for (QString& fn : files)
 		fn.prepend(in_path);
 
-	init_cache_fns(in_path);
 	//process();
 }
 
@@ -45,13 +45,14 @@ FrameSeriesMath::FrameSeriesMath(const QStringList& fnames, const PictStruct* mo
 	quint16 crc = qChecksum(crc_key_bytes.data(), crc_key_bytes.length());
 	series_suffix = QString::number(crc, 16);
 
-	QString in_path = QFileInfo(files[0]).absoluteDir().absolutePath() + "/";
-	init_cache_fns(in_path);
+	src_path = QFileInfo(files[0]).absoluteDir().absolutePath() + "/";
+	
 	//process();
 }
 
 void FrameSeriesMath::process()
 {
+	init_cache_fns();
 	QByteArray series_hash = get_hash_key();
 	p_sd_cache = std::make_unique<CachingStorage>(sd_cache_fn, series_hash);
 	p_avg_cache = std::make_unique<CachingStorage>(avg_cache_fn, series_hash);
@@ -65,10 +66,10 @@ void FrameSeriesMath::process()
 	}
 }
 
-void FrameSeriesMath::init_cache_fns(const QString& dir_path)
+void FrameSeriesMath::init_cache_fns()
 {
-	avg_cache_fn = QString("%1/frame_avg_%2_%3.cache").arg(dir_path).arg(pic_mode->name).arg(series_suffix);
-	sd_cache_fn = QString("%1/frame_sd_%2_%3.cache").arg(dir_path).arg(pic_mode->name).arg(series_suffix);
+	avg_cache_fn = QString("%1/frame_avg_%2_%3.cache").arg(src_path).arg(pic_mode->name).arg(series_suffix);
+	sd_cache_fn = QString("%1/frame_sd_%2_%3.cache").arg(src_path).arg(pic_mode->name).arg(series_suffix);
 }
 
 void FrameSeriesMath::calculate()
@@ -158,6 +159,12 @@ QByteArray FrameSeriesMath::get_hash_key() const
 QByteArray FilteredFrameSeriesMath::get_hash_key() const
 {
 	return CachingStorage::getFileListDTSHash(files, QString::number(percentile));
+}
+
+void FilteredFrameSeriesMath::init_cache_fns()
+{
+	avg_cache_fn = QString("%1/frame_avg_flt%2_%3_%4.cache").arg(src_path).arg(percentile).arg(pic_mode->name).arg(series_suffix);
+	sd_cache_fn = QString("%1/frame_sd_flt%2_%3_%4.cache").arg(src_path).arg(percentile).arg(pic_mode->name).arg(series_suffix);
 }
 
 void FilteredFrameSeriesMath::calculate()

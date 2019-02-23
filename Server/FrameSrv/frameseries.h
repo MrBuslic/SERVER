@@ -21,6 +21,7 @@ public:
 	virtual int32_t n_files() const = 0;
 
 protected:
+	virtual void init_cache_fns() = 0;
 	virtual QByteArray get_hash_key() const = 0;
 	virtual void calculate() = 0;
 };
@@ -89,13 +90,13 @@ public:
 
 protected:
 	virtual QByteArray get_hash_key() const override;
-	void init_cache_fns(const QString& dir_path);
+	void init_cache_fns() override;
 	virtual void calculate();
 	bool load();
 	bool save();
 
 	QStringList files;
-	QString series_suffix;
+	QString series_suffix, src_path;
 	FrameData sd_frame, avg_frame;
 	std::unique_ptr<CachingStorage>	p_sd_cache, p_avg_cache;
 	QString sd_cache_fn, avg_cache_fn;
@@ -114,6 +115,7 @@ public:
 
 protected:
 	virtual QByteArray get_hash_key() const override;
+	void init_cache_fns() override;
 	virtual void calculate() override;
 	int percentile;
 };
