@@ -2751,8 +2751,7 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 	defect_ext_visual.close();
 	// END OUTPUT
 
-
-	return NOT_IMPLEMENTED;
+	return SUCCESS;
 }
 
 int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX, int PERCENTILE)
