@@ -83,7 +83,7 @@ void FrameSeriesMath::calculate()
 	{
 		Q10File frame{ fname, pic_mode };
 		if (!frame.open(false))
-			throw std::logic_error("Îøèáêà ÷òåíèÿ êàäðà!");
+			throw std::logic_error("ÐžÑˆÐ¸Ð±ÐºÐ° Ñ‡Ñ‚ÐµÐ½Ð¸Ñ ÐºÐ°Ð´Ñ€Ð°!");
 
 		if (!frame.is_open())
 			return;
@@ -103,7 +103,7 @@ void FrameSeriesMath::calculate()
 
 	const int total_frame_count = n_files() * pic_mode->kadr_count;
 	if (total_frame_count <= 1)
-		throw std::logic_error("Íåäîñòàòî÷íîå ÷èñëî êàäðîâ!");
+		throw std::logic_error("ÐÐµÐ´Ð¾ÑÑ‚Ð°Ñ‚Ð¾Ñ‡Ð½Ð¾Ðµ Ñ‡Ð¸ÑÐ»Ð¾ ÐºÐ°Ð´Ñ€Ð¾Ð²!");
 
 	for (uint32_t i_pix = 0; i_pix < pic_mode->n_pix; i_pix++)
 	{
@@ -179,7 +179,7 @@ void FilteredFrameSeriesMath::calculate()
 
 	const int total_frame_count = n_files() * pic_mode->kadr_count;
 	if (total_frame_count <= 1)
-		throw std::logic_error("Íåäîñòàòî÷íîå ÷èñëî êàäðîâ!");
+		throw std::logic_error("ÐÐµÐ´Ð¾ÑÑ‚Ð°Ñ‚Ð¾Ñ‡Ð½Ð¾Ðµ Ñ‡Ð¸ÑÐ»Ð¾ ÐºÐ°Ð´Ñ€Ð¾Ð²!");
 
 
 	const int n_frames_to_filter = total_frame_count * percentile / 100;
@@ -193,7 +193,7 @@ void FilteredFrameSeriesMath::calculate()
 		{
 			Q10File frame{ fname, pic_mode };
 			if (!frame.open(false))
-				throw std::logic_error("Îøèáêà ÷òåíèÿ êàäðà!");
+				throw std::logic_error("ÐžÑˆÐ¸Ð±ÐºÐ° Ñ‡Ñ‚ÐµÐ½Ð¸Ñ ÐºÐ°Ð´Ñ€Ð°!");
 
 			if (!frame.is_open())
 				return;
@@ -216,7 +216,7 @@ void FilteredFrameSeriesMath::calculate()
 	{
 		Q10File frame{ fname, pic_mode };
 		if (!frame.open(false))
-			throw std::logic_error("Îøèáêà ÷òåíèÿ êàäðà!");
+			throw std::logic_error("ÐžÑˆÐ¸Ð±ÐºÐ° Ñ‡Ñ‚ÐµÐ½Ð¸Ñ ÐºÐ°Ð´Ñ€Ð°!");
 
 		if (!frame.is_open())
 			return;
@@ -328,7 +328,7 @@ QByteArray CachingStorage::getFileListDTSHash(const QStringList& fnames, const Q
 	{
 		srcInfo.setFile(fname);
 		if (!srcInfo.exists())
-			throw std::exception("Ôàéë íå ñóùåñòâóåò!");
+			throw std::exception("Ð¤Ð°Ð¹Ð» Ð½Ðµ ÑÑƒÑ‰ÐµÑÑ‚Ð²ÑƒÐµÑ‚!");
 
 		qint64 modStamp = srcInfo.lastModified().toMSecsSinceEpoch();
 		qint64 fileSize = srcInfo.size();
@@ -350,7 +350,7 @@ QByteArray CachingStorage::getFileContents(const QString& fname)
 	QFile in_file(fname);
 
 	if (!in_file.open(QIODevice::ReadOnly))
-		throw std::exception("Îøèáêà îòêðûòèÿ ôàéëà!");
+		throw std::exception("ÐžÑˆÐ¸Ð±ÐºÐ° Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚Ð¸Ñ Ñ„Ð°Ð¹Ð»Ð°!");
 
 	QByteArray ret = in_file.readAll();
 	in_file.close();
