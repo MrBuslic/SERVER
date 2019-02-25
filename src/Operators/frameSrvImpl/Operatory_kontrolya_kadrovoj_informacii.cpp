@@ -3474,7 +3474,14 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 	if (frames_to_process.empty())
 		LOG_AND_RETURN("Ошибка: не найдены кадры для обработки", LOGIC_ERROR);
 
+	bool saveEachSpectrum = false;
 	bool useAllFiles = (N_KADR_SERIYA <= 0);
+	if (N_KADR_SERIYA == 1)
+	{
+		toProtocol("Производится вычисление спектров отдельных кадров в серии");
+		saveEachSpectrum = useAllFiles = true;
+	}
+	
 
 	QByteArray mask = getEffectiveMaskForFrames(IMYA_DIR, IMYA_FAJLA_GAS, pict_data);
 
@@ -3516,6 +3523,8 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 
 		toProtocol("Вычисление СКО и МО");
 		FrameSeriesMath math{ frames_batch, pict_data };
+		math.process();
+
 		const QStringList& files = math.get_files();
 		const qint32 n_files = math.n_files();
 		toProtocol(QString("Обработано файлов: %1").arg(n_files));
@@ -3572,41 +3581,70 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 					plan.execute();
 					out.normalize();
 					auto res = get_magnitudes(out, out_N);
-					spc.add_partial(res);
+					if (saveEachSpectrum)
+					{
+						Spectrum single_spc(out_N, f_step);
+						single_spc.add_partial(res);
+
+						//toProtocol(QString("Кадр %1: power = %2...").arg(tmp_fname).arg(dbg_spc.getPower(5000.0, 35000.0)));
+						//dbg_spc.normalize();
+						//toProtocol(QString("Кадр %1: Npower = %2...").arg(tmp_fname).arg(dbg_spc.getPower(5000.0, 35000.0)));
+						QString bin_spectrum = QString("%1/fft_%2_%3.bin").arg(IMYA_DIR).arg(pict_data->name).arg(i);
+						QString csv_spectrum = QString("%1/fft_%2_%3.csv").arg(IMYA_DIR).arg(pict_data->name).arg(i); // math.get_series_suffix()
+
+						if (!single_spc.save(bin_spectrum))
+						{
+							toProtocol(QString("Ошибка сохранения данных спектра кадра '%1' в файл '%2'!").arg(tmp_fname).arg(bin_spectrum));
+							save_ok = false;
+						}
+						else
+							toProtocol(QString("Данные спектра кадра '%1' сохранёны в файл '%2'").arg(tmp_fname).arg(bin_spectrum));
+
+						if (!single_spc.saveCsv(csv_spectrum))
+						{
+							toProtocol(QString("Ошибка сохранения данных спектра кадра '%1' в файл '%2'!").arg(tmp_fname).arg(csv_spectrum));
+							save_ok = false;
+						}
+						else
+							toProtocol(QString("Csv-данные спектра кадра '%1' сохранены в файл '%2'").arg(tmp_fname).arg(csv_spectrum));
+					}
+					else
+						spc.add_partial(res);
 
 					//Spectrum dbg_spc(out_N, f_step);
 					//dbg_spc.add_partial(res);
-					//toProtocol(QString("Кадр %1: power = %2...").arg(tmp_fname).arg(dbg_spc.getPower(5000.0, 35000.0)));
-					//dbg_spc.normalize();
-					//toProtocol(QString("Кадр %1: Npower = %2...").arg(tmp_fname).arg(dbg_spc.getPower(5000.0, 35000.0)));
 				}
 			}
 		}
 
-		//toProtocol(QString("Series: power = %1, N=%2").arg(spc.getPower(5000.0, 35000.0)).arg(spc.getN()));
-		spc.normalize();
-		//toProtocol(QString("Series: Npower = %1").arg(spc.getPower(5000.0, 35000.0)));
 
-		QString spc_suffix = useAllFiles ? "-ALL" : QString("_%1").arg(block_idx / block_stride);
-		QString bin_spectrum = QString("%1/fft_%2%3.bin").arg(IMYA_DIR).arg(pict_data->name).arg(spc_suffix);
-		QString csv_spectrum = QString("%1/fft_%2%3.csv").arg(IMYA_DIR).arg(pict_data->name).arg(spc_suffix); // math.get_series_suffix()
-
-		if (!spc.save(bin_spectrum))
+		if (!saveEachSpectrum)
 		{
-			toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(bin_spectrum));
-			save_ok = false;
-		}
-		else
-			toProtocol(QString("Данные спектра сохранёны в файл '%1'").arg(bin_spectrum));
+			//toProtocol(QString("Series: power = %1, N=%2").arg(spc.getPower(5000.0, 35000.0)).arg(spc.getN()));
+			spc.normalize();
+			//toProtocol(QString("Series: Npower = %1").arg(spc.getPower(5000.0, 35000.0)));
 
-		if (!spc.saveCsv(csv_spectrum))
-		{
-			toProtocol(QString("Ошибка сохранения данных спектра в файл %1!").arg(csv_spectrum));
-			save_ok = false;
-		}
-		else
-			toProtocol(QString("Csv-данные спектра сохранены в файл '%1'").arg(csv_spectrum));
+			QString spc_suffix = useAllFiles ? "-ALL" : QString("_%1").arg(block_idx / block_stride);
+			QString bin_spectrum = QString("%1/fft_%2%3.bin").arg(IMYA_DIR).arg(pict_data->name).arg(spc_suffix);
+			QString csv_spectrum = QString("%1/fft_%2%3.csv").arg(IMYA_DIR).arg(pict_data->name).arg(spc_suffix); // math.get_series_suffix()
 
+			if (!spc.save(bin_spectrum))
+			{
+				toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(bin_spectrum));
+				save_ok = false;
+			}
+			else
+				toProtocol(QString("Данные спектра сохранёны в файл '%1'").arg(bin_spectrum));
+
+			if (!spc.saveCsv(csv_spectrum))
+			{
+				toProtocol(QString("Ошибка сохранения данных спектра в файл '%1'!").arg(csv_spectrum));
+				save_ok = false;
+			}
+			else
+				toProtocol(QString("Csv-данные спектра сохранены в файл '%1'").arg(csv_spectrum));
+
+		}
 	}
 
 	int skipped_frames = frames_to_process.size() - block_idx;
