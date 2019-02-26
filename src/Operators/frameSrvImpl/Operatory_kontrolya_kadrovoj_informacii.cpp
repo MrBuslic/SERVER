@@ -2846,7 +2846,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 }
 
 
-int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, double MO, double SKO, int MERTV)
+int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, double MO, double SKO, int NESRAV_MERTV, int NESRAV_MO, int NESRAV_SKO)
 {
 	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZIM) };
 	if (!pict_data)
@@ -3024,7 +3024,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	dead_2.close();
 	toProtocol(QString("Количество ошибок сравнения мёртвых пикселей равно %1 (%2% кадра)").arg(DEADerr).arg(100. * DEADerr / pict_data->n_pix, 0, 'G', 4));
 
-	return ((MOerr == 0) && (SKOerr == 0) && (DEADerr == 0)) ? SUCCESS : LOGIC_ERROR;
+	return ((MOerr < NESRAV_MO) && (SKOerr < NESRAV_SKO) && (DEADerr < NESRAV_MERTV)) ? SUCCESS : LOGIC_ERROR;
 }
 
 
@@ -3522,15 +3522,20 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 		QByteArray local_mask = mask;
 
 		toProtocol("Вычисление СКО и МО");
-		FrameSeriesMath math{ frames_batch, pict_data };
-		math.process();
+		std::unique_ptr<FrameSeriesMath> pMath;
+		if (useAllFiles)
+			pMath = std::make_unique<FrameSeriesMath>(IMYA_DIR, FRAME_NAME_MASK, pict_data);
+		else
+			pMath = std::make_unique<FrameSeriesMath>(frames_batch, pict_data);
 
-		const QStringList& files = math.get_files();
-		const qint32 n_files = math.n_files();
+		pMath->process();
+
+		const QStringList& files = pMath->get_files();
+		const qint32 n_files = pMath->n_files();
 		toProtocol(QString("Обработано файлов: %1").arg(n_files));
 
-		auto TMP_SRED = math.get_avg();
-		auto TMP_SKO = math.get_sd();
+		auto TMP_SRED = pMath->get_avg();
+		auto TMP_SKO = pMath->get_sd();
 
 		// Выбрасываем пиксели с 0 СКО
 		quint64 nDead = 0;
@@ -3572,8 +3577,6 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 						synth_str[synth_ind++] = p_avg_data[pix_idx] - static_cast<double>(subframe_data[pix_idx]);
 				}
 
-				toProtocol(QString("Кадр %1: pix_idx=%2").arg(tmp_fname).arg(pix_idx));
-
 				///////////////////////////// FFT
 #pragma omp critical
 				{
@@ -3600,13 +3603,13 @@ int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, Q
 						else
 							toProtocol(QString("Данные спектра кадра '%1' сохранёны в файл '%2'").arg(tmp_fname).arg(bin_spectrum));
 
-						if (!single_spc.saveCsv(csv_spectrum))
-						{
-							toProtocol(QString("Ошибка сохранения данных спектра кадра '%1' в файл '%2'!").arg(tmp_fname).arg(csv_spectrum));
-							save_ok = false;
-						}
-						else
-							toProtocol(QString("Csv-данные спектра кадра '%1' сохранены в файл '%2'").arg(tmp_fname).arg(csv_spectrum));
+						//if (!single_spc.saveCsv(csv_spectrum))
+						//{
+						//	toProtocol(QString("Ошибка сохранения данных спектра кадра '%1' в файл '%2'!").arg(tmp_fname).arg(csv_spectrum));
+						//	save_ok = false;
+						//}
+						//else
+						//	toProtocol(QString("Csv-данные спектра кадра '%1' сохранены в файл '%2'").arg(tmp_fname).arg(csv_spectrum));
 					}
 					else
 						spc.add_partial(res);
