@@ -171,6 +171,7 @@ MApplication::MApplication(QObject *parent)
 	catch (std::exception& err)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
+		SRPCSignalClass::Instance().toLog(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
