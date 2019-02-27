@@ -4,7 +4,6 @@
 #pragma warning (push, 0)
 #include <QDialog>
 #include <QDir>
-#include <QMessageAuthenticationCode>
 #pragma warning (pop)
 #include "comappFrame_socket_rpc.h"
 

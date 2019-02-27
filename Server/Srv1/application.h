@@ -298,7 +298,6 @@ public:
 
 	int read_ab(int A, int P_A, int CHSD, QVariantList& res);
 	int write_ab(int A, int P_A, QVariantList data);
-	bool get_mode();
 
 	/*!
 	*	\brief Чтение абонента
@@ -333,7 +332,7 @@ public:
 
 	enum MODE{ MODE_KSH = 0, MODE_TPO, MODE_SPO, MODE_ERR };
 
-
+	MODE get_mode();
 	//enum class CBK_SPO_TYPE : int
 	enum CBK_SPO_TYPE_t
 	{
@@ -368,6 +367,7 @@ private:
 	int MApplication::FormKeyVal(const QVariantList& src, QVariantList* K, QVariantList* V);
 
 	int test_var;
+	QMutex mko_mutex;
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
 	 *
