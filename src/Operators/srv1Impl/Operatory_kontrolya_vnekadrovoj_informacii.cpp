@@ -631,6 +631,8 @@ int MApplication::check_kiak(QString IMYA, bool tpo_flag)
 		ZAPIS_AB(4, 17, QVariantList() << 0x300D << 0x310D << 0x320D, tpo_flag);
 	}
 
+	Sleep(10);
+
 	if(!check_kiak_words(itr->first, 0xFF00))
 		return LOGIC_ERROR;
 

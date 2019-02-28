@@ -206,6 +206,8 @@ void RPC_monitor_SIGNAL_Object::read_data()
 		{
 			QString op_name;
 			tmp_stream >> op_name;
+			int call_number;
+			tmp_stream >> call_number;
 
 			SRPCSignalClass::Instance().toLog("monitor new signal " + op_name);
 
@@ -213,7 +215,7 @@ void RPC_monitor_SIGNAL_Object::read_data()
 			{
 				QVariantList message_list;
 				tmp_stream >> message_list;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" message_list = "+RPCSignalClass::QVariantToString(message_list));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " message_list = "+RPCSignalClass::QVariantToString(message_list));
 				emit toLogList(message_list);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -223,13 +225,13 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toProtocolList(QVariantList)")
 			{
 				QVariantList message_list;
 				tmp_stream >> message_list;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" message_list = "+RPCSignalClass::QVariantToString(message_list));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " message_list = "+RPCSignalClass::QVariantToString(message_list));
 				emit toProtocolList(message_list);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -239,16 +241,16 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "NPKError(int, QString)")
 			{
 				int code;
 				tmp_stream >> code;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" code = "+RPCSignalClass::QVariantToString(code));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " code = "+RPCSignalClass::QVariantToString(code));
 				QString msg;
 				tmp_stream >> msg;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" msg = "+RPCSignalClass::QVariantToString(msg));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " msg = "+RPCSignalClass::QVariantToString(msg));
 				emit NPKError(code, msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -258,13 +260,13 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "TpoDataError(QString)")
 			{
 				QString msg;
 				tmp_stream >> msg;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" msg = "+RPCSignalClass::QVariantToString(msg));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " msg = "+RPCSignalClass::QVariantToString(msg));
 				emit TpoDataError(msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -274,13 +276,13 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "keepClientAlive(int&)")
 			{
 				int code;
 				tmp_stream >> code;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" code = "+RPCSignalClass::QVariantToString(code));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " code = "+RPCSignalClass::QVariantToString(code));
 				emit keepClientAlive(code);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -293,22 +295,22 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "KSFound(int, int, QVariantList, int)")
 			{
 				int KS;
 				tmp_stream >> KS;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" KS = "+RPCSignalClass::QVariantToString(KS));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " KS = "+RPCSignalClass::QVariantToString(KS));
 				int chan;
 				tmp_stream >> chan;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" chan = "+RPCSignalClass::QVariantToString(chan));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " chan = "+RPCSignalClass::QVariantToString(chan));
 				QVariantList data;
 				tmp_stream >> data;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" data = "+RPCSignalClass::QVariantToString(data));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " data = "+RPCSignalClass::QVariantToString(data));
 				int os;
 				tmp_stream >> os;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" os = "+RPCSignalClass::QVariantToString(os));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " os = "+RPCSignalClass::QVariantToString(os));
 				emit KSFound(KS, chan, data, os);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -318,16 +320,16 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "OnboardTimeTick(int, QDateTime)")
 			{
 				int tickId;
 				tmp_stream >> tickId;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" tickId = "+RPCSignalClass::QVariantToString(tickId));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " tickId = "+RPCSignalClass::QVariantToString(tickId));
 				QDateTime utcStamp;
 				tmp_stream >> utcStamp;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" utcStamp = "+RPCSignalClass::QVariantToString(utcStamp));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " utcStamp = "+RPCSignalClass::QVariantToString(utcStamp));
 				emit OnboardTimeTick(tickId, utcStamp);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -337,13 +339,13 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "newPUPS(int)")
 			{
 				int pups;
 				tmp_stream >> pups;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" pups = "+RPCSignalClass::QVariantToString(pups));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " pups = "+RPCSignalClass::QVariantToString(pups));
 				emit newPUPS(pups);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -353,16 +355,16 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "newBAOData(QString, int)")
 			{
 				QString name;
 				tmp_stream >> name;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" name = "+RPCSignalClass::QVariantToString(name));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " name = "+RPCSignalClass::QVariantToString(name));
 				int com_code;
 				tmp_stream >> com_code;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" com_code = "+RPCSignalClass::QVariantToString(com_code));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " com_code = "+RPCSignalClass::QVariantToString(com_code));
 				emit newBAOData(name, com_code);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -372,13 +374,13 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "BvStateChanged(int)")
 			{
 				int state;
 				tmp_stream >> state;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" state = "+RPCSignalClass::QVariantToString(state));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " state = "+RPCSignalClass::QVariantToString(state));
 				emit BvStateChanged(state);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -388,13 +390,13 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "tmChanged(QVariantList)")
 			{
 				QVariantList tm_list;
 				tmp_stream >> tm_list;
-				SRPCSignalClass::Instance().toLog("monitor " + op_name +" tm_list = "+RPCSignalClass::QVariantToString(tm_list));
+				SRPCSignalClass::Instance().toLog("monitor " + op_name +" call_number "+ QString::number(call_number) + " tm_list = "+RPCSignalClass::QVariantToString(tm_list));
 				emit tmChanged(tm_list);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -404,7 +406,7 @@ void RPC_monitor_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("monitor signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 		}
 	}

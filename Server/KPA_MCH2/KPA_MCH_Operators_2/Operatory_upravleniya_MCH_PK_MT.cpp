@@ -727,6 +727,15 @@ int MApplication::VKLYUCHIT_OPORNYJ_SIGNAL_BPR(QVariantList NOMER_IMSS1_SOSTOYAN
 
 int MApplication::POLUCHIT_DANNYE_PI8(QString IMYA_FAJLA, QString REZHIM_ZAPISI, int PERIODICHNOST_OPROSA)
 {
+	//QByteArray tmp_arr;
+	//tmp_arr.resize(2000);
+	//for (int i = 0; i < 20; i++)
+	//{
+	//	proceedPI8data(tmp_arr);
+	//	Sleep(2000);
+	//}
+	//return SUCCESS;
+	///////////////////////////////////
 	if (checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
 	int res = 0;

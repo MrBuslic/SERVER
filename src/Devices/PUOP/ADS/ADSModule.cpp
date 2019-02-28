@@ -107,7 +107,7 @@ bool ADSModule::check_data_detail(INT_INT_VECT all_chans, int _ads_num)
 				else
 				{
 					res = false;
-					(**this)->err_list << QString("Не норма на ожидаемом канале %1").arg(i+(**this)->pyro_ads_start_chan+1);
+					(**this)->err_list << QString("Не норма на ожидаемом канале %1").arg(i+1);
 					(**this)->err_list << "Импульсы ниже:";
 					for (int j =0; j < (**this)->pyro_channels[i].pyro_impulses[BELOW].count(); j++)
 						(**this)->err_list << QString(" Начало импульса %1 конец импульса %2").arg((**this)->pyro_channels[i].pyro_impulses[BELOW][j].begin_ind).arg((**this)->pyro_channels[i].pyro_impulses[BELOW][j].end_ind);

@@ -428,9 +428,13 @@ int MApplication::MKPA_OU(int NOM)//+
 
 int MApplication::MKPA_AB(int ADR, int NOM)//+
 {
-	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	OMNIBUSModuleDevice* tmp_handler = (*getModuleReference<OMNIBUSModule>());
 
-	(*tmp_handler)->addAbonent(CHANNELS(NOM), ADR);
+	OMNI_Abonent* ab = tmp_handler->getAbonent(CHANNELS(NOM), ADR);
+	if (ab == NULL)
+		tmp_handler->addAbonent(CHANNELS(NOM), ADR);
+	else
+		ab->set_state(true);
 
 	toProtocol(QString("МКПА - абонент на МКО%1 с адресом %2").arg(NOM).arg(ADR));
 
@@ -439,9 +443,11 @@ int MApplication::MKPA_AB(int ADR, int NOM)//+
 
 int MApplication::MKPA_UDAL_AB(int ADR, int NOM)//+
 {
-	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	OMNIBUSModuleDevice* tmp_handler = (*getModuleReference<OMNIBUSModule>());
 
-	(*tmp_handler)->removeAbonent(CHANNELS(NOM), ADR);
+	OMNI_Abonent* ab = tmp_handler->getAbonent(CHANNELS(NOM), ADR);
+	if (ab != NULL)
+		ab->set_state(false);
 
 	toProtocol(QString("абонент на МКО%1 с адресом %2 удален").arg(NOM).arg(ADR));
 

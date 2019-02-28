@@ -95,6 +95,8 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 	}
 	if (KU_Mode == "МКО") 
 	{
+		QMutexLocker locker(&mko_mutex);
+
 		auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 		omni_bu.send_SK(KS, IS, receive_words, wait_time);
 		return SUCCESS;
@@ -1173,7 +1175,7 @@ int MApplication::_ZAP_CHMBO(int NOMER, QVariantList SLOVO1, bool VCH)
 	auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 	int res = LOGIC_ERROR;
 	// FIXME: BUGBUG: Oleg: битовые маски! сложение побитовое!
-	unsigned int tmp_KS = SK_ZAP_CHMBO + (NOMER << 7) + (PREFIX_SK << 30);
+	unsigned int tmp_KS = SK_ZAP_CHMBO + (NOMER << 6) + (PREFIX_SK << 30);
 	QList<unsigned int> tmp_IS;
 	for (int i = 0; i< SLOVO1.count(); i++)
 		tmp_IS << SLOVO1[i].toInt();

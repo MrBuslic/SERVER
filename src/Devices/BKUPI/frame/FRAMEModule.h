@@ -123,7 +123,7 @@ public:
 			mt_data = QByteArray();
 	}
 public slots:
-	void new_mt_data(QByteArray new_data);
+	int new_mt_data(QByteArray new_data);
 public:
 	//Кадровый мьютекс
 	QMutex frame_mutex;
@@ -290,10 +290,8 @@ public:
 		frame_thread->set_mt_flag(flag);
 	}
 
-	void new_mt_data(QByteArray new_data)
-	{
-		frame_thread->new_mt_data(new_data);
-	}
+	void new_mt_data(QByteArray new_data);
+
 	///Режим
 	QString rezh;
 	TESTABLE bool is_running();
