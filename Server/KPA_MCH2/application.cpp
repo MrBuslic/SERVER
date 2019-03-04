@@ -100,8 +100,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 
-	pkmt_.moveToThread(rpc_slot_srv);
-	ikns_.moveToThread(rpc_slot_srv);
+	//pkmt_.moveToThread(rpc_slot_srv);
+	//ikns_.moveToThread(rpc_slot_srv);
 
 	rpc_slot_srv->start();
 	
