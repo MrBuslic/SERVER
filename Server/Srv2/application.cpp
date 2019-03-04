@@ -138,6 +138,10 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		connect(mn8_thread, &MN8Thread::u_utechki_fail, this, &MApplication::u_utechki_fail);
 		connect(mn8_thread, &MN8Thread::u_utechki_current, this, &MApplication::u_utechki_current);
 
+		tm_writer = std::make_unique<MCA_TM_Db_Writer>();
+		tm_writer->start();
+		connect(mn8_thread, &MN8Thread::u_utechki_current_db, tm_writer.get(), &MCA_TM_Db_Writer::add_message_list_db, Qt::DirectConnection);
+
 		kp100_thread.set_kp50_handler((*getModuleReference<KP50Module>()));
 		connect(&kp100_thread, SIGNAL(kp100_u(double)), this, SIGNAL(kp100_u(double)));
 		startCurrents << 0 << 0 << 0;
