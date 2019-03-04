@@ -129,7 +129,7 @@ add_subdirectory(src/qtservice)
 
 add_subdirectory(fast_connect)
 add_subdirectory(ukp_converter)
-add_subdirectory(Stubs)
+
 add_subdirectory(COMMonitor)
 #add_subdirectory(ASN)
 add_subdirectory(MBK07)

@@ -58,7 +58,11 @@ namespace BUCycle
 		ret->mkoParms = MkoXchgEndpoint_fromXML(node.get_child(L"MkoXchg"));
 		ret->isReadOperation = (!node.get<std::wstring>(L"<xmlattr>.read").compare(L"True"));
 
-		for(const wptree::value_type & valNode : node.get_child(L"Values"))
+		auto valNodes = node.get_child_optional(L"Values");
+		if (!valNodes.is_initialized())
+			return std::move(ret);
+
+		for (const wptree::value_type & valNode : valNodes.get())
 		{
 			if (valNode.first.compare(L"Value"))
 				continue;

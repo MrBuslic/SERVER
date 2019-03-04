@@ -64,6 +64,7 @@ private:
 	QMutex signal_mutex;
 	MApplication* app;
 	static int obj_num;
+	static int call_number;
 	QMap<QString, std::shared_ptr<SignalData> > data_map;
 };
 
@@ -259,6 +260,7 @@ public:
 	QVariant KONTROL_SD(QVariantList& _values);
 	QVariant KONTROL_NET_OS(QVariantList& _values);
 	QVariant RAZRESHIT_PRERYV(QVariantList& _values);
+	QVariant VYDAT_PRERYV(QVariantList& _values);
 	QVariant PODKLYUCHIT_VYX_BRTK(QVariantList& _values);
 	QVariant KONTROL_VYX_BRTK(QVariantList& _values);
 	QVariant KONTR_SINXR_BKOI(QVariantList& _values);

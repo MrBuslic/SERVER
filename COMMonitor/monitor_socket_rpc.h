@@ -56,6 +56,7 @@ private:
 	QMutex signal_mutex;
 	MonAppl* app;
 	static int obj_num;
+	static int call_number;
 	QMap<QString, std::shared_ptr<SignalData> > data_map;
 };
 

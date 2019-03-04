@@ -11,7 +11,7 @@ MsgFromMonitorDB MKO_DB_Listener::convert_msg(const OMNI_msg& _msg)
 {
 	MsgFromMonitorDB tmp_msg(_msg.raw_time_stamp, _msg.addr, _msg.saddr, _msg.chan, _msg.nWords, _msg.cwd, _msg.receive, _msg.swd, _msg.reserveBus);
 	tmp_msg.data.reserve(_msg.words.count());
-	std::transform(_msg.words.cbegin(), _msg.words.cend(), std::back_inserter(tmp_msg.words), [](const QVariant& w){
+	std::transform(_msg.words.cbegin(), _msg.words.cend(), std::back_inserter(tmp_msg.data), [](const QVariant& w){
 		return w.toUInt();
 	});
 	return std::move(tmp_msg);

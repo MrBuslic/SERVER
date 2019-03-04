@@ -135,7 +135,7 @@ protected:
 	static const int tele_mask = 0x1FF;
 	static const int CBK_VM_COUNT = 4;
 	// задержка в мс при замыкании управляющих цепей ЦБК
-	static const int ControlDelay = 2000; 
+	static const int ControlDelay = 200; 
 };
 
 /* Класс для чтения результатов БТПО после включения ЦБК 

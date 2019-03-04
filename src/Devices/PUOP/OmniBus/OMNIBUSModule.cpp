@@ -725,9 +725,12 @@ int OMNIBUSModule::FormCommand(unsigned char cmd, unsigned short adr, unsigned s
 OMNI_Abonent* OMNIBUSModule::addDefaultAbonent(CHANNELS chan)
 {
 	OMNI_Abonent* abonent = getDefaultAbonent(chan);
-	if(abonent)
+	if (abonent)
+	{
+		abonent->set_state(true);
+		abonent->reset_listeners();
 		return abonent;
-
+	}
 	abonent = (**this)->addAbonent(chan, OMNIBUSModuleDevice::MKPA_ADDRESS);
 	
 	(**this)->addDefaultListener(chan, RESPONSE, 
@@ -759,7 +762,7 @@ void OMNIBUSModule::ForceTPOAbonent(CHANNELS chan)
 	addDefaultAbonent(chan);
 	(**this)->setTargetChannel(chan);//запоминание целевого канала для передачи его в ТПО
 
-	(**this)->removeController(chan, false);
+	//(**this)->removeController(chan, false);
 
 	(**this)->startCore();
 }
