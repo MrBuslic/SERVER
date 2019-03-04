@@ -38,9 +38,19 @@ void MN8Thread::run()
 					if (ignor_next_pack > 0)
 						ignor_next_pack--;
 					else
+					{
+						std::vector<MsgFromMCADB> tmp_msgs;
+						MsgFromMCADB tmp_single_msg;
 						for (int i = 0; i < mn8_dev->sample_count; i++)
 						{
+							tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+							tmp_single_msg.tm_code = 1;
+
 							double tmp_volt = new_data[i * 8 + 7];
+
+							tmp_single_msg.value = tmp_volt;
+							tmp_msgs.push_back(tmp_single_msg);
+
 							//SRPCSignalClass::Instance().toLog(QString("========================== mn8 voltage %1 =================").arg(tmp_volt));
 							if (i == 0)
 								emit u_utechki_current(tmp_volt);
@@ -50,6 +60,8 @@ void MN8Thread::run()
 								emit u_utechki_fail(tmp_volt);
 							}
 						}
+						emit u_utechki_current_db(tmp_msgs);
+					}
 			}
 			Sleep(1000);
 		}
