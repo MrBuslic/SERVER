@@ -697,9 +697,9 @@ int MApplication::KONTROL_KIAK(QString IMYA)
 
 	OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
 	bool tpo_flag = tmp_handler.hasTPOConnected();
-	if((*tmp_handler)->getController((*tmp_handler)->getSourceChannel()) != NULL)
+	if (!tpo_flag)
 	{
-		toProtocol(tr("Выполнение невозможно. МКПА - КШ"));
+		toProtocol(tr("Выполнение невозможно. Нет подключения к ТПО"));
 		return LOGIC_ERROR;
 	}
 
