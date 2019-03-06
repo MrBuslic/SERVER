@@ -1,6 +1,7 @@
 #pragma once
 #include "hwmodule.h"
 #include <QTimer>
+#include "MCADBController.hpp"
 
 /**
 *	\class MN8_Err
@@ -227,6 +228,7 @@ private:
 signals:
 	void u_utechki_fail(double v);
 	void u_utechki_current(double v);
+	void u_utechki_current_db(std::vector<MsgFromMCADB>& msg_list);
 };
 
 /**

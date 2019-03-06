@@ -72,6 +72,7 @@ enum ERROR_CODES
 #include "STUFFModule.h"
 #include "N9010AModule.h"
 #include "DPO4054BModule.h"
+#include "McaTmDbWriter.h"
 
 #include "Settings.h"
 
@@ -609,6 +610,7 @@ private:
 	static NARABOTKI narabs;
 	QList<int> make_rek_mid_pyro(int i_1, QList<int>& source);
 	boost::shared_ptr<NPK_Power_Thread> npk_power_thread;
+	std::unique_ptr<MCA_TM_Db_Writer> tm_writer;
 
 	// Оператороподобные методы
 	int OTKL_BKUPI(QString SHINA);

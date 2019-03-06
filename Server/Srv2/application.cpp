@@ -138,6 +138,12 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		connect(mn8_thread, &MN8Thread::u_utechki_fail, this, &MApplication::u_utechki_fail);
 		connect(mn8_thread, &MN8Thread::u_utechki_current, this, &MApplication::u_utechki_current);
 
+		tm_writer = std::make_unique<MCA_TM_Db_Writer>();
+		tm_writer->start();
+		connect(mn8_thread, &MN8Thread::u_utechki_current_db, tm_writer.get(), &MCA_TM_Db_Writer::add_message_list_db, Qt::DirectConnection);
+
+		connect(&resist_th, &ResistUIKsoi_thread::resistChanged_db, tm_writer.get(), &MCA_TM_Db_Writer::add_message_list_db, Qt::DirectConnection);
+
 		kp100_thread.set_kp50_handler((*getModuleReference<KP50Module>()));
 		connect(&kp100_thread, SIGNAL(kp100_u(double)), this, SIGNAL(kp100_u(double)));
 		startCurrents << 0 << 0 << 0;
@@ -156,6 +162,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	catch (std::exception& err)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
+		SRPCSignalClass::Instance().toLog(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
@@ -685,6 +692,19 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		Rmin = izm_resist*((Ubs - U2) / U1 - 1);
 		toLog(QString("Контроль сопротивлений утечки: Сопротивление R+ равно %1кОм %2").arg(Rplus / 1000, 0, 'g', 6).arg((Rplus > et_plus) ? "НОРМА" : "НЕ НОРМА"));
 		toLog(QString("Контроль сопротивлений утечки: Сопротивление R- равно %1кОм %2").arg(Rmin / 1000, 0, 'g', 6).arg((Rmin > et_minus) ? "НОРМА" : "НЕ НОРМА"));
+
+		std::vector<MsgFromMCADB> tmp_msgs;
+		MsgFromMCADB tmp_single_msg;
+		tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+		tmp_single_msg.tm_code = 2;
+		tmp_single_msg.value = Rplus;
+		tmp_msgs.push_back(tmp_single_msg);
+		tmp_single_msg.value = Rmin;
+		tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+		tmp_single_msg.tm_code = 3;
+
+		tmp_msgs.push_back(tmp_single_msg);
+		emit resistChanged_db(tmp_msgs);
 		emit resistChanged(Rplus, Rmin, et_plus, et_minus);
 	}
 	catch(std::exception& err)

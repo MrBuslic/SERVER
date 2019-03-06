@@ -212,7 +212,7 @@ public:
 	typedef element_type_ element_type;
 
 	NthPercentileFilter(uint32_t sample_size, uint32_t n_samples) : 
-		maxQ{ max_queue_t{ sample_size, n_samples } }, minQ{ min_queue_t{ sample_size, n_samples } } {};
+		maxQ( sample_size, n_samples ), minQ( sample_size, n_samples ) {};
 	NthPercentileFilter(const NthPercentileFilter&) = delete;
 
 	void observe(uint32_t iSample, const element_type& value)

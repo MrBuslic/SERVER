@@ -151,10 +151,12 @@ void SCPIObject::sendCommandSlot(QString command, bool* flag, QString* err_str)
 void SCPIDevice::run()
 {
 	obj = new SCPIObject(get_rsrc_addr());
-
-	connect(this, &SCPIDevice::sendCommandSignal, obj, &SCPIObject::sendCommandSlot, Qt::BlockingQueuedConnection);
-	connect(this, &SCPIDevice::queryCommandSignal, obj, &SCPIObject::queryCommandSlot, Qt::BlockingQueuedConnection);
-	exec();
+	if (obj->connected == 1)
+	{
+		connect(this, &SCPIDevice::sendCommandSignal, obj, &SCPIObject::sendCommandSlot, Qt::BlockingQueuedConnection);
+		connect(this, &SCPIDevice::queryCommandSignal, obj, &SCPIObject::queryCommandSlot, Qt::BlockingQueuedConnection);
+		exec();
+	}
 }
 
 bool SCPIDevice::wait_connected()
