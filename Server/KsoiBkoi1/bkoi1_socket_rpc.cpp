@@ -96,7 +96,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["CHTENIE_AB_NEP(int, int, int)"] = &Socket_RPC_SLOT_Object::CHTENIE_AB_NEP;
 		operators_map["VYDAT_OU_NEP(QString, int)"] = &Socket_RPC_SLOT_Object::VYDAT_OU_NEP;
 		operators_map["ZADAT_NAPRYAZHENIE(int, int)"] = &Socket_RPC_SLOT_Object::ZADAT_NAPRYAZHENIE;
-		operators_map["ZAPIS_AB_NEP_FAJL(int, int, QString)"] = &Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAJL;
+		operators_map["ZAPIS_AB_NEP_FAJL(int, int, QString, int)"] = &Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAJL;
 		operators_map["PEREZAGRUZIT_MONITOR()"] = &Socket_RPC_SLOT_Object::PEREZAGRUZIT_MONITOR;
 		operators_map["UST_VYX_MFSK24E(QVariantList, QVariantList)"] = &Socket_RPC_SLOT_Object::UST_VYX_MFSK24E;
 		operators_map["IMP_KOM_MFSK24E(QVariantList, double)"] = &Socket_RPC_SLOT_Object::IMP_KOM_MFSK24E;
@@ -1059,7 +1059,8 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			int A = _values.at(0).value<int>();
 			int P_A = _values.at(1).value<int>();
 			QString IMYA_FAILA = _values.at(2).value<QString>();
-			int res = app->ZAPIS_AB_NEP_FAJL(A, P_A, IMYA_FAILA);
+			int ZAD = _values.at(3).value<int>();
+			int res = app->ZAPIS_AB_NEP_FAJL(A, P_A, IMYA_FAILA, ZAD);
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

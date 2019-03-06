@@ -114,7 +114,8 @@ bool OMNI_Controller::send_big_data(int address, int subaddress, int msg_count, 
 		if (errval < 0)
 			throw OMNI_CTRL_Error((boost::format("Ошибка передачи данных в режиме контроллера (код ошибки 0x%X %s)") % errval % BTICard_ErrDescStr(errval, card_interface->getCardDescriptor())).str().c_str(), errval);
 
-
+		if (mcsecs_timeout != 0)
+			QThread::currentThread()->wait(mcsecs_timeout);
 	}
 
 //	BTICard_CardStop(cur_core);
