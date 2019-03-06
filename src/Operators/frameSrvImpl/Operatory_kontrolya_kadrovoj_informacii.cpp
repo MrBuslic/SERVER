@@ -3024,7 +3024,7 @@ int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString R
 	dead_2.close();
 	toProtocol(QString("Количество ошибок сравнения мёртвых пикселей равно %1 (%2% кадра)").arg(DEADerr).arg(100. * DEADerr / pict_data->n_pix, 0, 'G', 4));
 
-	return ((MOerr < NESRAV_MO) && (SKOerr < NESRAV_SKO) && (DEADerr < NESRAV_MERTV)) ? SUCCESS : LOGIC_ERROR;
+	return ((MOerr <= NESRAV_MO) && (SKOerr <= NESRAV_SKO) && (DEADerr <= NESRAV_MERTV)) ? SUCCESS : LOGIC_ERROR;
 }
 
 

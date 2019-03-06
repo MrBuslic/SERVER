@@ -1,9 +1,12 @@
 #include "McaTmDbWriter.h"
+#include "settings.h"
 
 void MCA_TM_Db_Writer::run()
 {
+	SettingsManager sett("Cometa", "СПО МКПА МЦА");
 	mca_ctrl = std::make_unique<MongoMCADBController_v3>();
-	mca_tm_connected = mca_ctrl->tryConnect("", "127.0.0.1:27018", false);
+	QString conn = sett.GetString("MCA_bd", "127.0.0.1:27018");
+	mca_tm_connected = mca_ctrl->tryConnect("", conn, false);
 	log_timer = new QTimer;
 	log_timer->setInterval(500);
 	connect(log_timer, &QTimer::timeout, this, &MCA_TM_Db_Writer::timer_timeout, Qt::DirectConnection);

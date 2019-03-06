@@ -18,7 +18,7 @@ public:
 		{
 			//Прочитать таблицу, вытащить адрес, подадрес, количество считываемых слов данных
 			OKS_TABLE::value_type desc = cntrl.getDescByNom(NOMER1[i].toInt());
-			groups[desc->get<0>()][desc->get<1>()].first = max(groups[desc->get<0>()][desc->get<1>()].first, desc->get<2>());
+			groups[desc->get<0>()][desc->get<1>()].first = std::max(groups[desc->get<0>()][desc->get<1>()].first, desc->get<2>());
 			oks.push_back(desc);
 		}
 	}

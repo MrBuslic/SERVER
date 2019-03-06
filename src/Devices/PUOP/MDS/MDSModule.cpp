@@ -64,7 +64,7 @@ unsigned int MDSModuleDevice::GetTelemetry(const unsigned int mask)
 	if(err)
 		format_message("Ошибка чтения каналов МДС32 0x%X (%s)", err);
 
-	Sleep(100);//задержка для получения данных
+	Sleep(300);//задержка для получения данных
 
 	err = unmds32_read_sample (handler, &buff, &begin_time, &duration);
 	if(err)
