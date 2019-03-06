@@ -657,7 +657,7 @@ int RPC_bkoi1_SLOT_Object::ZADAT_NAPRYAZHENIE(int NAPR, int KANAL)
 	SRPCSignalClass::Instance().toLog(QString("bkoi1 dynamic_call finished ZADAT_NAPRYAZHENIE %1").arg(tmp_ret_params));
 	return res.toInt();
 }
-int RPC_bkoi1_SLOT_Object::ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA)
+int RPC_bkoi1_SLOT_Object::ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA, int ZAD)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
@@ -665,8 +665,9 @@ int RPC_bkoi1_SLOT_Object::ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA)
 	tmp_list << QVariant(A);
 	tmp_list << QVariant(P_A);
 	tmp_list << QVariant(IMYA_FAILA);
+	tmp_list << QVariant(ZAD);
 	SRPCSignalClass::Instance().toLog(QString("bkoi1 dynamic_call ZAPIS_AB_NEP_FAJL %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
-	dynamic_call("ZAPIS_AB_NEP_FAJL(int, int, QString)", tmp_list);
+	dynamic_call("ZAPIS_AB_NEP_FAJL(int, int, QString, int)", tmp_list);
 	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
 	SRPCSignalClass::Instance().toLog(QString("bkoi1 dynamic_call finished ZAPIS_AB_NEP_FAJL %1").arg(tmp_ret_params));
 	return res.toInt();
