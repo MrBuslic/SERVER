@@ -62,6 +62,7 @@ public:
 	*	\return Результат измерения
 	*/
 	ViReal64* GetData();
+	void reset_settings();
 private:
 	/**
 	 *  \brief Выдача сообщения об ошибке
