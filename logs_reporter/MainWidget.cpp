@@ -108,13 +108,15 @@ void LogRWidget::savelogs()
 	HZIP hz = CreateZip(zip_path.c_str(), "");
 	//Добавить выбранный протокол в архив
 	std::wstring w_prot = UTF8ToWide(QString(currentDir.absoluteFilePath(protname)).toStdString());
-	ZipAdd(hz, protname.toStdWString().c_str(), w_prot.c_str());
+	ZipAdd(hz, L"Protocol.txt", w_prot.c_str());
 	logs->append("Файл " + protname+ " добавлен в архив");
 	//добавить соответствующий журнал в архив
 	QString tmpfstr;
 	tmpfstr = get_logs(currentDir.absolutePath(), QString("Журнал*.txt").toUtf8());
-	ZipAdd(hz, tmpfstr.toStdWString().c_str(), QString(currentDir.absoluteFilePath(tmpfstr)).toStdWString().c_str());
+	ZipAdd(hz, L"Zhournal.txt", QString(currentDir.absoluteFilePath(tmpfstr)).toStdWString().c_str());
 	logs->append("Файл " + tmpfstr + " добавлен в архив");
+	
+
 	
 	//Добавить логи клиента в архив
 	tmpfstr = get_logs("D:\\logs\\", "client*.log");
@@ -138,7 +140,7 @@ void LogRWidget::savelogs()
 
 	//Добавить кадровый журнал в архив
 	tmpfstr = get_logs("Y:\\Program Files (x86)\\Cometa\\СПО МКПА МЦА\\Кадровый сервер\\frames_inf\\", "кадр_инф*.txt"); //для клиента
-	ZipAdd(hz, tmpfstr.toStdWString().c_str(), QString("Y:\\Program Files (x86)\\Cometa\\СПО МКПА МЦА\\Кадровый сервер\\frames_inf\\" + tmpfstr).toStdWString().c_str());
+	ZipAdd(hz, L"Kadr_inf.txt", QString("Y:\\Program Files (x86)\\Cometa\\СПО МКПА МЦА\\Кадровый сервер\\frames_inf\\" + tmpfstr).toStdWString().c_str());
 	logs->append("Файл " + tmpfstr + " добавлен в архив");
 
 	//Добавить логи кадрового сервера в архив
@@ -155,6 +157,7 @@ void LogRWidget::savelogs()
 	tmpfstr = get_logs("U:\\logs\\", "MBK*.log"); //для клиента
 	ZipAdd(hz, tmpfstr.toStdWString().c_str(), QString("U:\\logs\\" + tmpfstr).toStdWString().c_str());
 	logs->append("Файл " + tmpfstr + " добавлен в архив");
+
 
 
 
