@@ -33,7 +33,9 @@ LogRWidget::LogRWidget()
 	v_main->addWidget(log_l);
 	v_main->addWidget(logs);
 
-	
+	currentDir = QDir("D:\\Архив\\Журнал и протокол\\");
+
+	load_prots();
 	
 	connect(open_button, &QPushButton::clicked, this, &LogRWidget::opendir);
 	connect(save_button, &QPushButton::clicked, this, &LogRWidget::savelogs);
@@ -47,42 +49,47 @@ LogRWidget::~LogRWidget()
 void LogRWidget::opendir()
 {
 	QString directory = QFileDialog::getExistingDirectory(this,
-		tr("Find Files"), QDir::currentPath());
+		tr("Find Files"), "D:\\Архив\\Журнал и протокол\\");
 
 	
 	currentDir = QDir(directory);
+
+	
+	load_prots();
+}
+
+void LogRWidget::load_prots()
+{
 	QStringList files;
 	QString fileName = "Протокол*.txt";
 	files = currentDir.entryList(QStringList(fileName),
-		QDir::Files | QDir::NoSymLinks);
+		QDir::Files | QDir::NoSymLinks, QDir::Time);
 	if (files.isEmpty())
-		{ 
+	{
 		logs->append("В данной папке нет протоколов");
 		empty_dir = true;
 		return;
-		}
+	}
 	empty_dir = false;
-	for (int i = 0; i < files.size(); ++i) 
+	for (int i = 0; i < files.size(); ++i)
 	{
 		QFile file(currentDir.absoluteFilePath(files[i]));
-	//QDateTime	ftime = QFileInfo(file).lastModified();
+		//QDateTime	ftime = QFileInfo(file).lastModified();
 	}
 	QListWidgetItem* litem = 0;
 	list_view->clear();
 	logs->clear();
-	foreach (QString fstr, files)
+	foreach(QString fstr, files)
 	{
-		
+
 		litem = new QListWidgetItem(fstr, list_view);
 
 	}
-	
-	
 }
 
 void LogRWidget::savelogs()
 {
-
+	logs->clear();
 
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	if (empty_dir)
@@ -170,10 +177,12 @@ void LogRWidget::savelogs()
 	logs->append("Архив создан в папке d:\\logs_for_44");
 }
 
+#include <qapplication.h>
 
 QString LogRWidget::get_logs(QString log_path, QString type_app)
 {
 	//получаем время создания протокола
+	QApplication::processEvents();
 	QFile file(currentDir.absoluteFilePath(protname));
 	QDateTime current_prot_time = QFileInfo(file).birthTime();
 
@@ -182,24 +191,23 @@ QString LogRWidget::get_logs(QString log_path, QString type_app)
 	QStringList log_files;
 	QString fileName = type_app;
 	log_files = currentlogDir.entryList(QStringList(fileName),
-	QDir::Files | QDir::NoSymLinks);
+	QDir::Files | QDir::NoSymLinks, QDir::Time);
 	//полчаем время создания первого попавшегося лога (поискать решение по сортировке или фильтрации при выборе файлов)
 	QFile first_log_file(currentlogDir.absoluteFilePath(log_files[0]));
 	QDateTime min_log_time = QFileInfo(first_log_file).birthTime();
 	QString result_log = log_files[0];
-	
+	current_prot_time = current_prot_time.addSecs(10);
+
 
 	foreach (QString fstr, log_files)
 	{
-		QFile tpm_log(currentlogDir.absoluteFilePath(fstr));
-		QDateTime tmp_log_time = QFileInfo(tpm_log).birthTime();
+		QDateTime tmp_log_time = QFileInfo(currentlogDir.absoluteFilePath(fstr)).birthTime();
 
+		result_log = fstr;
 
-		if ((current_prot_time <= tmp_log_time) && (min_log_time >= tmp_log_time))
+		if (current_prot_time >= tmp_log_time)
 		{
-
-			min_log_time = tmp_log_time;
-			result_log = fstr;
+			break;
 		}
 
 		
