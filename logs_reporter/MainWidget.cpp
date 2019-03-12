@@ -144,18 +144,18 @@ void LogRWidget::savelogs()
 	logs->append("Файл " + tmpfstr + " добавлен в архив");
 
 	//Добавить логи кадрового сервера в архив
-	tmpfstr = get_logs("U:\\logs\\", "com*.log"); //для клиента
-	ZipAdd(hz, tmpfstr.toStdWString().c_str(), QString("U:\\logs\\" + tmpfstr).toStdWString().c_str());
+	tmpfstr = get_logs("P:\\logs\\", "com*.log"); //для клиента
+	ZipAdd(hz, tmpfstr.toStdWString().c_str(), QString("P:\\logs\\" + tmpfstr).toStdWString().c_str());
 	logs->append("Файл " + tmpfstr + " добавлен в архив");
 
 	//Добавить логи сервера кпа-мч в архив
-	tmpfstr = get_logs("U:\\logs\\", "kpa*.log"); //для клиента
-	ZipAdd(hz, tmpfstr.toStdWString().c_str(), QString("U:\\logs\\" + tmpfstr).toStdWString().c_str());
+	tmpfstr = get_logs("P:\\logs\\", "kpa*.log"); //для клиента
+	ZipAdd(hz, tmpfstr.toStdWString().c_str(), QString("P:\\logs\\" + tmpfstr).toStdWString().c_str());
 	logs->append("Файл " + tmpfstr + " добавлен в архив");
 
 	//Добавить логи сервера МБК07 в архив
-	tmpfstr = get_logs("U:\\logs\\", "MBK*.log"); //для клиента
-	ZipAdd(hz, tmpfstr.toStdWString().c_str(), QString("U:\\logs\\" + tmpfstr).toStdWString().c_str());
+	tmpfstr = get_logs("P:\\logs\\", "MBK*.log"); //для клиента
+	ZipAdd(hz, tmpfstr.toStdWString().c_str(), QString("P:\\logs\\" + tmpfstr).toStdWString().c_str());
 	logs->append("Файл " + tmpfstr + " добавлен в архив");
 
 
