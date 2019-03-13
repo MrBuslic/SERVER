@@ -129,6 +129,7 @@ add_subdirectory(src/qtservice)
 
 add_subdirectory(fast_connect)
 add_subdirectory(ukp_converter)
+add_subdirectory(logs_reporter)
 
 add_subdirectory(COMMonitor)
 #add_subdirectory(ASN)
@@ -220,6 +221,7 @@ SET_PROPERTY(TARGET RomCalc  PROPERTY FOLDER	  "Tools")
 
 SET_PROPERTY(TARGET crash_service  PROPERTY FOLDER	  "Tools")
 SET_PROPERTY(TARGET ukp_converter  PROPERTY FOLDER	  "Tools")
+SET_PROPERTY(TARGET logs_reporter  PROPERTY FOLDER	  "Tools")
 
 SET_PROPERTY(TARGET qtservice  PROPERTY FOLDER	"Lib")
 SET_PROPERTY(TARGET fftw3  PROPERTY FOLDER	"Lib/fft")

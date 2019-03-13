@@ -24,6 +24,8 @@ void AB_Imitator::turn_off()
 	QMutexLocker locker(&mutex);
 	on = false;
 	working = false;
+	quit();
+	wait();
 	OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
 	if (ab != NULL)
 		ab->set_state(false);
