@@ -518,11 +518,12 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	foreach(const QString& fname, files)
 	{
 		MessagesData msgs_data;
+		MessagesData msgs_data_2;
 		toProtocol(QString("Обработка файла %1").arg(fname));
 		QCoreApplication::processEvents(QEventLoop::EventLoopExec);
 		Sleep(1);
 		std::string str_std = codec->fromUnicode(dir.absolutePath() + "/" + fname);
-		if (catchMessagesFromOneFrame(str_std, &msgs_data))
+		if (catchMessagesFromOneFrame(str_std, &msgs_data, &msgs_data_2))
 		{
 			toProtocol(QString("Ошибка обработки файла %1").arg(fname));
 			res = OTHER_ERROR;
