@@ -166,7 +166,7 @@ public:
 	}
 	void startNPKControl();
 	void stopNPKControl();
-
+	bool is_running();
 public slots:
 	///Обработка срабатывания таймера
 	void timer_timeout();

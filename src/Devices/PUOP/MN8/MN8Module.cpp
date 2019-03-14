@@ -149,6 +149,7 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 
 void MN8ModuleDevice::reset(int seconds)
 {
+	running = false;
 	int stat = unmn8i_reset(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка сброса 0x%X (%s)", stat);
@@ -232,6 +233,7 @@ void MN8ModuleDevice::start_measuring(int seconds)
 	stat = unmn8i_start(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
+	running = true;
 	//timeout_timer.start(seconds*1000);
 }
 void MN8ModuleDevice::stop_measuring()
@@ -252,6 +254,7 @@ double MN8ModuleDevice::get_chan_val(int ch_num)
 	ViUInt32 frames_read;
 	int stat = unmn8i_read_packet(handler, 1, 1, received_data.get(), &frames_read);
 	mn8_mutex.unlock();
+	running = false;
 	if (frames_read != 1)
 		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.",1);
 	return received_data[ch_num];
@@ -433,6 +436,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	}
 
 	mn8_mutex.unlock();
+	running = false;
 	return success_flag;
 }
 

@@ -88,9 +88,13 @@ void ADSModuleDevice::start_measuring()
 		if(err)
 			throw ADS_Err("модуль АДС-128: Ошибка остановки устройства", err);
 	}
-	ads_vect.clear();
 	if (ads_reader)
+	{
+		if (ads_reader->isRunning())
+			throw ADS_Err("модуль АДС-128: Ошибка запуска измерений. Поток уже запущен.", 1);
 		delete ads_reader;
+	}
+	ads_vect.clear();
 	ads_reader = new ADSReader(&ads_vect, handler);
 	ads_reader->start();
 }
@@ -334,7 +338,7 @@ void ADSModuleDevice::read_data_pyro()
 }
 
 
-ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(_addr), ads_reader(NULL)
+ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(_addr), ads_reader(NULL), NPKflag(false)
 {
 	init();
 	connect(&timeout_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));
