@@ -216,6 +216,8 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 		{
 			QString op_name;
 			tmp_stream >> op_name;
+			int call_number;
+			tmp_stream >> call_number;
 
 			SRPCSignalClass::Instance().toLog("test1003srv new signal " + op_name);
 
@@ -223,7 +225,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 			{
 				QString tim_str;
 				tmp_stream >> tim_str;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" tim_str = "+RPCSignalClass::QVariantToString(tim_str));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " tim_str = "+RPCSignalClass::QVariantToString(tim_str));
 				emit timeStamp(tim_str);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -236,13 +238,13 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "SelfTestStart(QString)")
 			{
 				QString msg;
 				tmp_stream >> msg;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" msg = "+RPCSignalClass::QVariantToString(msg));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " msg = "+RPCSignalClass::QVariantToString(msg));
 				emit SelfTestStart(msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -252,13 +254,13 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "SelfTestComplete(QString)")
 			{
 				QString msg;
 				tmp_stream >> msg;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" msg = "+RPCSignalClass::QVariantToString(msg));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " msg = "+RPCSignalClass::QVariantToString(msg));
 				emit SelfTestComplete(msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -268,16 +270,16 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "QueryOption(QString, int&)")
 			{
 				QString message;
 				tmp_stream >> message;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				int accepted;
 				tmp_stream >> accepted;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" accepted = "+RPCSignalClass::QVariantToString(accepted));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " accepted = "+RPCSignalClass::QVariantToString(accepted));
 				emit QueryOption(message, accepted);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -291,13 +293,13 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toProtocols(QString)")
 			{
 				QString message;
 				tmp_stream >> message;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				emit toProtocols(message);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -307,13 +309,13 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toLogs(QString)")
 			{
 				QString message;
 				tmp_stream >> message;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" message = "+RPCSignalClass::QVariantToString(message));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				emit toLogs(message);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -323,13 +325,13 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toLogsList(QVariantList)")
 			{
 				QVariantList message_list;
 				tmp_stream >> message_list;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" message_list = "+RPCSignalClass::QVariantToString(message_list));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " message_list = "+RPCSignalClass::QVariantToString(message_list));
 				emit toLogsList(message_list);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -339,19 +341,19 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "changeStatus(QString, QString, QString)")
 			{
 				QString key;
 				tmp_stream >> key;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" key = "+RPCSignalClass::QVariantToString(key));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " key = "+RPCSignalClass::QVariantToString(key));
 				QString status;
 				tmp_stream >> status;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" status = "+RPCSignalClass::QVariantToString(status));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " status = "+RPCSignalClass::QVariantToString(status));
 				QString time;
 				tmp_stream >> time;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" time = "+RPCSignalClass::QVariantToString(time));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " time = "+RPCSignalClass::QVariantToString(time));
 				emit changeStatus(key, status, time);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -361,16 +363,16 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "emitAskReconnect(QString, int&)")
 			{
 				QString service_name;
 				tmp_stream >> service_name;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" service_name = "+RPCSignalClass::QVariantToString(service_name));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " service_name = "+RPCSignalClass::QVariantToString(service_name));
 				int return_code;
 				tmp_stream >> return_code;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" return_code = "+RPCSignalClass::QVariantToString(return_code));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " return_code = "+RPCSignalClass::QVariantToString(return_code));
 				emit emitAskReconnect(service_name, return_code);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -384,13 +386,13 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "client_list_updated(QStringList)")
 			{
 				QStringList addr_list;
 				tmp_stream >> addr_list;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" addr_list = "+RPCSignalClass::QVariantToString(addr_list));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " addr_list = "+RPCSignalClass::QVariantToString(addr_list));
 				emit client_list_updated(addr_list);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -400,19 +402,19 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "emitRemoteCall(QString, QVariantList, int&)")
 			{
 				QString name;
 				tmp_stream >> name;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" name = "+RPCSignalClass::QVariantToString(name));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " name = "+RPCSignalClass::QVariantToString(name));
 				QVariantList args;
 				tmp_stream >> args;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" args = "+RPCSignalClass::QVariantToString(args));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " args = "+RPCSignalClass::QVariantToString(args));
 				int res;
 				tmp_stream >> res;
-				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" res = "+RPCSignalClass::QVariantToString(res));
+				SRPCSignalClass::Instance().toLog("test1003srv " + op_name +" call_number "+ QString::number(call_number) + " res = "+RPCSignalClass::QVariantToString(res));
 				emit emitRemoteCall(name, args, res);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -427,7 +429,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "keepAlive()")
 			{
@@ -440,7 +442,7 @@ void RPC_test1003srv_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("test1003srv signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 		}
 	}
