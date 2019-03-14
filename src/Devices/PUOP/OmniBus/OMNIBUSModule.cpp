@@ -604,7 +604,7 @@ void OMNIBUSModule::waitSPO(CHANNELS chan)
 
 bool OMNIBUSModule::hasTPOConnected(CHANNELS chan) const
 {
-	return ((**this)->getController(chan) == NULL) && (getDefaultAbonent(chan) != NULL);
+	return (getDefaultAbonent(chan) != NULL);
 }
 
 bool OMNIBUSModule::wait_event(int wait_time, const LARGE_INTEGER& st)
@@ -724,7 +724,7 @@ int OMNIBUSModule::FormCommand(unsigned char cmd, unsigned short adr, unsigned s
 
 OMNI_Abonent* OMNIBUSModule::addDefaultAbonent(CHANNELS chan)
 {
-	OMNI_Abonent* abonent = getDefaultAbonent(chan);
+	OMNI_Abonent* abonent = (**this)->getAbonent(chan, OMNIBUSModuleDevice::MKPA_ADDRESS);
 	if (abonent)
 	{
 		abonent->set_state(true);
@@ -752,7 +752,11 @@ OMNI_Abonent* OMNIBUSModule::addDefaultAbonent(CHANNELS chan)
 }
 OMNI_Abonent* OMNIBUSModule::getDefaultAbonent(CHANNELS chan) const
 {
-	return (**this)->getAbonent(chan, OMNIBUSModuleDevice::MKPA_ADDRESS);
+	OMNI_Abonent* tmp_ab = (**this)->getAbonent(chan, OMNIBUSModuleDevice::MKPA_ADDRESS);
+	if ((tmp_ab != NULL) && tmp_ab->get_state())
+		return tmp_ab;
+	else
+		return NULL;
 }
 
 void OMNIBUSModule::ForceTPOAbonent(CHANNELS chan)
