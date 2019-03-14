@@ -15,3 +15,5 @@ table.cpp
 *props.hpp
 MBK07.*
 asn_server.*
+
+*.hash
