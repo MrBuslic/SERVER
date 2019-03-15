@@ -473,26 +473,32 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 {
 	int res = SUCCESS;
 
-	if (FAJL_ETALON.trimmed().isEmpty())
-		throw std::logic_error("Пустое имя файла эталона");
-
-	if (!FAJL_ETALON.contains(QRegExp("^\\w\\:.*")))
-		FAJL_ETALON = QCoreApplication::applicationDirPath() +
-		((FAJL_ETALON.at(0) != '/') ? "/" : "") + FAJL_ETALON;
-
-	QFile file(FAJL_ETALON);
-
-	if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
-		throw std::logic_error(QString("Невозможно открыть файл %1").arg(FAJL_ETALON).toLocal8Bit());
-
+	std::vector<std::map<int, MsgParam> > et1;
+	std::vector<std::map<int, MsgParam> > et2;
 	MsgDataCompareClass mdcc;
 
-	std::vector<std::map<int, MsgParam> > et;
-	mdcc.etalonFromXml(file.readAll(), et);
-	file.close();
+	if (FAJL_ETALON != "~")
+	{
+		if (FAJL_ETALON.trimmed().isEmpty())
+			throw std::logic_error("Пустое имя файла эталона");
 
-	if (et.empty())
-		throw std::logic_error("Массив целей эталона пуст");
+		if (!FAJL_ETALON.contains(QRegExp("^\\w\\:.*")))
+			FAJL_ETALON = QCoreApplication::applicationDirPath() +
+			((FAJL_ETALON.at(0) != '/') ? "/" : "") + FAJL_ETALON;
+
+		QFile file(FAJL_ETALON);
+
+		if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+			throw std::logic_error(QString("Невозможно открыть файл %1").arg(FAJL_ETALON).toLocal8Bit());
+
+		mdcc.etalonFromXml(file.readAll(), et1, et2);
+		file.close();
+
+		if (et1.empty() && et2.empty())
+			throw std::logic_error("Массив целей эталона пуст");
+
+
+	}
 
 	if (!PUT_K_KADRAM.contains(QRegExp("^\\w\\:.*")))
 		PUT_K_KADRAM = QCoreApplication::applicationDirPath() +
@@ -501,44 +507,57 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	QDir dir(PUT_K_KADRAM);
 	if (!dir.exists())
 		throw std::logic_error(QString("Отсутствует директория %1")
-		.arg(PUT_K_KADRAM).toLocal8Bit());
+			.arg(PUT_K_KADRAM).toLocal8Bit());
 
 
 	typedef MessagesData MD;
 	QList<int> compare_params = QList<int>() << MD::SHST << MD::DLST
 		<< MD::AZST << MD::DAZST
-		<< MD::T_OBN;
+		<< MD::T_OBN << MD::PD;
 
-	QVector<std::map<int, MsgParam> > tmp_et;
-	tmp_et = tmp_et.fromStdVector(et);
+	typedef MessagesData_2 MD2;
+	QList<int> compare_params_2 = QList<int>() << MD2::SHST << MD2::DLST << MD2::T_OBN_S;
+
+	QVector<std::map<int, MsgParam> > tmp_et1;
+	tmp_et1 = tmp_et1.fromStdVector(et1);
+
+	QVector<std::map<int, MsgParam> > tmp_et2;
+	tmp_et2 = tmp_et2.fromStdVector(et2);
+
+
 	QStringList files = dir.entryList(QStringList() << "*.bin", QDir::NoDotAndDotDot | QDir::Files);
 	int unknown_aims_count = 0, find_aims_count = 0;
+	int unknown_aims_count_2 = 0, find_aims_count_2 = 0;
 
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
 	foreach(const QString& fname, files)
 	{
-		MessagesData msgs_data;
-		MessagesData msgs_data_2;
+		MessagesData msgs_data1;
+		MessagesData_2 msgs_data2;
 		toProtocol(QString("Обработка файла %1").arg(fname));
 		QCoreApplication::processEvents(QEventLoop::EventLoopExec);
 		Sleep(1);
 		std::string str_std = codec->fromUnicode(dir.absolutePath() + "/" + fname);
-		if (catchMessagesFromOneFrame(str_std, &msgs_data, &msgs_data_2))
+		if (catchMessagesFromOneFrame(str_std, &msgs_data1, &msgs_data2))
 		{
 			toProtocol(QString("Ошибка обработки файла %1").arg(fname));
 			res = OTHER_ERROR;
 		}
 
-		for (auto itr(msgs_data.data.begin()), end(msgs_data.data.end()); itr != end; ++itr)
+
+
+		for (auto itr(msgs_data1.data.begin()), end(msgs_data1.data.end()); itr != end; ++itr)
 		{
+			toProtocol(QString("Цели 1-го типа:"));
+
 			bool find = false;
 			int ind_for_remove = -1;
-			for (auto et_itr(tmp_et.begin()), et_end(tmp_et.end()); et_itr != et_end; ++et_itr)
+			for (auto et_itr(tmp_et1.begin()), et_end(tmp_et1.end()); et_itr != et_end; ++et_itr)
 			{
 				QString cmp_str = mdcc.compareData(compare_params, *et_itr, *itr);
 				if (find = cmp_str.isEmpty())
 				{
-					ind_for_remove = std::distance(tmp_et.begin(), et_itr);
+					ind_for_remove = std::distance(tmp_et1.begin(), et_itr);
 					break;
 				}
 			}
@@ -554,17 +573,51 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 				++find_aims_count;
 				toProtocol(QString("Обнаружена цель №%1 \nДанные цели: %2").arg(itr->at(MD::N_CEL).i_val)
 					.arg(mdcc.msgToString(*itr, compare_params)));
-				tmp_et.remove(ind_for_remove);
+				tmp_et1.remove(ind_for_remove);
 			}
 		}
-	}
 
-	if (!tmp_et.isEmpty())
+
+		for (auto itr(msgs_data2.data.begin()), end(msgs_data2.data.end()); itr != end; ++itr)
+		{
+			toProtocol(QString("Цели 2-го типа:"));
+
+
+			bool find = false;
+			int ind_for_remove = -1;
+			for (auto et_itr(tmp_et2.begin()), et_end(tmp_et2.end()); et_itr != et_end; ++et_itr)
+			{
+				QString cmp_str = mdcc.compareData(compare_params_2, *et_itr, *itr);
+				if (find = cmp_str.isEmpty())
+				{
+					ind_for_remove = std::distance(tmp_et2.begin(), et_itr);
+					break;
+				}
+			}
+			if (!find)
+			{
+				++unknown_aims_count_2;
+				toProtocol(QString("Обнаружена цель №%1 отсутствующая в эталоне.\nДанные цели: %2").arg(itr->at(MD2::N_CEL).i_val)
+					.arg(mdcc.msgToString(*itr, compare_params_2, true)));
+				res = OTHER_ERROR;
+			}
+			else
+			{
+				++find_aims_count_2;
+				toProtocol(QString("Обнаружена цель №%1 \nДанные цели: %2").arg(itr->at(MD2::N_CEL).i_val)
+					.arg(mdcc.msgToString(*itr, compare_params_2, true)));
+				tmp_et2.remove(ind_for_remove);
+			}
+		}
+
+	}
+	toProtocol("------------------------------------------------------------------------------------");
+	toProtocol(QString("Цели 1-го типа:"));
+	if (!tmp_et1.isEmpty())
 	{
 		res = OTHER_ERROR;
-		toProtocol("------------------------------------------------------------------------------------");
 		toProtocol("Список целей, которые не были обнаружены:");
-		for (auto itr(tmp_et.begin()), end(tmp_et.end()); itr != end; ++itr)
+		for (auto itr(tmp_et1.begin()), end(tmp_et1.end()); itr != end; ++itr)
 		{
 			toProtocol(QString("Цель №%1. \nДанные цели: %2").arg((*itr)[MD::N_CEL].i_val)
 				.arg(mdcc.msgToString(*itr, compare_params)));
@@ -574,8 +627,29 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	toProtocol(QString("Отчет по целям: всего - %1; обнаружено - %2; не обнаружено - %3;"\
 		" неожидаемых - %4").arg(find_aims_count + unknown_aims_count)
 		.arg(find_aims_count)
-		.arg(tmp_et.count())
+		.arg(tmp_et1.count())
 		.arg(unknown_aims_count));
+
+	toProtocol("------------------------------------------------------------------------------------");
+	toProtocol(QString("Цели 2-го типа:"));
+
+
+	if (!tmp_et2.isEmpty())
+	{
+		res = OTHER_ERROR;
+		toProtocol("Список целей, которые не были обнаружены:");
+		for (auto itr(tmp_et2.begin()), end(tmp_et2.end()); itr != end; ++itr)
+		{
+			toProtocol(QString("Цель №%1. \nДанные цели: %2").arg((*itr)[MD2::N_CEL].i_val)
+				.arg(mdcc.msgToString(*itr, compare_params_2, true)));
+		}
+	}
+
+	toProtocol(QString("Отчет по целям: всего - %1; обнаружено - %2; не обнаружено - %3;"\
+		" неожидаемых - %4").arg(find_aims_count_2 + unknown_aims_count_2)
+		.arg(find_aims_count_2)
+		.arg(tmp_et2.count())
+		.arg(unknown_aims_count_2));
 	return res;
 }
 
