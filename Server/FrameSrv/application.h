@@ -459,6 +459,7 @@ private:
 	QFile frame_log_file;
 	static QString settings_fname;
 	bool modules_ready;
+	QMutex frame_log_mutex;
 };
 
 // Вывод сообщения в лог + возврат кода
