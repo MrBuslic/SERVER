@@ -147,6 +147,21 @@ bool ADSModuleDevice::get_data_changed()
 
 	return data_changed;
 }
+
+void ADSModuleDevice::print_channels()
+{
+	err_list.clear();
+	for (int i = 0; i < word_count; i++)
+	{
+		for (int j = 0; j < 8; j++)//размер DWORD / 2
+		{
+			if ((ads_data[i] & (1 << j)) != 0)
+				err_list << QString("Есть лишний сигнал %1").arg(8 * i + j + 1);
+		}
+
+	}
+}
+
 bool ADSModuleDevice::check_data(INT_VECT chans)
 {
 	bool compare_flag = true;

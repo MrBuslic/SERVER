@@ -145,6 +145,7 @@ public:
 	void get_data();
 	///Проверка соответствия измененных каналов эталону
 	bool check_data(INT_VECT chans);
+	void print_channels();
 	void read_data_pyro();
 	bool check_shortcuts();
 	bool check_data_pyro(INT_VECT chans);

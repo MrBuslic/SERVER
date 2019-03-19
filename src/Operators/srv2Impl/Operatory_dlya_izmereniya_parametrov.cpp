@@ -292,8 +292,14 @@ int MApplication::kontrol_ai_local(QVariantList NOMER1, int line)
 				}
 				else
 				{
-					if(empty_ads_flag)
+					if (empty_ads_flag)
+					{
 						toProtocol("Наличие информации на пустом АДС");
+						empty_ads_dev->print_channels();
+						QStringList tmp_list = empty_ads_dev->get_err_list();
+						for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); ++itr)
+							toProtocol(*itr);
+					}
 					success_flag &= !empty_ads_flag;
 				}
 
