@@ -420,6 +420,8 @@ private:
 	int setParamsAndCheckData(QString& cur_mode, QList<int>& par_rez, int& N);
 	void checkFramesCount(const QString& cur_mode, int& receive, int& N);
 	void clearVchList();
+
+	void checkFrameReceive();
 	QString getPathForQ10Files(const QString& path);
 	//frames_params: 0- количество отсчетов в строке ШПК, 1 - размер ШПК, 2- количество отсчетов в строке УПК, 3 - размер УПК
 	int PREOBRAZ_KADR_V_KU10_With_Max_Limit(QString& IMYA_VX_DIR, 

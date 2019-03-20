@@ -2053,6 +2053,7 @@ int MApplication::TEK_REZHIM_PRIEMA_INF(QString& REZHIM)
 
 int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 
 	QString cur_mode = (frame_source == MKI) ? 
@@ -2100,6 +2101,7 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 
 int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA, int START_KADR, int KOLICHESTVO_KADROV)
 {
+	checkFrameReceive();
 	/*IMYA_DIR = "C:/IK/SHPK";
 	REZHIM = "ШПК";
 	POROG_KANALA = 0;
@@ -2296,6 +2298,9 @@ int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVa
 											int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS)
 {
 	int res = SUCCESS;
+	checkFrameReceive();
+
+
 	struct
 	{
 		QVector<BKOI_D_val> operator()(const QVariantList& D)
@@ -2356,6 +2361,7 @@ int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVa
 
 int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 
 	BKOIInfDescriptor& bkoi_desc = *get_current_bkoi_desc();
@@ -2395,6 +2401,7 @@ int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, 
 							double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 
 	struct 
@@ -2479,12 +2486,14 @@ int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_U
 
 int MApplication::PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
 {
+	checkFrameReceive();
 	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, -1);
 }
 
 
 int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N, int PK, int PK_ET)
 {
+	checkFrameReceive();
 	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
 	int res = COMPARE_SUCCSES;
 
@@ -2623,6 +2632,7 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 
 int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QString GAS, double N_SIGMA, int KONTUR_STOLBEC, int KONTUR_STROKA, int PERCENTILE)
 {
+	checkFrameReceive();
 	BKOIInfDescriptor& bkoi_desc = *get_current_bkoi_desc();
 	const PictStruct* pict_data{ bkoi_desc.getPictParams(REZIM) };
 	if (pict_data == nullptr)
@@ -2756,6 +2766,7 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 
 int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX, int PERCENTILE)
 {
+	checkFrameReceive();
 	BKOIInfDescriptor& bkoi_desc = *get_current_bkoi_desc();
 	const PictStruct* pict_data{ bkoi_desc.getPictParams(REZIM) };
 	if (pict_data == nullptr)
@@ -2848,6 +2859,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 
 int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, double MO, double SKO, int NESRAV_MERTV, int NESRAV_MO, int NESRAV_SKO)
 {
+	checkFrameReceive();
 	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZIM) };
 	if (!pict_data)
 		LOG_AND_RETURN("Передано неверное имя режима.", ARGUMENT_ERROR);
@@ -3061,6 +3073,7 @@ int MApplication::VYVESTI_VCH(QString SOOBSHHENIE)
 int MApplication::KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON, 
 	QVariantList TIP_INF1, QVariantList ETALON1, int CHBN)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 	int must_miss = 1;
 	QString cur_mode = "";
@@ -3313,6 +3326,7 @@ int MApplication::KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON,
 
 int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 
 	std::vector<std::map<int, MsgParam> > et1;
@@ -3529,6 +3543,7 @@ std::vector<double> get_magnitudes(fftw::Value_array& src, uint32_t num_freq = 0
 
 int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS, int N_KADR_SERIYA)
 {
+	checkFrameReceive();
 	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZHIM) };
 	if (pict_data == nullptr)
 		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
@@ -3767,11 +3782,14 @@ int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QStr
 
 int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS)
 {
+
 	return POSTR_SPEKTR_SI_BAO_ETALON(IMYA_DIR, REZHIM, IMYA_FAJLA_GAS, N_STR, N_OTS, -1);
 }
 
 int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IMYA_DIR_EKSPERIMENT, QString REZHIM, double MIN_CHAST, double MAKS_CHAST, double N_SIGMA)
 {
+	checkFrameReceive();
+
 	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZHIM) };
 	if (pict_data == nullptr)
 		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
@@ -3830,4 +3848,15 @@ int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IM
 	toProtocol(QString("Экспериментальная мощность в пределах %1 сигма").arg(sigma_offs, 0, 'f', 4));
 
 	return (sigma_offs < N_SIGMA)? SUCCESS : LOGIC_ERROR;
+}
+
+
+void MApplication::checkFrameReceive()
+{
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	if (mki_dev == NULL)
+		throw std::exception("Нет модуля МКИ");
+
+	if (mki_dev->getFrameReceiver().getNeedReceiveFrames())
+		throw std::exception("Выполнение оператора запрещено: идет прием кадров.");
 }
