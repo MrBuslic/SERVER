@@ -472,8 +472,8 @@ void Mko_Monitor::InitOmniInterface()
 	omnibus->addMonitor();
 	try
 	{
-		//omnibus2 = std::make_unique<OMNIBUS_INTERFACE>(CARD_2, CORE_2);
-		//omnibus2->addMonitor();
+		omnibus2 = std::make_unique<OMNIBUS_INTERFACE>(CARD_2, CORE_2);
+		omnibus2->addMonitor();
 	}
 	catch (const std::exception&)
 	{
