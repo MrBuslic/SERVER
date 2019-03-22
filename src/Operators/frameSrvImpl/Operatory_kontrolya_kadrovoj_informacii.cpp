@@ -1689,6 +1689,7 @@ int MApplication::UST_REZH_KADR_MKI(QString REZHIM)
 	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
 	mki_dev->setMode(REZHIM);
 	//Очистка блока 
+	Sleep(2000);
 	ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
 	pfi.clearData();
 	toProtocol("Установка режима кадра "+REZHIM);
