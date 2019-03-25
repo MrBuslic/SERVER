@@ -342,17 +342,24 @@ int MApplication::VOJTI_SINXR_PUOP(int KA, int KP, int SI, int PK, int KD, int N
 	else	  NumVxSync++;//shri.NumVx++;
 
 	shri.PrVxSync  = 0;
-
-	if (SyncStep0()) return 1;
-	if (SyncStep1()) return 1;
-	if (SyncStep2()) return 1;
-	if (SyncStep3()) return 1;
+	int tmp_res;
+	tmp_res = SyncStep0();
+	if (tmp_res) return tmp_res;
+	tmp_res = SyncStep1();
+	if (tmp_res) return tmp_res;
+	tmp_res = SyncStep2();
+	if (tmp_res) return tmp_res;
+	tmp_res = SyncStep3();
+	if (tmp_res) return tmp_res;
 	if (shri.pRegim != 2) // Если режим 1
 	{
-		if (SyncStep4()) return 1;
-		if (SyncStep5()) return 1;
+		tmp_res = SyncStep4();
+		if (tmp_res) return tmp_res;
+		tmp_res = SyncStep5();
+		if (tmp_res) return tmp_res;
 	}
-	if (SyncStep6()) return 1;
+	tmp_res = SyncStep6();
+	if (tmp_res) return tmp_res;
 
 	shri.PrVxSync  = 1; // установка признака вхождения в синхронизацию
 	shri.NumWD     = 1; // обнуление текущего слова данных КПИ при данном вхождении в синхронизацию
@@ -415,11 +422,16 @@ int MApplication::VYDAT_KPI_MCA_PUOP(int KANAL, int KD, int VI, int CHSKPI,
 	for (shri.CurWKPI = 0; (int)shri.CurWKPI < CHSKPI; shri.CurWKPI++)
 	{
 		if (shri.CurWKPI) shri.PVI = KPI2_IS;
-		if (KPIStep0()) return 1;	// Запрос на выдачу КПИ	
-		if (KPIStep1())	return 1;	// Чтение ШКПИ 
-		if (KPIStep2())	return 1;	// Выдача ШКПИ
-		if (KPIStep3()) return 1;	// Чтение состояния передачи ШКПИ
-		KPIStep4();					// Чтение состояния преобразования КПИ
+		int tmp_res = KPIStep0();// Запрос на выдачу КПИ	
+		if (tmp_res) return tmp_res;
+		tmp_res = KPIStep1();	// Чтение ШКПИ 
+		if (tmp_res) return tmp_res;
+		tmp_res = KPIStep2();	// Выдача ШКПИ
+		if (tmp_res) return tmp_res;
+		tmp_res = KPIStep3();	// Чтение состояния передачи ШКПИ
+		if (tmp_res) return tmp_res;
+		tmp_res = KPIStep4();   // Чтение состояния преобразования КПИ
+		if (tmp_res) return tmp_res;
 		if (shri.PrError) return 1;
 	}
 
@@ -1095,7 +1107,7 @@ DWORD MApplication::SendMsgMKO(BYTE adr, BYTE sadr, BYTE tr, BYTE count, WORD * 
 			PrintMsgMKO2(-1, adr, sadr, tr, count, &shri.MKODATA[0]);
 
 		toProtocol(QString("%1 - ошибка %2").arg(LastMsgMKO).arg(err.what()));
-		return 2;
+		return 99;
 	}
 }
 //---------------------------------------------------------------------------
