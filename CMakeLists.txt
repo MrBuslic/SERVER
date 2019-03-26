@@ -17,7 +17,6 @@ endmacro()
 check_env(OMNIBUS_HOME)
 check_env(VISA_HOME)
 check_env(LOKI_HOME)
-check_env(BOOST_HOME)
 check_env(BOOST_ROOT)
 
 if (NOT DEFINED SPO_BUILD_PATH)
