@@ -3794,8 +3794,6 @@ int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IM
 	if (pict_data == nullptr)
 		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
 
-	const QString SPECTRUM_NAME_MASK = QString("fft_%1_*.bin").arg(pict_data->name);
-
 	QString exp_series_fn = QString("%1/fft_%2-ALL.bin").arg(IMYA_DIR_EKSPERIMENT).arg(pict_data->name);
 	toProtocol(QString("Загрузка файла спектра экспериментальной серии: %1").arg(exp_series_fn));
 
@@ -3803,34 +3801,8 @@ int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IM
 	double exp_power{ s_experimental.getPower(MIN_CHAST, MAKS_CHAST) };
 	double exp_res{ s_experimental.getResolution() };
 
-	QStringList et_spectrums = getMatchingFilenames(IMYA_DIR_ETALON, SPECTRUM_NAME_MASK);
-	if (et_spectrums.empty())
-		LOG_AND_RETURN("Ошибка: не найдены файлы спектра для эталонной серии", LOGIC_ERROR);
-
-	toProtocol(QString("Обнаружено %1 файлов спектра для эталонной серии").arg(et_spectrums.size()));
-
-	double avg_et = 0.0, sd_et = 0.0;
-	for (const QString& et_spectrum : et_spectrums)
-	{
-		toProtocol(QString("Обработка спектра %1 эталонной серии").arg(et_spectrum));
-
-		Spectrum s_etal(et_spectrum);
-
-		const double FREQ_EPSILON = 1E-3;
-		if (std::abs(s_etal.getResolution() - exp_res) > FREQ_EPSILON)
-			throw std::exception("У спектров различается шаг частоты!");
-
-		double et_power{ s_etal.getPower(MIN_CHAST, MAKS_CHAST) };
-		toProtocol(QString("Спектральная мощность фрагмента эталонной серии = %3").arg(et_power, 0, 'f', 6));
-
-		avg_et += et_power;
-		sd_et += et_power * et_power;
-	}
-
-	int n_spectrums = et_spectrums.count();
-
-	avg_et /= static_cast<double>(n_spectrums);
-	sd_et = std::sqrt(static_cast<double>(sd_et - avg_et * avg_et * n_spectrums) / static_cast<double>(n_spectrums - 1));
+	auto et_data = ProcessSingleFFTs(exp_res, IMYA_DIR_ETALON, pict_data, MIN_CHAST, MAKS_CHAST);
+	double avg_et = std::get<0>(et_data), sd_et = std::get<1>(et_data);
 
 	toProtocol(QString("Спектральная мощность эталонной серии в диапазоне (%1÷%2) Гц: МО = %3, СКО = %4")\
 		.arg(MIN_CHAST, 0, 'g', 5)\
@@ -3850,6 +3822,86 @@ int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IM
 	return (sigma_offs < N_SIGMA)? SUCCESS : LOGIC_ERROR;
 }
 
+int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON2(QString IMYA_DIR_ETALON, QString IMYA_DIR_EKSPERIMENT, QString REZHIM, double MIN_CHAST, double MAKS_CHAST, double N_SIGMA)
+{
+	checkFrameReceive();
+
+	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZHIM) };
+	if (pict_data == nullptr)
+		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
+
+	auto et_data = ProcessSingleFFTs(0, IMYA_DIR_ETALON, pict_data, MIN_CHAST, MAKS_CHAST);
+	double avg_et = std::get<0>(et_data), sd_et = std::get<1>(et_data), res_et = std::get<2>(et_data);
+
+	toProtocol(QString("Спектральная мощность эталонной серии в диапазоне (%1÷%2) Гц: МО = %3, СКО = %4")\
+		.arg(MIN_CHAST, 0, 'g', 5)\
+		.arg(MAKS_CHAST, 0, 'g', 5)\
+		.arg(avg_et, 0, 'f', 6)\
+		.arg(sd_et, 0, 'f', 6));
+
+	auto exp_data = ProcessSingleFFTs(res_et, IMYA_DIR_EKSPERIMENT, pict_data, MIN_CHAST, MAKS_CHAST);
+	double avg_exp = std::get<0>(exp_data), sd_exp = std::get<1>(exp_data);
+
+	toProtocol(QString("Спектральная мощность эталонной серии в диапазоне (%1÷%2) Гц: МО = %3, СКО = %4")\
+		.arg(MIN_CHAST, 0, 'g', 5)\
+		.arg(MAKS_CHAST, 0, 'g', 5)\
+		.arg(avg_et, 0, 'f', 6)\
+		.arg(sd_et, 0, 'f', 6));
+
+	toProtocol(QString("Спектральная мощность экспериментальной серии в диапазоне (%1÷%2) Гц: МО = %3, СКО = %4")\
+		.arg(MIN_CHAST, 0, 'g', 5)\
+		.arg(MAKS_CHAST, 0, 'g', 5)\
+		.arg(avg_exp, 0, 'f', 6)\
+		.arg(sd_exp, 0, 'f', 6));
+
+	double power_delta = std::abs(avg_exp - avg_et);
+	double sigma_offs = power_delta / sd_et;
+	toProtocol(QString("Экспериментальная мощность в пределах %1 сигма").arg(sigma_offs, 0, 'f', 4));
+
+	return (sigma_offs < N_SIGMA) ? SUCCESS : LOGIC_ERROR;
+}
+
+// МО, СКО, шаг по частоте
+std::tuple<double, double, double> MApplication::ProcessSingleFFTs(double ref_resolution, QString et_path, const PictStruct* pict_data, double freq_min, double freq_max)
+{
+	const QString SPECTRUM_NAME_MASK = QString("fft_%1_*.bin").arg(pict_data->name);
+
+	QStringList et_spectrums = getMatchingFilenames(et_path, SPECTRUM_NAME_MASK);
+	if (et_spectrums.empty())
+		throw std::exception("Ошибка: не найдены файлы спектра");
+
+	toProtocol(QString("Обнаружено %1 файлов спектра").arg(et_spectrums.size()));
+
+	double avg_et = 0.0, sd_et = 0.0, own_resolution = 0.0;
+	for (const QString& et_spectrum : et_spectrums)
+	{
+		toProtocol(QString("Обработка файла спектра %1").arg(et_spectrum));
+
+		Spectrum s_etal(et_spectrum);
+
+		if (own_resolution == 0.0)
+			own_resolution = s_etal.getResolution();
+		else if (own_resolution != s_etal.getResolution())
+			throw std::exception("Различный шаг по частоте в рамках серии!");
+
+			const double FREQ_EPSILON = 1E-3;
+		if ((ref_resolution != 0.0) && (std::abs(s_etal.getResolution() - ref_resolution) > FREQ_EPSILON))
+			throw std::exception("У спектров различается шаг частоты!");
+
+		double et_power{ s_etal.getPower(freq_min, freq_max) };
+		toProtocol(QString("Спектральная мощность фрагмента серии = %3").arg(et_power, 0, 'f', 6));
+
+		avg_et += et_power;
+		sd_et += et_power * et_power;
+	}
+
+	int n_spectrums = et_spectrums.count();
+
+	avg_et /= static_cast<double>(n_spectrums);
+	sd_et = std::sqrt(static_cast<double>(sd_et - avg_et * avg_et * n_spectrums) / static_cast<double>(n_spectrums - 1));
+
+	return std::make_tuple(avg_et, sd_et, own_resolution);
+}
 
 void MApplication::checkFrameReceive()
 {

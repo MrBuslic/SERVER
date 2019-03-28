@@ -148,6 +148,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["SRAVN_SPEKTR_SI_BAO(QString, QString, QString, double, double, double)"] = &Socket_RPC_SLOT_Object::SRAVN_SPEKTR_SI_BAO;
 		operators_map["POSTR_SPEKTR_SI_BAO_ETALON(QString, QString, QString, int, int, int)"] = &Socket_RPC_SLOT_Object::POSTR_SPEKTR_SI_BAO_ETALON;
 		operators_map["SRAVN_SPEKTR_SI_BAO_ETALON(QString, QString, QString, double, double, double)"] = &Socket_RPC_SLOT_Object::SRAVN_SPEKTR_SI_BAO_ETALON;
+		operators_map["SRAVN_SPEKTR_SI_BAO_ETALON2(QString, QString, QString, double, double, double)"] = &Socket_RPC_SLOT_Object::SRAVN_SPEKTR_SI_BAO_ETALON2;
 		operators_map["KONTROL_MCHI(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_MCHI;
 		operators_map["KONTROL_MASSIVA_VCH(QString, QString, QVariantList, int&)"] = &Socket_RPC_SLOT_Object::KONTROL_MASSIVA_VCH;
 		operators_map["KONTROL_MASSIVA_UFK_VCH(QString, QString, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_MASSIVA_UFK_VCH;
@@ -2277,6 +2278,32 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			double MAKS_CHAST = _values.at(4).value<double>();
 			double N_SIGMA = _values.at(5).value<double>();
 			int res = app->SRAVN_SPEKTR_SI_BAO_ETALON(IMYA_DIR_ETALON, IMYA_DIR_EKSPERIMENT, REZHIM, MIN_CHAST, MAKS_CHAST, N_SIGMA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::SRAVN_SPEKTR_SI_BAO_ETALON2(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString IMYA_DIR_ETALON = _values.at(0).value<QString>();
+			QString IMYA_DIR_EKSPERIMENT = _values.at(1).value<QString>();
+			QString REZHIM = _values.at(2).value<QString>();
+			double MIN_CHAST = _values.at(3).value<double>();
+			double MAKS_CHAST = _values.at(4).value<double>();
+			double N_SIGMA = _values.at(5).value<double>();
+			int res = app->SRAVN_SPEKTR_SI_BAO_ETALON2(IMYA_DIR_ETALON, IMYA_DIR_EKSPERIMENT, REZHIM, MIN_CHAST, MAKS_CHAST, N_SIGMA);
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

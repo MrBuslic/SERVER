@@ -327,6 +327,7 @@ public slots:
 	int SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL);
 	int POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS, int N_KADR_SERIYA);
 	int SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IMYA_DIR_EKSPERIMENT, QString REZHIM, double MIN_CHAST, double MAKS_CHAST, double N_SIGMA);
+	int SRAVN_SPEKTR_SI_BAO_ETALON2(QString IMYA_DIR_ETALON, QString IMYA_DIR_EKSPERIMENT, QString REZHIM, double MIN_CHAST, double MAKS_CHAST, double N_SIGMA);
 
 	int KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1_ZNACH1);
 	int KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI);
@@ -417,6 +418,8 @@ signals:
 	void keepAlive();
 private:
 	SrvData* srv1_connection;
+	// МО, СКО, шаг по частоте
+	std::tuple<double, double, double> ProcessSingleFFTs(double ref_resolution, QString et_path, const PictStruct* pict_data, double freq_min, double freq_max);
 	int setParamsAndCheckData(QString& cur_mode, QList<int>& par_rez, int& N);
 	void checkFramesCount(const QString& cur_mode, int& receive, int& N);
 	void clearVchList();
