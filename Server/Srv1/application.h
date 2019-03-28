@@ -349,6 +349,7 @@ public:
 	CBK_SPO_TYPE_t getSpoType(int vm_idx); // vm_idx [0,3]
 
 private:
+	QMutex mko_buf_mutex;
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	struct styk_str
 	{
