@@ -24,6 +24,8 @@ int OLSModuleDevice::m_frames_read = 0;
 int OLSModuleDevice::received = 0;
 bool OLSModuleDevice::string_end = false;
 int OLSModuleDevice::frame_count = 0;
+
+QMap<int, int> OLSModuleDevice::m_send_interrupts = QMap<int, int>();
 QMutex OLSModuleDevice::string_end_mutex;
 
 typedef struct _sRBF_
@@ -122,11 +124,14 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 void _VI_FUNCH myOLSCallback_m(ViSession  vi, 
 	ViUInt16 _event)
 {
+	unsigned int device_slot;
+	viGetAttribute(vi, VI_ATTR_SLOT, &device_slot);
+
 	if (_event&0x2)
-		SSignalClass::Instance().toProtocol("Выдан очередной кадр");
+		SSignalClass::Instance().toProtocol(QString("Выдан очередной кадр %1 ОЛС%2").arg(OLSModuleDevice::m_send_interrupts[device_slot & 0xFFF]++).arg(device_slot & 0xFFF));
 	if (_event&0x4)
 	{
-		SSignalClass::Instance().toProtocol("Начало выдачи последнего кадра");
+		SSignalClass::Instance().toProtocol(QString("Начало выдачи последнего кадра ОЛС%1").arg(device_slot & 0xFFF));
 		OLSModuleDevice::m_sent = true;
 	}
 }
@@ -1141,6 +1146,9 @@ OLSModuleDevice::~OLSModuleDevice()
 
 OLSModule::OLSModule()
 {
+	for (int i = 0 ; i < 8; i++)
+		OLSModuleDevice::m_send_interrupts.insert(i, 0);
+
 	RenewDevices();
 #ifdef FIRST_SERVER
 	add_dep("КПРД");
@@ -1479,6 +1487,9 @@ void OLSModuleDevice::start_frames(int _frame_count)
 {
 	//int stat = unols_mConfig_modeKF(handler, _frame_count);
 	//throw_error(stat);
+	unsigned int device_slot;
+	viGetAttribute(handler, VI_ATTR_SLOT, &device_slot);
+	m_send_interrupts[device_slot & 0xFFF] = 0;
 	int stat = unols_mStart(handler, 2);
 	throw_error(stat);
 }
