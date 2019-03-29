@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include "log_message.hpp"
+#include <typeinfo>
 
 ListenersCommitter::ListenersCommitter(Mko_Monitor* mon) : mmon(mon),
 	listener_mutex(QMutex::Recursive), messages_mutex(QMutex::Recursive),
@@ -56,6 +57,7 @@ void ListenersCommitter::ProcessMessages()
 		{
 			OMNI_msg::SPtr pMsg;
 			{
+				CallProfiler pf_timer(&file_prof, "ProcessMessages::takeFirst()", 3000);
 				QMutexLocker msg_lock(&messages_mutex);
 				if (msgs.empty())
 					break;
@@ -63,7 +65,11 @@ void ListenersCommitter::ProcessMessages()
 				pMsg = msgs.takeFirst();
 			}
 
-			QApplication::processEvents();
+			{
+				CallProfiler pf_timer(&file_prof, "ProcessMessages::processEvents()", 3000);
+				QApplication::processEvents();
+			}
+
 			QMutexLocker listener_lock(&listener_mutex);
 			for (auto itr = listeners.begin(); itr != listeners.end(); )
 			{
@@ -74,6 +80,8 @@ void ListenersCommitter::ProcessMessages()
 						if (!pListener->IsFinished())
 						{
 							itr++;
+							auto& tmp_type = typeid(*pListener.get());
+							CallProfiler pf_timer(&file_prof, tmp_type.name(), 1000);
 							pListener->Commit(pMsg);
 							continue;
 						}

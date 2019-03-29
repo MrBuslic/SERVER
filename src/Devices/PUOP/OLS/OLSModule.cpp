@@ -25,6 +25,8 @@ int OLSModuleDevice::received = 0;
 bool OLSModuleDevice::string_end = false;
 int OLSModuleDevice::frame_count = 0;
 
+QTime OLSModuleDevice::last_m_time = QTime(0, 0, 0);
+
 QMap<int, int> OLSModuleDevice::m_send_interrupts = QMap<int, int>();
 QMutex OLSModuleDevice::string_end_mutex;
 
@@ -132,7 +134,11 @@ void _VI_FUNCH myOLSCallback_m(ViSession  vi,
 	if (_event&0x4)
 	{
 		SSignalClass::Instance().toProtocol(QString("Начало выдачи последнего кадра ОЛС%1").arg(device_slot & 0xFFF));
-		OLSModuleDevice::m_sent = true;
+		if (OLSModuleDevice::last_m_time.secsTo(QTime::currentTime()) > 3)
+		{
+			OLSModuleDevice::last_m_time = QTime::currentTime();
+			OLSModuleDevice::m_sent = true;
+		}
 	}
 }
 

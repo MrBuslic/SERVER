@@ -378,7 +378,7 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 		}
 		if (_flag)
 		{
-			CallProfiler pf_timer(&file_prof, "emit KSFound", 2000);
+			CallProfiler pf_timer(&file_prof, "emit KSFound", 3000);
 			emit KSFound(msg->cwd, msg->chan, (QVariantList() << msg->words), msg->swd);
 		}
 	}

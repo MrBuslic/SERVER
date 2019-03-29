@@ -285,7 +285,7 @@ public:
 	static int frame_count;
 	static QMutex string_end_mutex;
 	static QMap<int, int> m_send_interrupts;
-
+	static QTime last_m_time;
 	void set_frame_mode(QString _mode);
 	void load_frame(QString _path, bool remastered = true);
 	void start_frames(int _frame_count);
