@@ -2380,6 +2380,13 @@ int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 	}
 	QString q10_path = getPathForQ10Files(IMYA_DIR);
 
+	if (!ETALON.contains(QRegExp("^\\w\\:.*")))
+		ETALON = QCoreApplication::applicationDirPath() + ((ETALON.at(0) != '/') ? "/" : "") + ETALON;
+
+	if (!IMYA_DIR.contains(QRegExp("^\\w\\:.*")))
+		IMYA_DIR = QCoreApplication::applicationDirPath() + ((IMYA_DIR.at(0) != '/') ? "/" : "") + IMYA_DIR;
+
+
 	QString r_dir = IMYA_DIR + "/" +"g_data";
 	QDir out_dir(r_dir);
 	out_dir.mkpath(r_dir);
