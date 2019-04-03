@@ -15,8 +15,8 @@ file(TO_NATIVE_PATH "${Generated_tables_DIR}/kiak_table.cpp" GEN_KIAK_TABLE_CPP)
 string(REPLACE "\\" "/" GEN_TABLE_CPP ${GEN_TABLE_CPP})
 string(REPLACE "\\" "/" GEN_KIAK_TABLE_CPP ${GEN_KIAK_TABLE_CPP})
 
-SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp BAOTempControl.cpp TempControlResistance.cpp ${GEN_TABLE_CPP} ${GEN_KIAK_TABLE_CPP})
-SET(SERV_HEADERS application.h STUFFModule.h BAOTempControl.h TempControlResistance.h)
+SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp BAOTempControl.cpp TempControlResistance.cpp SignalBreak13.cpp ${GEN_TABLE_CPP} ${GEN_KIAK_TABLE_CPP})
+SET(SERV_HEADERS application.h STUFFModule.h BAOTempControl.h TempControlResistance.h SignalBreak13.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 

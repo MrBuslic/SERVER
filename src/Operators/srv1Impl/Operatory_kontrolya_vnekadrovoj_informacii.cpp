@@ -2324,6 +2324,40 @@ int MApplication::KONTROL_ANALOGOVYX_TD(int FLAG)
 	return SUCCESS;
 }
 
+int MApplication::VKLYUCHIT_REG_SP13(QString chanel)
+{	
+	if (signal13_thread_running)
+		LOG_AND_RETURN("Поток контроля регистрации сигнала прерывания 13 уже запущен", LOGIC_ERROR);
+	int tmp_chanel_number;
+	if (chanel == "О")
+		tmp_chanel_number = OSC5ModuleDevice::CHAN_1;
+	else if (chanel == "Р")
+		tmp_chanel_number = OSC5ModuleDevice::CHAN_2;
+	else
+		LOG_AND_RETURN("Неверные входные параметры", ARGUMENT_ERROR);
+	signal13_thread_running = true;
+	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("БКОИ");
+	signal13_thread = new SignalBreak13Thread(osc_handler, OSC5ModuleDevice::sources(tmp_chanel_number));
+	connect(signal13_thread, &SignalBreak13Thread::toLog, this, &MApplication::toLog);
+	connect(signal13_thread, &SignalBreak13Thread::toProtocol, this, &MApplication::toProtocol);
+	signal13_thread->start();
+	return SUCCESS;
+}
+
+int MApplication::OTKLYUCHIT_REG_SP13()
+{
+	if (!signal13_thread_running)
+		LOG_AND_RETURN("Поток контроля регистрации сигнала прерывания 13 не был запущен", LOGIC_ERROR);
+	signal13_thread_running = false;
+	signal13_thread->stop();
+	signal13_thread->quit();
+	signal13_thread->wait();
+	disconnect(signal13_thread, &SignalBreak13Thread::toLog, this, &MApplication::toLog);
+	disconnect(signal13_thread, &SignalBreak13Thread::toProtocol, this, &MApplication::toProtocol);
+	signal13_thread->deleteLater();
+	return SUCCESS;
+}
+
 int MApplication::KONTROL_NAGREVATELEJ(int SNAG_NIZH, int SNAG_VERX, QVariantList& SNAG_VYX)
 {
 	bool res = true;

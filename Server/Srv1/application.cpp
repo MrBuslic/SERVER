@@ -119,20 +119,21 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) 
-	: QObject(parent), 
-	m_config("Cometa", "СПО МКПА МЦА"), 
-	NPK(0), 
-	NPK_power(0), 
-	vch_mpsh(true), 
-	schwarz_found(false), 
+MApplication::MApplication(QObject *parent)
+	: QObject(parent),
+	m_config("Cometa", "СПО МКПА МЦА"),
+	NPK(0),
+	NPK_power(0),
+	vch_mpsh(true),
+	schwarz_found(false),
 	new_bu(true),
 	errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)"),
 	cvk_settings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt", QSettings::IniFormat, this),
 	isCVK_IBEP(false),
 	isCVK(false),
 	modules_ready(false),
-	mode(MODE::MODE_KSH)
+	mode(MODE::MODE_KSH),
+	signal13_thread_running(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 

@@ -2587,6 +2587,29 @@ int RPC_comapp1_SLOT_Object::KONTROL_ANALOGOVYX_TD(int FLAG)
 	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished KONTROL_ANALOGOVYX_TD %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_comapp1_SLOT_Object::VKLYUCHIT_REG_SP13(QString chanel)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(chanel);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call VKLYUCHIT_REG_SP13 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("VKLYUCHIT_REG_SP13(QString)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished VKLYUCHIT_REG_SP13 %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_comapp1_SLOT_Object::OTKLYUCHIT_REG_SP13()
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call OTKLYUCHIT_REG_SP13 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("OTKLYUCHIT_REG_SP13()", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished OTKLYUCHIT_REG_SP13 %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comapp1_SLOT_Object::USTANOVIT_REZHIM_KPI(QString REZH)
 {
 	if(!connected) return 1;

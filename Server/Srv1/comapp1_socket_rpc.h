@@ -278,6 +278,8 @@ public:
 	QVariant KONTROL_TD_BAO(QVariantList& _values);
 	QVariant ZADAT_TIP_BAO(QVariantList& _values);
 	QVariant KONTROL_ANALOGOVYX_TD(QVariantList& _values);
+	QVariant VKLYUCHIT_REG_SP13(QVariantList& _values);
+	QVariant OTKLYUCHIT_REG_SP13(QVariantList& _values);
 	QVariant USTANOVIT_REZHIM_KPI(QVariantList& _values);
 	QVariant USTANOVIT_SKOROST_KPI(QVariantList& _values);
 	QVariant USTANOVIT_DLINA_KPI(QVariantList& _values);
