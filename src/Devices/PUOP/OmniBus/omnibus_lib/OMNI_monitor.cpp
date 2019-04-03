@@ -216,7 +216,7 @@ void SEQ_Handler::fetch_all(MSGLIST& msg_list)
 	if (msg_list.empty())
 		msgs.swap(msg_list);
 	else
-		msgs.splice(msgs.end(), msg_list);
+		msg_list.splice(msg_list.end(), msgs);
 }
 
 

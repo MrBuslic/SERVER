@@ -378,7 +378,7 @@ void Mko_Monitor::CheckAwaitedKSs(const SEQ_Handler::MSGLIST& msgs)
 		}
 		if (_flag)
 		{
-			CallProfiler pf_timer(&file_prof, "emit KSFound", 2000);
+			CallProfiler pf_timer(&file_prof, "emit KSFound", 3000);
 			emit KSFound(msg->cwd, msg->chan, (QVariantList() << msg->words), msg->swd);
 		}
 	}
@@ -472,8 +472,8 @@ void Mko_Monitor::InitOmniInterface()
 	omnibus->addMonitor();
 	try
 	{
-		//omnibus2 = std::make_unique<OMNIBUS_INTERFACE>(CARD_2, CORE_2);
-		//omnibus2->addMonitor();
+		omnibus2 = std::make_unique<OMNIBUS_INTERFACE>(CARD_2, CORE_2);
+		omnibus2->addMonitor();
 	}
 	catch (const std::exception&)
 	{

@@ -2,6 +2,11 @@
 
 void MKO_DB_Listener::Commit(const OMNI_msg::SPtr& mko_msg) 
 {
+	//static int sleep_cnt = 0;
+	//sleep_cnt++;
+	//if (sleep_cnt % 200 == 0)
+	//	Sleep(8000);
+
 	MsgFromMonitorDB tmp_msg = convert_msg(*mko_msg);
 	QMutexLocker lock(&mko_mutex);
 	mko_msg_list.push_back(tmp_msg);

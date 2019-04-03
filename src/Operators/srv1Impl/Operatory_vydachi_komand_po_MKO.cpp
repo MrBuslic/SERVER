@@ -257,11 +257,11 @@ int MApplication::ZADAT_NAPRYAZHENIE(int NAPR, int chan)
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 
-	(*tmp_handler)->WriteToAbonentBigData(CHANNEL_2, 8, 3, QVariantList(), NAPR);
+	//(*tmp_handler)->WriteToAbonentBigData(CHANNEL_2, 8, 3, QVariantList(), NAPR);
 
-	//(*tmp_handler)->setAmplitude(NAPR, static_cast<CHANNELS>(chan));
+	(*tmp_handler)->setAmplitude(NAPR, static_cast<CHANNELS>(chan));
 
-	//(*tmp_handler)->WriteToAbonentCycle(CHANNEL_1, 3, 8, 
+	//(*tmp_handler)->WriteToAbonentCycle(CHANNEL_2, 8, 2, 
 	//	QVariantList() << 1 << 2 << 3 << 1 << 2 << 3 << 1 << 2 << 3 << 1 << 2 << 3 << 1 << 2 << 3, NAPR);
 	//
 	//(*tmp_handler)->WriteToAbonentCycle(CHANNEL_2, 4, 9, 
