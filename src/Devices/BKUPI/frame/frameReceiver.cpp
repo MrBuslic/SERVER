@@ -174,7 +174,7 @@ void FrameTcpSender::disconnectFromMKI()
 
 bool FrameTcpSender::setMKU_RU(FrameTcpSender::RU_MODES mode)
 {
-	SSignalClass::Instance().toLog("Передача команды RU");
+	toProtocol("Передача команды RU");
 	const int ru_command = 10102;
 	QByteArray ba;
 	numberIntoBA(ba, int(mode), 0);
@@ -186,7 +186,7 @@ bool FrameTcpSender::setMKU_RU(FrameTcpSender::RU_MODES mode)
 
 bool FrameTcpSender::setMT_UA(const QList<int>& ip_list)
 {
-	SSignalClass::Instance().toLog("Передача команды UA");
+	toProtocol("Передача команды UA");
 	const int ua_command = 1, dataSize = 808, addr_start_ind = 4, ip_start_ind = 404;
 	int crc_body_ind = dataSize - 4;
 	QByteArray ba; 
@@ -207,7 +207,7 @@ bool FrameTcpSender::setMT_UA(const QList<int>& ip_list)
 
 bool FrameTcpSender::setMKU_RR(FrameTcpSender::RR_MODES mode)
 {
-	SSignalClass::Instance().toLog("Передача команды RR");
+	toProtocol("Передача команды RR");
 	const int rr_command = 10101;
 	QByteArray ba;
 	numberIntoBA(ba, int(mode), 0);
@@ -219,7 +219,7 @@ bool FrameTcpSender::setMKU_RR(FrameTcpSender::RR_MODES mode)
 
 bool FrameTcpSender::setMZ_MVI(const QList<int>& addr_list, const int& I_TYPE)
 {
-	SSignalClass::Instance().toLog("Передача команды MVI");
+	toProtocol("Передача команды MVI");
 	const int mvi_command = 10110, dataSize = 248, type_arr_ind = 4, type_prd_ind = 84,  addr_start_ind = 164;
 	QByteArray ba; 
 	ba.resize(dataSize);
@@ -247,7 +247,7 @@ bool FrameTcpSender::setMKU_RPIK(FrameTcpSender::RPIK_MODES mode)
 		emit toProtocol((cur_frame_mode == RPIK_MODES::VYKL) ? "Уже выключен" : "Режим уже установлен.");
 		return true;
 	}*/
-	SSignalClass::Instance().toLog("Передача команды RPIK");
+	toProtocol("Передача команды RPIK");
 	cur_frame_mode = mode;
 	const int rpik_command = 10103, ka_num = 123;
 	QByteArray ba;

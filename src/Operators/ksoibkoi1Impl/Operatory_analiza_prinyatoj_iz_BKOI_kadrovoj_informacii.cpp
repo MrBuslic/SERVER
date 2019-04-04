@@ -534,6 +534,7 @@ int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 	{
 		MessagesData msgs_data1;
 		MessagesData_2 msgs_data2;
+		MessagesData msgs_data_2;
 		toProtocol(QString("Обработка файла %1").arg(fname));
 		QCoreApplication::processEvents(QEventLoop::EventLoopExec);
 		Sleep(1);

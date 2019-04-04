@@ -180,7 +180,7 @@ QDateTime MonAppl::getUTC()
 
 void MonAppl::timeStamp( QString& tim_str )
 {
-	CallProfiler pf_timer(&file_prof, "timeStamp", 2000);
+	CallProfiler pf_timer(&file_prof, "timeStamp", 3500);
 	tim_str = mko_monitor->timeStamp();
 }
 

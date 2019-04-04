@@ -4,7 +4,6 @@
 #pragma warning (push, 0) 
 #include <QApplication>
 
-
 #include <QTimer>
 #include <QMap>
 #include <QTime>
