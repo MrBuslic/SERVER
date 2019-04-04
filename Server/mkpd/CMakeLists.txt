@@ -40,11 +40,11 @@ SET(RPC_SOURCES		${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.h
 )
 
 add_executable(mkpd WIN32 ${KPA_COMPONENTS_SOURCES} ${RPC_SOURCES} ${MKPD_SOURCES} ${MKPD_HEADERS} ${RESOURCES})
-target_link_libraries (mkpd ${QT_LIBRARIES}  socket_rpc #${Boost_LIBRARIES} 
+target_link_libraries (mkpd ${QT_LIBRARIES}  socket_rpc #${Boost_LIBRARIES}
 												unols_32.lib unmbase_32.lib unmfsk24_32.lib VISA32.lib)
 
 
-set_target_properties(mkpd PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(mkpd PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 #set_source_files_properties(${GEN_INTERFACES} PROPERTIES GENERATED TRUE)
 #set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)

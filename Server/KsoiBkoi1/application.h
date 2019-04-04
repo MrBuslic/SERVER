@@ -309,6 +309,8 @@ public slots:
 	 */
 	void toProtocol(const QString& message)
 	{
+		qDebug() << message;
+		std::cout << message.toStdString().c_str() << std::endl;
 		signalObj->toProtocol(message);
 	}
 
@@ -375,6 +377,7 @@ public slots:
 	int CHTENIE_AB_NEP(int A, int P_A, int CHSD);
 	int VYDAT_OU_NEP(QString IMYA, int A);
 	int ZADAT_NAPRYAZHENIE(int NAPR, int KANAL);
+	int ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA, int ZAD);
 	int PEREZAGRUZIT_MONITOR();
 	int UST_VYX_MFSK24E(QVariantList MASKA, QVariantList NOV_ZNACH);
 	int IMP_KOM_MFSK24E(QVariantList MASKA, double T);
@@ -385,7 +388,11 @@ public slots:
 	int POBIT_SRAVN_KADR_BKOI(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
 	int KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1);
 	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
-	int POBIT_SRAVN_FAJLY_BKOI(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER);
+	int POBIT_SRAVN_FAJLY_BKOI(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN);
+	int KONTROL_SP_TEST_BKOI(QString IMYA_DIR, QString REZHIM, int STR_NACH, int STR_KON, int CHBN, QVariantList ETALON1, int TAKT);
+	int KONTROL_SP_TEST_BKOI_FAJL(QString IMYA_DIR, QString REZHIM, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT);
+	int KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON);
+
 
 	int REZHIM_PRIYOM_BKOI(QString REZHIM);
 	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);

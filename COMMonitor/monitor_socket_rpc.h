@@ -56,6 +56,7 @@ private:
 	QMutex signal_mutex;
 	MonAppl* app;
 	static int obj_num;
+	static int call_number;
 	QMap<QString, std::shared_ptr<SignalData> > data_map;
 };
 
@@ -144,6 +145,7 @@ public:
 	QVariant getCyclogramDeviceState(QVariantList& _values);
 	QVariant reset_monitor(QVariantList& _values);
 	QVariant setBAOFlags(QVariantList& _values);
+	QVariant setBAOType(QVariantList& _values);
 	QVariant TBV(QVariantList& _values);
 	QVariant UTC(QVariantList& _values);
 	QVariant CBK_CONF(QVariantList& _values);

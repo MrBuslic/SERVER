@@ -2,6 +2,7 @@
 
 int Socket_RPC_SLOT_Object::obj_num = 0;
 int Socket_RPC_SIGNAL_Object::obj_num = 0;
+int Socket_RPC_SIGNAL_Object::call_number = 0;
 
 	Socket_RPC_SIGNAL_Thread::Socket_RPC_SIGNAL_Thread() : QThread()
 	{
@@ -332,8 +333,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("timeStamp(QString&)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal timeStamp  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << tim_str;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal timeStamp").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("timeStamp  call_number %2 tim_str =  %1").arg(RPCSignalClass::QVariantToString(tim_str)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -354,9 +357,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("QueryOption(QString, int&)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal QueryOption  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << message;
+		SRPCSignalClass::Instance().toLog(QString("QueryOption  call_number %2 message =  %1").arg(RPCSignalClass::QVariantToString(message)).arg(call_number));
 		tmp_stream << accepted;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal QueryOption").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("QueryOption  call_number %2 accepted =  %1").arg(RPCSignalClass::QVariantToString(accepted)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -377,8 +383,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("toProtocols(QString)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toProtocols  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << message;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toProtocols").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("toProtocols  call_number %2 message =  %1").arg(RPCSignalClass::QVariantToString(message)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -398,8 +406,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("toLogs(QString)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toLogs  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << message;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toLogs").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("toLogs  call_number %2 message =  %1").arg(RPCSignalClass::QVariantToString(message)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -419,8 +429,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("toLogsList(QVariantList)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toLogsList  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << message_list;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal toLogsList").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("toLogsList  call_number %2 message_list =  %1").arg(RPCSignalClass::QVariantToString(message_list)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -440,10 +452,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("changeStatus(QString, QString, QString)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal changeStatus  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << key;
+		SRPCSignalClass::Instance().toLog(QString("changeStatus  call_number %2 key =  %1").arg(RPCSignalClass::QVariantToString(key)).arg(call_number));
 		tmp_stream << status;
+		SRPCSignalClass::Instance().toLog(QString("changeStatus  call_number %2 status =  %1").arg(RPCSignalClass::QVariantToString(status)).arg(call_number));
 		tmp_stream << time;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal changeStatus").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("changeStatus  call_number %2 time =  %1").arg(RPCSignalClass::QVariantToString(time)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -463,9 +479,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("emitAskReconnect(QString, int&)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal emitAskReconnect  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << service_name;
+		SRPCSignalClass::Instance().toLog(QString("emitAskReconnect  call_number %2 service_name =  %1").arg(RPCSignalClass::QVariantToString(service_name)).arg(call_number));
 		tmp_stream << return_code;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal emitAskReconnect").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("emitAskReconnect  call_number %2 return_code =  %1").arg(RPCSignalClass::QVariantToString(return_code)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -486,10 +505,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("emitRemoteCall(QString, QVariantList&, int&)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal emitRemoteCall  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << name;
+		SRPCSignalClass::Instance().toLog(QString("emitRemoteCall  call_number %2 name =  %1").arg(RPCSignalClass::QVariantToString(name)).arg(call_number));
 		tmp_stream << args;
+		SRPCSignalClass::Instance().toLog(QString("emitRemoteCall  call_number %2 args =  %1").arg(RPCSignalClass::QVariantToString(args)).arg(call_number));
 		tmp_stream << res;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal emitRemoteCall").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("emitRemoteCall  call_number %2 res =  %1").arg(RPCSignalClass::QVariantToString(res)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -511,7 +534,8 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("keepAlive()");
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal keepAlive").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal keepAlive  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -531,8 +555,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
 		tmp_stream << QString("newPI8datas(QVariant)");
+		tmp_stream << (++call_number);
+		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal newPI8datas  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << new_data;
-		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal newPI8datas").arg(objectName()).arg(QThread::currentThread()->objectName()));
+		SRPCSignalClass::Instance().toLog(QString("newPI8datas  call_number %2 new_data =  %1").arg(RPCSignalClass::QVariantToString(new_data)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();
@@ -563,7 +589,7 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 			app->stopWorking();
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -579,9 +605,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			bool res = app->is_alive();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return false;
@@ -597,9 +624,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			QString res = app->time_stamp();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return QString();
@@ -614,13 +642,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString message = _values.at(0).value<QString>();
 			app->toProtocol(message);
 			_values[0] = message;
+			SRPCSignalClass::Instance().toLog(QString("%1 message = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -635,13 +665,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString message = _values.at(0).value<QString>();
 			app->toLog(message);
 			_values[0] = message;
+			SRPCSignalClass::Instance().toLog(QString("%1 message = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			with_return = true;
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -656,12 +688,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString key = _values.at(0).value<QString>();
 			QString status = _values.at(1).value<QString>();
 			app->changeStatusFunc(key, status);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -677,9 +710,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			bool res = app->connect_to_monitor();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return false;
@@ -694,11 +728,12 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QByteArray data = _values.at(0).value<QByteArray>();
 			app->proceedPI8data(data);
 			return 0;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 0;
@@ -714,9 +749,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->PODKLYUCHIT_PK_MT();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -732,9 +768,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->OTKLYUCHIT_PK_MT();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -749,11 +786,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1 = _values.at(0).value<QVariantList>();
 			int res = app->USTANOVIT_REZHIMY_IMSS_PR(NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -768,11 +807,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_STRUKTURA_SHPS1_KLYUCH_SHPS1 = _values.at(0).value<QVariantList>();
 			int res = app->USTANOVIT_REZHIMY_IMSS_OSB(NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_STRUKTURA_SHPS1_KLYUCH_SHPS1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -787,11 +828,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1 = _values.at(0).value<QVariantList>();
 			int res = app->OTKLYUCHIT_IMSS(NOMER_IMSS1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -807,9 +850,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->OTKLYUCHIT_PEVM_PK_MT();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -824,11 +868,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1 = _values.at(0).value<QVariantList>();
 			int res = app->USTANOVIT_REZHIM_KONTROLYA_IMSS(NOMER_IMSS1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -843,11 +889,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList TIP_KANALA1_NOMER_IMSS1_ADRES_X1_ADRES_Y1_ADRES_Z1 = _values.at(0).value<QVariantList>();
 			int res = app->ZAGRUZIT_DANNYE_KANALOV(TIP_KANALA1_NOMER_IMSS1_ADRES_X1_ADRES_Y1_ADRES_Z1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -862,11 +910,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1_ADRES_X1_ADRES_Y1_ADRES_Z1_KANALY1 = _values.at(0).value<QVariantList>();
 			int res = app->ZAPUSTIT_KOMPLEKSNUYU_PROVERKU(NOMER_IMSS1_ADRES_X1_ADRES_Y1_ADRES_Z1_KANALY1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -881,11 +931,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1 = _values.at(0).value<QVariantList>();
 			int res = app->OSTANOVIT_KOMPLEKSNUYU_PROVERKU(NOMER_IMSS1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -900,13 +952,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList IMYA_MASSIVA = _values.at(0).value<QVariantList>();
 			int res = app->POLUCHIT_SOST_PK_MT(IMYA_MASSIVA);
 			_values[0] = IMYA_MASSIVA;
+			SRPCSignalClass::Instance().toLog(QString("%1 IMYA_MASSIVA = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -921,11 +976,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1_DLINA_TESTA1 = _values.at(0).value<QVariantList>();
 			int res = app->USTANOVIT_DLINU_TESTA(NOMER_IMSS1_DLINA_TESTA1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -940,11 +997,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IDCK1_TIP_POSLEDOVATELNOSTI1 = _values.at(0).value<QVariantList>();
 			int res = app->USTANOVIT_TIP_IDCK(NOMER_IDCK1_TIP_POSLEDOVATELNOSTI1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -959,11 +1018,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1_VELICHINA_ZATUXANIYA1 = _values.at(0).value<QVariantList>();
 			int res = app->USTANOVIT_ZATUXANIE_VYX_IMSS(NOMER_IMSS1_VELICHINA_ZATUXANIYA1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -978,11 +1039,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1_VELICHINA_ZATUXANIYA1 = _values.at(0).value<QVariantList>();
 			int res = app->USTANOVIT_ZATUXANIE_VYX_BPR(NOMER_IMSS1_VELICHINA_ZATUXANIYA1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -997,11 +1060,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1_SOSTOYANIE_OPORNOGO_SIGNALA1 = _values.at(0).value<QVariantList>();
 			int res = app->VKLYUCHIT_OPORNYJ_SIGNAL_BPCH_PRD(NOMER_IMSS1_SOSTOYANIE_OPORNOGO_SIGNALA1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1016,11 +1081,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList NOMER_IMSS1_SOSTOYANIE_OPORNOGO_SIGNALA1 = _values.at(0).value<QVariantList>();
 			int res = app->VKLYUCHIT_OPORNYJ_SIGNAL_BPR(NOMER_IMSS1_SOSTOYANIE_OPORNOGO_SIGNALA1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1035,13 +1102,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString IMYA_FAJLA = _values.at(0).value<QString>();
 			QString REZHIM_ZAPISI = _values.at(1).value<QString>();
 			int PERIODICHNOST_OPROSA = _values.at(2).value<int>();
 			int res = app->POLUCHIT_DANNYE_PI8(IMYA_FAJLA, REZHIM_ZAPISI, PERIODICHNOST_OPROSA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1057,9 +1126,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->OSTANOVIT_PRIYOM_DANNYX_PI8();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1074,11 +1144,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int CHASTOTA_BPR = _values.at(0).value<int>();
 			int res = app->USTANOVIT_CHASTOTU_BPR(CHASTOTA_BPR);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1094,9 +1166,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->PODKLYUCHIT_IKNS();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1112,9 +1185,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->OTKLYUCHIT_IKNS();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1130,9 +1204,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->NACHAT_RABOTU_IKNS();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1148,9 +1223,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->ZAVERSHIT_RABOTU_IKNS();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1165,11 +1241,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int NOMER_SCENARIYA = _values.at(0).value<int>();
 			int res = app->ZAGRUZIT_SCENARIJ_IKNS(NOMER_SCENARIYA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1185,9 +1263,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->NACHAT_SEANS_IKNS();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1203,9 +1282,10 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 		try
 		{
 			int res = app->ZAVERSHIT_SEANS_IKNS();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1220,11 +1300,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int VREMYA_OZHIDANIYA = _values.at(0).value<int>();
 			int res = app->KONTROL_VYP_SCENARIYA_IKNS(VREMYA_OZHIDANIYA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1239,12 +1321,14 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int NOMER_SCENARIYA = _values.at(0).value<int>();
 			int VREMYA_OZHIDANIYA = _values.at(1).value<int>();
 			int res = app->VYPOLNIT_SCENARIJ_IKNS(NOMER_SCENARIYA, VREMYA_OZHIDANIYA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1259,11 +1343,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList SD1 = _values.at(0).value<QVariantList>();
 			int res = app->PEREDAT_MASSIV_MDI(SD1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1278,11 +1364,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList SD1 = _values.at(0).value<QVariantList>();
 			int res = app->PEREDAT_MASSIV_MKI(SD1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1297,11 +1385,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList SD1 = _values.at(0).value<QVariantList>();
 			int res = app->PEREDAT_IOK_BALOI(SD1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1316,11 +1406,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString REZULTAT = _values.at(0).value<QString>();
 			int res = app->KONTROL_BALOI_ZAVERSHEN(REZULTAT);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1335,11 +1427,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QVariantList SD1 = _values.at(0).value<QVariantList>();
 			int res = app->PEREDAT_MASSIV_KPI(SD1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1354,11 +1448,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString IMYA_PRIBORA = _values.at(0).value<QString>();
 			int res = app->PODKLYUCHIT_PRIBOR(IMYA_PRIBORA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1373,11 +1469,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString IMYA_PRIBORA = _values.at(0).value<QString>();
 			int res = app->OTKLYUCHIT_PRIBOR(IMYA_PRIBORA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1392,13 +1490,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString IMYA_PRIBORA = _values.at(0).value<QString>();
 			QString SETEVOJ_ADRES = _values.at(1).value<QString>();
 			int PORT = _values.at(2).value<int>();
 			int res = app->DOBAVIT_PRIBOR(IMYA_PRIBORA, SETEVOJ_ADRES, PORT);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1413,11 +1513,13 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString IMYA_PRIBORA = _values.at(0).value<QString>();
 			int res = app->UDALIT_PRIBOR(IMYA_PRIBORA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1432,13 +1534,15 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString IMYA_PRIBORA = _values.at(0).value<QString>();
 			QString KOMANDA = _values.at(1).value<QString>();
 			int VREMYA_OZHIDANIYA = _values.at(2).value<int>();
 			int res = app->ZAGRUZIT_KOMANDU(IMYA_PRIBORA, KOMANDA, VREMYA_OZHIDANIYA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1453,14 +1557,17 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString IMYA_PRIBORA = _values.at(0).value<QString>();
 			QVariantList IMYA_STROKI = _values.at(1).value<QVariantList>();
 			int res = app->POLUCHIT_SOOBSHHENIE(IMYA_PRIBORA, IMYA_STROKI);
 			_values[1] = IMYA_STROKI;
+			SRPCSignalClass::Instance().toLog(QString("%1 IMYA_STROKI = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[1])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;
@@ -1475,14 +1582,16 @@ int Socket_RPC_SIGNAL_Object::obj_num = 0;
 	{
 		try
 		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			QString IMYA_PRIBORA = _values.at(0).value<QString>();
 			int NOMER_MARKERA = _values.at(1).value<int>();
 			double SMESHHENIE_CHASTOTY = _values.at(2).value<double>();
 			int CENTRALNAYA_CHASTOTA = _values.at(3).value<int>();
 			int res = app->USTANOVIT_MARKER(IMYA_PRIBORA, NOMER_MARKERA, SMESHHENIE_CHASTOTY, CENTRALNAYA_CHASTOTA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
-		catch(std::exception &err)
+		catch(const std::exception &err)
 		{
 			app->toProtocols_send(err.what());
 			return 1;

@@ -57,6 +57,7 @@ private:
 	QMutex signal_mutex;
 	MApplication* app;
 	static int obj_num;
+	static int call_number;
 	QMap<QString, std::shared_ptr<SignalData> > data_map;
 };
 
@@ -132,6 +133,7 @@ public:
 	QVariant CHTENIE_AB_NEP(QVariantList& _values);
 	QVariant VYDAT_OU_NEP(QVariantList& _values);
 	QVariant ZADAT_NAPRYAZHENIE(QVariantList& _values);
+	QVariant ZAPIS_AB_NEP_FAJL(QVariantList& _values);
 	QVariant PEREZAGRUZIT_MONITOR(QVariantList& _values);
 	QVariant UST_VYX_MFSK24E(QVariantList& _values);
 	QVariant IMP_KOM_MFSK24E(QVariantList& _values);
@@ -142,6 +144,9 @@ public:
 	QVariant KONTROL_SI_SPO_BO(QVariantList& _values);
 	QVariant SRAVN_SI_BKOI(QVariantList& _values);
 	QVariant POBIT_SRAVN_FAJLY_BKOI(QVariantList& _values);
+	QVariant KONTROL_SP_TEST_BKOI(QVariantList& _values);
+	QVariant KONTROL_SP_TEST_BKOI_FAJL(QVariantList& _values);
+	QVariant KONTROL_STR_GAS(QVariantList& _values);
 	QVariant REZHIM_PRIYOM_BKOI(QVariantList& _values);
 	QVariant ZAPUSK_PRIYOM_BKOI(QVariantList& _values);
 	QVariant VYGRUZKA_PRIYOM_BKOI(QVariantList& _values);

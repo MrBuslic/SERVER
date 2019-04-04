@@ -27,7 +27,8 @@ void USUModuleDevice::deinit()
 
 void USUModuleDevice::set_channels(const Chan_group& chan_group)
 {
-	ols()->set_channels(chan_group);
+
+	ols()->set_channels(chan_group, false, 1, false, true);
 }
 
 void USUModuleDevice::set_code_usu(int n)
@@ -53,11 +54,12 @@ void USUModuleDevice::set_code_usu(int n)
 	set_channels(code_group);
 }
 
-void USUModuleDevice::read_data(int count, bool raz)
+void USUModuleDevice::read_data(QString pathname, int count, bool raz)
 {
 	VERY_LONG* tmp_arr = new VERY_LONG[count];
+	//ols()->usu_config();
 
-	ols()->read_channels(count, tmp_arr, true);
+	ols()->read_channels(count, tmp_arr);
 	
 	if (raz)
 	{
@@ -79,7 +81,7 @@ void USUModuleDevice::read_data(int count, bool raz)
 
 	}
 
-
+	savetofile_data(pathname);
 
 }
 

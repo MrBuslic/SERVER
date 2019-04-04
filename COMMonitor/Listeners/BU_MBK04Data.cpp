@@ -12,38 +12,40 @@ BU_MBK04Data_Listener::BU_MBK04Data_Listener( BU_Data::MBK04ArraysHolder* _ptr,
 	  m_arrayDataHolder(_pReader), timeAnchor(-1)
 { }
 
-void BU_MBK04Data_Listener::Commit(const OMNI_msg& mko_msg)
+void BU_MBK04Data_Listener::Commit(const OMNI_msg::SPtr& mko_msg)
 {
-	if (mko_msg.addr != MBK04_Addr)
+	if (mko_msg->addr != MBK04_Addr)
 		return;
 
 	unsigned short flag;
 	try
 	{
-		switch (mko_msg.saddr)
+		switch (mko_msg->saddr)
 		{
 		case DATA_3:
 			if (LatestTx == DATA_4)
 				throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: Передача на 4 п/а не покрыта квитанцией!");
 			LatestTx = DATA_3;
-			ProcessDataBlock(mko_msg.words);
+			ProcessDataBlock(mko_msg->words);
 			break;
 
 		case DATA_4:
 			if (LatestTx == DATA_3)
 				throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: Передача на 3 п/а не покрыта квитанцией!");
 			LatestTx = DATA_4;
-			ProcessDataBlock(mko_msg.words);
+			ProcessDataBlock(mko_msg->words);
 			break;
 
 		case CONTROL:
-			flag = static_cast<unsigned short>(mko_msg.words.at(0).toUInt());
+			if (mko_msg->words.empty())
+				throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: Некорректная квитанция!");
+
+			flag = static_cast<unsigned short>(mko_msg->words.at(0).toUInt());
 			if (((LatestTx == DATA_3) && (flag != FLAG_DATA_3))
 				|| ((LatestTx == DATA_4) && (flag != FLAG_DATA_4)))
 			{
 				throw BU_MBK04Data_Exception("BU_MBK04Data_Listener: Квитанция не соответствует подадресу!");
 			}
-			LatestTx = ADDR_NONE;
 
 		default:
 			break;

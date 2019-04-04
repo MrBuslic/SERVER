@@ -14,7 +14,7 @@ class PUPS_732_Listener : public MonitorListenerInterface, public MonitorService
 public:
 	PUPS_732_Listener(MonitorServicesInterface* _pService)
 		: MonitorServicesConsumer(_pService) {};
-	void Commit(const OMNI_msg& mko_msg) override;
+	void Commit(const OMNI_msg::SPtr& mko_msg) override;
 	bool IsFinished() const override { return false; }
 };
 

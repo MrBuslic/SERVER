@@ -21,7 +21,7 @@ class BU_MkoData_Listener : public MonitorListenerInterface, public MonitorServi
 public:
 	BU_MkoData_Listener(BU_Data::MkoArraysHolder* dataSrc,
 		MonitorServicesInterface* _pService);
-	void Commit(const OMNI_msg& mko_msg) override;
+	void Commit(const OMNI_msg::SPtr& mko_msg) override;
 	bool IsFinished() const override { return false; }
 	void RegisterListener(BU_MkoData_ArrayReceiver* pReceiver);
 

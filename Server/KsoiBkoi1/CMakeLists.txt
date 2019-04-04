@@ -21,6 +21,10 @@ include(../ComponentModify.txt)
 ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO BKOIOLS OLS FOI KPI PUPS733 MFSK24
                    MBASE CRC Settings Generated_tables ResMgr xch_mon Tools frame ResMgr BKOIOLS)
 
+ fullyremove_impl(frame frameReceiver.cpp)
+ fullyremove_impl(frame frameReceiver.h)
+ fullyremove_impl(frame MKIModule.cpp)
+ fullyremove_impl(frame MKIModule.h)
 
 #TODO - Возможно нужно потом убрать:
 #include(ComponentModify.txt)
@@ -33,8 +37,8 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO BKOIOLS 
 #				${INTERFACES_DIR}/Operatory_priyoma_iz_USU_kadrovoj_informacii_impl.cpp
 #				${INTERFACES_DIR}/Operatory_upravleniya_MFSK_24E_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR})
-link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR})
+link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib $ENV{MONGO_HOME}/lib)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/bkoi1_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/bkoi1_socket_rpc.cpp
@@ -87,13 +91,13 @@ source_group(_Omnibus FILES ${OMNIBUS_FILES})
 add_executable(bkoisrv1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} ${UKP_HEADERS} ${UKP_SOURCES}  bkoi1.rc)
 target_link_libraries (bkoisrv1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 											unfoi_32.lib
-											 unols_32.lib unmbase_32.lib 
-											 unmfsk24_32.lib 
-											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib 
+											 unols_32.lib unmbase_32.lib
+											 unmfsk24_32.lib
+											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib
 											 common.lib crash_generation_client.lib exception_handler.lib fm_o1_dll.lib frame_converter)
 
 
-set_target_properties(bkoisrv1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(bkoisrv1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
@@ -109,5 +113,5 @@ ADD_CUSTOM_COMMAND(TARGET bkoisrv1
 	COMMAND rpc_parser ${PROJECT_SOURCE_DIR}/application.h ${PROJECT_SOURCE_DIR} bkoi1
 )
 
-								 
+
 qt5_use_modules(bkoisrv1 Core Widgets Gui Network Sql SerialPort)

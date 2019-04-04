@@ -151,6 +151,7 @@ public slots:
 	int KONTROL_SD(int NOMER, int ZNACHENIE, int MASKA);
 	int KONTROL_NET_OS();
 	int RAZRESHIT_PRERYV(QVariantList N1);
+	int VYDAT_PRERYV(int n);
 	int PODKLYUCHIT_VYX_BRTK(int VYX, QString SREDSTVO);
 	int KONTROL_VYX_BRTK(QVariantList& IMYA_MASSIVA_ZAPISI, QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1);
 	int KONTR_SINXR_BKOI(int VX);
@@ -168,6 +169,8 @@ public slots:
 	int KONTROL_TD_BAO(int FLAG);
 	int ZADAT_TIP_BAO(QString TIP);
 	int KONTROL_ANALOGOVYX_TD(int FLAG);
+	int VKLYUCHIT_REG_SP13(QString chanel);
+	int OTKLYUCHIT_REG_SP13();
 	int USTANOVIT_REZHIM_KPI(QString REZH);
 	int USTANOVIT_SKOROST_KPI(QString SK);
 	int USTANOVIT_DLINA_KPI(QString D);

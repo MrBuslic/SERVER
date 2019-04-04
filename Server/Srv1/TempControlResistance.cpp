@@ -1,11 +1,38 @@
 #include "TempControlResistance.h"
-
+#include "rpc_loger.h"
 void TempControlResThread::run()
 {
 	bool on = false;
 	sem = new QSemaphore(0);
-	QSettings settings("Cometa", "СПО МКПА МЦА");
-	provod_res = settings.value("provod_res", "0:0:0").toString().split(":");
+	QSettings settings(QApplication::applicationDirPath() + "/provod_res.ini", QSettings::IniFormat);
+	settings.beginGroup("tech_res");
+	tech_res_bsdk.clear();
+	tech_res_ukp.clear();
+	for (int i = 0; i < 3; i++)
+	{
+		tech_res_bsdk.push_back(settings.value(QString("tech_res_bsdk%1").arg(i)).toDouble());
+		SRPCSignalClass::Instance().toLog(QString("tech_res_bsdk%1 %2").arg(i).arg(tech_res_bsdk.back()));
+	}
+	for (int i = 0; i < 9; i++)
+	{
+		tech_res_ukp.push_back(settings.value(QString("tech_res_ukp%1").arg(i)).toDouble());
+		SRPCSignalClass::Instance().toLog(QString("tech_res_ukp%1 %2").arg(i).arg(tech_res_ukp.back()));
+	}
+	settings.endGroup();
+	settings.beginGroup("poprav_res");
+	poprav_res_bsdk.clear();
+	poprav_res_ukp.clear();
+	for (int i = 0; i < 3; i++)
+	{
+		poprav_res_bsdk.push_back(settings.value(QString("poprav_res_bsdk%1").arg(i)).toDouble());
+		SRPCSignalClass::Instance().toLog(QString("poprav_res_bsdk%1 %2").arg(i).arg(poprav_res_bsdk.back()));
+	}
+	for (int i = 0; i < 9; i++)
+	{
+		poprav_res_ukp.push_back(settings.value(QString("poprav_res_ukp%1").arg(i)).toDouble());
+		SRPCSignalClass::Instance().toLog(QString("poprav_res_ukp%1 %2").arg(i).arg(poprav_res_ukp.back()));
+	}
+	settings.endGroup();
 	while (!on)
 	{
 		try
@@ -24,6 +51,10 @@ void TempControlResThread::run()
 		{
 			emit toProtocol(err.what());
 		}
+		catch (...)
+		{
+			emit toProtocol("Неизвестное исключение в потоке измерения сопротивления ТД");
+		}
 		on = sem->tryAcquire(1, 300000);
 	}
 	delete sem;
@@ -41,7 +72,7 @@ bool TempControlResThread::writeBsdkData(QVariantList& _data)
 	double tmp_td_res;
 	for (int i = 0; i < _data.size(); i++)
 	{
-		tmp_td_res = (_data[i].toDouble() - 60 - provod_res[i].toDouble()) * 4;
+		tmp_td_res = (_data[i].toDouble() - 60 - tech_res_bsdk.at(i) - poprav_res_bsdk.at(i) / 2) / 0.25;
 		td_data.push_back(tmp_td_res);
 	}
 	_data.clear();
@@ -55,7 +86,7 @@ bool TempControlResThread::writeUkpData(QVariantList& _data)
 	double tmp_td_res;
 	for (int i = 0; i < _data.size(); i++)
 	{
-		tmp_td_res = (_data[i].toDouble() - 100) / 0.405;
+		tmp_td_res = (_data[i].toDouble() - 100 - tech_res_ukp.at(i) - poprav_res_ukp.at(i) / 2) / 0.405;
 		td_data.push_back(tmp_td_res);
 	}
 	_data.clear();

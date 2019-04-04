@@ -34,6 +34,7 @@ void FRAMEModule::set_dev_num(int i, boost::shared_ptr<HWDevice> _dev)
 {
 	dev_map[i] = boost::dynamic_pointer_cast<OLSModuleDevice, HWDevice>(_dev);
 	dev_map[i]->frame_init();
+	frame_thread->set_ols(i, dev_map[i]);
 }
 
 FRAMEModuleDevice::FRAMEModuleDevice(ViRsrc _addr): HWDevice()
@@ -200,6 +201,12 @@ void FRAMEModule::start_imit()
 	if ((itr0 == dev_map.end()) || (itr1 == dev_map.end()))
 		throw std::exception("ОЛСы для имитации кадра не указаны");
 
+	(*itr0)->reset_ols();
+	(*itr1)->reset_ols();
+	(*itr0)->frame_init();
+	(*itr1)->frame_init();
+
+
 	frame_thread->set_ols(0, dev_map[0]);
 	frame_thread->set_ols(1, dev_map[1]);
 	frame_thread->modify_frame(out_frame);
@@ -210,11 +217,10 @@ void FRAMEModule::start_imit()
 }
 void FRAMEModule::stop_imit()
 {
-  frame_thread->turn_off();
-  frame_thread->wait();
- 	running = false;
-	//dev_map[0]->stop_ols(GENERATOR);
-	//dev_map[1]->stop_ols(GENERATOR);
+	frame_thread->turn_off();
+	frame_thread->wait();
+	set_mt_flag(false);
+	running = false;
 }
 
 bool FRAMEModule::is_running()
@@ -371,6 +377,7 @@ void FrameThread::run()
 	{
 		int j = -1;
 		int string_count;
+		on = true;
 		while(on)
 		{
 			frame_mutex.lock();
@@ -471,6 +478,55 @@ void FrameThread::turn_off()
   on = false;
 }
 
+int FrameThread::new_mt_data(QByteArray new_data)
+{
+	int tmp_size;
+	{
+		QMutexLocker lock(&mt_mutex);
+		mt_data.append(new_data);
+		tmp_size = mt_data.size();
+	}
+	SRPCSignalClass::Instance().toLog(QString("new mt data: %1. full size: %2").arg(new_data.size()).arg(tmp_size));
+	return tmp_size;
+}
+
+
+void FRAMEModule::new_mt_data(QByteArray new_data)
+{
+	try
+	{
+		running = false;
+		int tmp_size = frame_thread->new_mt_data(new_data);
+		if (!frame_thread->isRunning() && (tmp_size > 10000))
+		{
+			DEV_MAP::iterator itr0 = dev_map.find(0);
+			DEV_MAP::iterator itr1 = dev_map.find(1);
+			if ((itr0 == dev_map.end()) || (itr1 == dev_map.end()))
+			{
+				SRPCSignalClass::Instance().toLog("ОЛСы для имитации кадра не указаны");
+				return;
+			}
+
+			(*itr0)->reset_ols();
+			(*itr1)->reset_ols();
+			(*itr0)->frame_init();
+			(*itr1)->frame_init();
+
+
+			frame_thread->set_ols(0, dev_map[0]);
+			frame_thread->set_ols(1, dev_map[1]);
+			OLSModuleDevice::string_end = false;
+			set_mt_flag(true);
+			frame_thread->start();
+			frame_thread->turn_on();
+			running = true;
+		}
+	}
+	catch (std::exception& err)
+	{
+		SRPCSignalClass::Instance().toLog(QString("Ошибка при добавлении данных мт: %1").arg(err.what()));
+	}
+}
 void FrameThread::set_channels(int i, const Chan_group& chan_group)
 {
 	SErrorLog::Instance().writeln("set_channels begin");
@@ -499,6 +555,24 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 		int bytes_in_str = params[1] + params[26];
 		if (mt_flag)
 		{
+			QByteArray str_arr;
+			{
+				QMutexLocker lock(&mt_mutex);
+
+				if (mt_data.size() < bytes_in_str)
+				{
+					frame_mutex.unlock();
+					turn_off();
+					return;
+				}
+				str_arr = mt_data.left(bytes_in_str);
+				mt_data.remove(0, bytes_in_str);
+				SRPCSignalClass::Instance().toLog(QString("mt_data left %1").arg(mt_data.size()));
+			}
+			for (int i = 0; i < bytes_in_str; i++)
+				for (int j = 0; j < 8; j++)
+					if (static_cast<unsigned char>(str_arr[i]) & (1 << (7-j)))
+						chan_group.set_channels(CHAN_LIST() << FRAME_D_1 << FRAME_D_2 << FRAME_D_3 << FRAME_D_4, (i * 8 + j));
 
 		}
 		else

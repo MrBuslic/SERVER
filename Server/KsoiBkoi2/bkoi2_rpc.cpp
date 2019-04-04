@@ -196,6 +196,8 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 		{
 			QString op_name;
 			tmp_stream >> op_name;
+			int call_number;
+			tmp_stream >> call_number;
 
 			SRPCSignalClass::Instance().toLog("bkoi2 new signal " + op_name);
 
@@ -203,6 +205,7 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 			{
 				QString msg;
 				tmp_stream >> msg;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " msg = "+RPCSignalClass::QVariantToString(msg));
 				emit SelfTestStart(msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -212,12 +215,13 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "SelfTestComplete(QString)")
 			{
 				QString msg;
 				tmp_stream >> msg;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " msg = "+RPCSignalClass::QVariantToString(msg));
 				emit SelfTestComplete(msg);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -227,14 +231,16 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "QueryOption(QString, int&)")
 			{
 				QString message;
 				tmp_stream >> message;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				int accepted;
 				tmp_stream >> accepted;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " accepted = "+RPCSignalClass::QVariantToString(accepted));
 				emit QueryOption(message, accepted);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -248,12 +254,13 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toProtocols(QString)")
 			{
 				QString message;
 				tmp_stream >> message;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				emit toProtocols(message);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -263,14 +270,16 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toLogs(QString, int)")
 			{
 				QString message;
 				tmp_stream >> message;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " message = "+RPCSignalClass::QVariantToString(message));
 				int msgType;
 				tmp_stream >> msgType;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " msgType = "+RPCSignalClass::QVariantToString(msgType));
 				emit toLogs(message, msgType);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -280,12 +289,13 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "toLogsList(QVariantList)")
 			{
 				QVariantList message_list;
 				tmp_stream >> message_list;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " message_list = "+RPCSignalClass::QVariantToString(message_list));
 				emit toLogsList(message_list);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -295,16 +305,19 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "changeStatus(QString, QString, QString)")
 			{
 				QString key;
 				tmp_stream >> key;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " key = "+RPCSignalClass::QVariantToString(key));
 				QString status;
 				tmp_stream >> status;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " status = "+RPCSignalClass::QVariantToString(status));
 				QString time;
 				tmp_stream >> time;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " time = "+RPCSignalClass::QVariantToString(time));
 				emit changeStatus(key, status, time);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -314,14 +327,16 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "emitAskReconnect(QString, int&)")
 			{
 				QString service_name;
 				tmp_stream >> service_name;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " service_name = "+RPCSignalClass::QVariantToString(service_name));
 				int return_code;
 				tmp_stream >> return_code;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " return_code = "+RPCSignalClass::QVariantToString(return_code));
 				emit emitAskReconnect(service_name, return_code);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -335,16 +350,19 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "emitRemoteCall(QString, QVariantList&, int&)")
 			{
 				QString name;
 				tmp_stream >> name;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " name = "+RPCSignalClass::QVariantToString(name));
 				QVariantList args;
 				tmp_stream >> args;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " args = "+RPCSignalClass::QVariantToString(args));
 				int res;
 				tmp_stream >> res;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " res = "+RPCSignalClass::QVariantToString(res));
 				emit emitRemoteCall(name, args, res);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -359,12 +377,13 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 			if (op_name == "changeSPStatus(QString)")
 			{
 				QString state;
 				tmp_stream >> state;
+				SRPCSignalClass::Instance().toLog("bkoi2 " + op_name +" call_number "+ QString::number(call_number) + " state = "+RPCSignalClass::QVariantToString(state));
 				emit changeSPStatus(state);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
@@ -374,7 +393,7 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 				tmp_stream3 << tmp_arr2.size();
 				_sock->write(tmp_arr3 + tmp_arr2);
 				_sock->waitForBytesWritten(3000);
-				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name);
+				SRPCSignalClass::Instance().toLog("bkoi2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
 		}
 	}
@@ -387,40 +406,46 @@ void RPC_bkoi2_SIGNAL_Object::read_data()
 void RPC_bkoi2_SLOT_Object::stopWorking()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call stopWorking");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call stopWorking %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("stopWorking()", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished stopWorking");
 }
 bool RPC_bkoi2_SLOT_Object::is_alive()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call is_alive");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call is_alive %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("is_alive()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished is_alive");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished is_alive %1").arg(tmp_ret_params));
 	return res.toBool();
 }
 void RPC_bkoi2_SLOT_Object::keepClientAlive(int& _code)
 {
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(_code);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call keepClientAlive");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call keepClientAlive %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("keepClientAlive(int&)", tmp_list);
 	_code = tmp_list.at(0).toInt();
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished keepClientAlive");
+	tmp_ret_params += " _code="+RPCSignalClass::QVariantToString(tmp_list.at(0));
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished keepClientAlive %1").arg(tmp_ret_params));
 }
 QString RPC_bkoi2_SLOT_Object::time_stamp()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call time_stamp");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call time_stamp %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("time_stamp()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished time_stamp");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished time_stamp %1").arg(tmp_ret_params));
 	return res.toString();
 }
 void RPC_bkoi2_SLOT_Object::toProtocol(const QString& message)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(message);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call toProtocol");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call toProtocol %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("toProtocol(QString&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished toProtocol");
 }
@@ -428,7 +453,7 @@ void RPC_bkoi2_SLOT_Object::toLog(const QString& message)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(message);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call toLog");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call toLog %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("toLog(QString&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished toLog");
 }
@@ -437,7 +462,7 @@ void RPC_bkoi2_SLOT_Object::changeStatusFunc(QString key, QString status)
 	QVariantList tmp_list;
 	tmp_list << QVariant(key);
 	tmp_list << QVariant(status);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call changeStatusFunc");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call changeStatusFunc %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("changeStatusFunc(QString, QString)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished changeStatusFunc");
 }
@@ -445,7 +470,7 @@ void RPC_bkoi2_SLOT_Object::TestModules(QVariantList modules)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(modules);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call TestModules");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call TestModules %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("TestModules(QVariantList)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished TestModules");
 }
@@ -453,7 +478,7 @@ void RPC_bkoi2_SLOT_Object::SetDepModules(QVariantList modules)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(modules);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call SetDepModules");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call SetDepModules %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("SetDepModules(QVariantList)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished SetDepModules");
 }
@@ -461,14 +486,14 @@ void RPC_bkoi2_SLOT_Object::ReconfigModules(QVariantList modules)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(modules);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ReconfigModules");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call ReconfigModules %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("ReconfigModules(QVariantList)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ReconfigModules");
 }
 void RPC_bkoi2_SLOT_Object::TestAllModules()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call TestAllModules");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call TestAllModules %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("TestAllModules()", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished TestAllModules");
 }
@@ -476,200 +501,225 @@ int RPC_bkoi2_SLOT_Object::ZAGRUZKA_VYDACHA_BKOI(QString IMYA, QString REZHIM, Q
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(IMYA);
 	tmp_list << QVariant(REZHIM);
 	tmp_list << QVariant(VYX_NAPR);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ZAGRUZKA_VYDACHA_BKOI");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call ZAGRUZKA_VYDACHA_BKOI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("ZAGRUZKA_VYDACHA_BKOI(QString, QString, QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ZAGRUZKA_VYDACHA_BKOI");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished ZAGRUZKA_VYDACHA_BKOI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::ZAGRUZKA_VYDACHA_BKOI_PARAL(QString IMYA_SHPK, QString IMYA_UPK, QString VYX_NAPR_SHPK, QString VYX_NAPR_UPK)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(IMYA_SHPK);
 	tmp_list << QVariant(IMYA_UPK);
 	tmp_list << QVariant(VYX_NAPR_SHPK);
 	tmp_list << QVariant(VYX_NAPR_UPK);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ZAGRUZKA_VYDACHA_BKOI_PARAL");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call ZAGRUZKA_VYDACHA_BKOI_PARAL %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("ZAGRUZKA_VYDACHA_BKOI_PARAL(QString, QString, QString, QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ZAGRUZKA_VYDACHA_BKOI_PARAL");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished ZAGRUZKA_VYDACHA_BKOI_PARAL %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::ZAPUSK_VYDACHA_BKOI()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ZAPUSK_VYDACHA_BKOI");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call ZAPUSK_VYDACHA_BKOI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("ZAPUSK_VYDACHA_BKOI()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ZAPUSK_VYDACHA_BKOI");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished ZAPUSK_VYDACHA_BKOI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::SBROS_VYDACHA_BKOI()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call SBROS_VYDACHA_BKOI");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call SBROS_VYDACHA_BKOI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("SBROS_VYDACHA_BKOI()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished SBROS_VYDACHA_BKOI");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished SBROS_VYDACHA_BKOI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::VKL_PIT_BKOI(QString NAPR)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(NAPR);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call VKL_PIT_BKOI");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call VKL_PIT_BKOI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("VKL_PIT_BKOI(QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VKL_PIT_BKOI");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished VKL_PIT_BKOI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::VKL_PIT_POMEXA_BKOI()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call VKL_PIT_POMEXA_BKOI");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call VKL_PIT_POMEXA_BKOI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("VKL_PIT_POMEXA_BKOI()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VKL_PIT_POMEXA_BKOI");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished VKL_PIT_POMEXA_BKOI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::VYKL_PIT_POMEXA_BKOI()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call VYKL_PIT_POMEXA_BKOI");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call VYKL_PIT_POMEXA_BKOI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("VYKL_PIT_POMEXA_BKOI()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VYKL_PIT_POMEXA_BKOI");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished VYKL_PIT_POMEXA_BKOI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::VYKL_PIT_BKOI()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call VYKL_PIT_BKOI");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call VYKL_PIT_BKOI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("VYKL_PIT_BKOI()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VYKL_PIT_BKOI");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished VYKL_PIT_BKOI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::VKL_PIT_SERVIS()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call VKL_PIT_SERVIS");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call VKL_PIT_SERVIS %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("VKL_PIT_SERVIS()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VKL_PIT_SERVIS");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished VKL_PIT_SERVIS %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::VYKL_PIT_SERVIS()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call VYKL_PIT_SERVIS");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call VYKL_PIT_SERVIS %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("VYKL_PIT_SERVIS()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VYKL_PIT_SERVIS");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished VYKL_PIT_SERVIS %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::TOK_BKOI()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call TOK_BKOI");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call TOK_BKOI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("TOK_BKOI()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished TOK_BKOI");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished TOK_BKOI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::TOK_SERVIS()
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call TOK_SERVIS");
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call TOK_SERVIS %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("TOK_SERVIS()", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished TOK_SERVIS");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished TOK_SERVIS %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::ZAPIS_KADR_USU(QString RAZR, QString IMYA)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(RAZR);
 	tmp_list << QVariant(IMYA);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ZAPIS_KADR_USU");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call ZAPIS_KADR_USU %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("ZAPIS_KADR_USU(QString, QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ZAPIS_KADR_USU");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished ZAPIS_KADR_USU %1").arg(tmp_ret_params));
 	return res.toInt();
 }
-int RPC_bkoi2_SLOT_Object::VYGRUZKA_PRIYOM_USU(QString REZHIM, QString IMYA)
+int RPC_bkoi2_SLOT_Object::ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB, QString IMYA)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
-	tmp_list << QVariant(REZHIM);
-	tmp_list << QVariant(IMYA);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call VYGRUZKA_PRIYOM_USU");
-	dynamic_call("VYGRUZKA_PRIYOM_USU(QString, QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished VYGRUZKA_PRIYOM_USU");
-	return res.toInt();
-}
-int RPC_bkoi2_SLOT_Object::ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB)
-{
-	if(!connected) return 1;
-	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(KOD);
 	tmp_list << QVariant(RAZR);
 	tmp_list << QVariant(GLUB);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call ZAPUSK_PRIYOM_USU");
-	dynamic_call("ZAPUSK_PRIYOM_USU(int, QString, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished ZAPUSK_PRIYOM_USU");
+	tmp_list << QVariant(IMYA);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call ZAPUSK_PRIYOM_USU %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("ZAPUSK_PRIYOM_USU(int, QString, int, QString)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished ZAPUSK_PRIYOM_USU %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(IMYA_VX_DIR);
 	tmp_list << QVariant(IMYA_VYX_DIR);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call PREOBRAZ_KADR_V_KU10_USU");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call PREOBRAZ_KADR_V_KU10_USU %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("PREOBRAZ_KADR_V_KU10_USU(QString, QString)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished PREOBRAZ_KADR_V_KU10_USU");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished PREOBRAZ_KADR_V_KU10_USU %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_bkoi2_SLOT_Object::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(IMYA_KADRA);
 	tmp_list << QVariant(ETALON_SHPK);
 	tmp_list << QVariant(ETALON_UPK);
 	tmp_list << QVariant(N);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call POBIT_SRAVN_KADR_USU");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call POBIT_SRAVN_KADR_USU %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("POBIT_SRAVN_KADR_USU(QString, QString, QString, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished POBIT_SRAVN_KADR_USU");
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished POBIT_SRAVN_KADR_USU %1").arg(tmp_ret_params));
 	return res.toInt();
 }
-int RPC_bkoi2_SLOT_Object::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER)
+int RPC_bkoi2_SLOT_Object::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
+	QString tmp_ret_params;
 	tmp_list << QVariant(IMYA_FAJLA1);
 	tmp_list << QVariant(IMYA_FAJLA2);
 	tmp_list << QVariant(NOMER);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call POBIT_SRAVN_FAJLY_USU");
-	dynamic_call("POBIT_SRAVN_FAJLY_USU(QString, QString, int)", tmp_list);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished POBIT_SRAVN_FAJLY_USU");
+	tmp_list << QVariant(CHBN);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call POBIT_SRAVN_FAJLY_USU %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("POBIT_SRAVN_FAJLY_USU(QString, QString, int, int)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call finished POBIT_SRAVN_FAJLY_USU %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 void RPC_bkoi2_SLOT_Object::setDefaultPath(const QString& path)
 {
 	QVariantList tmp_list;
 	tmp_list << QVariant(path);
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call setDefaultPath");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call setDefaultPath %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("setDefaultPath(QString&)", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished setDefaultPath");
 }
 void RPC_bkoi2_SLOT_Object::getStatus()
 {
 	QVariantList tmp_list;
-	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call getStatus");
+	SRPCSignalClass::Instance().toLog(QString("bkoi2 dynamic_call getStatus %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
 	dynamic_call("getStatus()", tmp_list);
 	SRPCSignalClass::Instance().toLog("bkoi2 dynamic_call finished getStatus");
 }

@@ -75,13 +75,13 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/mbk04_socket_rpc.h
 )
 
 add_executable(mbk04 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${MBK04_SERV_SOURCES} ${MBK04_SERV_HEADERS} ${GEN_INTERFACES} common.h)
-target_link_libraries (mbk04 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES} 
+target_link_libraries (mbk04 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 												qtservice.lib unols_32.lib unmbase_32.lib unmfsk24_32.lib VISA32.lib
-											 #LKALib.lib 
+											 #LKALib.lib
 											 common.lib crash_generation_client.lib exception_handler.lib)
 
 
-set_target_properties(mbk04 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(mbk04 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 #set_source_files_properties(${GEN_INTERFACES} PROPERTIES GENERATED TRUE)
 #set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)

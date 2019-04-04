@@ -7,6 +7,9 @@ enable_language(CXX)
 add_definitions(-DSECOND_SERVER)
 add_definitions(-D__WIN32__)
 
+add_definitions(-DSTATIC_LIBMONGOCLIENT)
+add_definitions(-DNOMINMAX)
+
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
@@ -14,8 +17,8 @@ find_package (Qt5 COMPONENTS REQUIRED Core Gui Network test )
 
 
 
-SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp)
-SET(SERV_HEADERS application.h STUFFModule.h threads.hpp)
+SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp McaTmDbWriter.cpp)
+SET(SERV_HEADERS application.h STUFFModule.h threads.hpp McaTmDbWriter.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
@@ -41,8 +44,10 @@ fullyremove_impl(frame frameSettings.hpp)
 fullyremove_impl(BKOIOLS BKOIReceiver.h)
 fullyremove_impl(BKOIOLS BKOIReceiver.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter)
-link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS})
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include 
+${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/mongo_ctrl ${PROJECT_SOURCE_DIR}/../../../lib/mongo_ctrl_v3 ${PROJECT_SOURCE_DIR}/../../../lib/db_ctrl)
+include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
+link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comapp2_socket_rpc.h
                     ${PROJECT_SOURCE_DIR}/comapp2_socket_rpc.cpp
@@ -89,12 +94,12 @@ source_group(MOCK FILES ${MOCK_OBJECTS})
 add_executable(comapp2 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
 target_link_libraries (comapp2 ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc
                                              unkp50_32.lib unmosc5_32.lib unvvk4.lib unis4.lib
-                                             unols_32.lib unmbase_32.lib unmn8i_32.lib unmn3i_32.lib 
+                                             unols_32.lib unmbase_32.lib unmn8i_32.lib unmn3i_32.lib
                                              unmfsk24_32.lib Vtvm6068_32.lib unads128_32.lib
-                                             VISA32.lib Winmm.lib unrbstd_32.lib rsnrpz.lib test1003.lib)
+                                             VISA32.lib Winmm.lib unrbstd_32.lib rsnrpz.lib test1003.lib mongo_controller db_ctrl)
 
 
-set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")
@@ -106,7 +111,7 @@ ADD_CUSTOM_COMMAND(TARGET comapp2
 )
 
 QT5_USE_MODULES(comapp2 Widgets Core Gui Network SerialPort)
-IF(DEFINED SPO_TEST)	
+IF(DEFINED SPO_TEST)
     add_subdirectory(tests_srv2)
     add_dependencies(test_srv2 comapp2)
 ENDIF()

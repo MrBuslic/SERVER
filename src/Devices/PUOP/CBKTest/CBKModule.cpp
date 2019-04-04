@@ -606,7 +606,8 @@ void CBKModuleDevice::VMMaskSwitch(UINT mask, int (*func)(int))
 	if (controlMask != 0)
 		controlMask |= (1 << (*pControl)(VM_Fake));
 
-	power_mfsk()->PulseChannels(controlMask, ControlDelay);
+	power_mfsk()->PulseChannelsAsync(controlMask, ControlDelay);
+	Sleep(2000);
 }
 
 /*!

@@ -15,6 +15,8 @@ void AB_Imitator::turn_on()
 	OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
 	if (ab == NULL)
 		omni_handler->addAbonent(chan, addr, true);
+	else
+		ab->set_state(true);
 }
 
 void AB_Imitator::turn_off()
@@ -22,9 +24,11 @@ void AB_Imitator::turn_off()
 	QMutexLocker locker(&mutex);
 	on = false;
 	working = false;
+	quit();
+	wait();
 	OMNI_Abonent* ab = omni_handler->getAbonent(chan, addr);
 	if (ab != NULL)
-		omni_handler->removeAbonent(chan, addr, true);
+		ab->set_state(false);
 }
 
 void AB_Imitator::reset_all_data()

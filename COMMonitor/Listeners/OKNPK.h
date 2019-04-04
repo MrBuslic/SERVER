@@ -11,7 +11,7 @@ public:
 
 	void UpdateOKList(const QVariantList& oksToAdd, const QVariantList& oksToRemove);
 
-	void Commit(const OMNI_msg& mko_msg) override;
+	void Commit(const OMNI_msg::SPtr& mko_msg) override;
 	bool IsActive() const { return active; }
 	void SetActive(bool val) { active = val; }
 private:

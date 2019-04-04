@@ -13,6 +13,9 @@ class BaseXChgListener : public QObject, public MonitorListenerInterface,
 {
 	Q_OBJECT
 public:
+	typedef std::shared_ptr<BaseXChgListener> SPtr;
+	typedef std::weak_ptr<BaseXChgListener> WPtr;
+
 	// Зарезервированные значения для ОС
 	enum
 	{
@@ -23,7 +26,7 @@ public:
 	};
 
 	// Тип списка из сообщений
-	typedef std::vector<OMNI_msg> MSG_VECTOR;
+	typedef std::vector<OMNI_msg::SPtr> MSG_VECTOR;
 
 	BaseXChgListener(int xchgid, bool _singleShot);
 
@@ -40,7 +43,7 @@ public:
 	// Задаёт интерфейс к службам, предоставляемым монитором 
 	void SetMonitorService(MonitorServicesInterface* _pService) { pService = _pService; };
 
-	void Commit(const OMNI_msg& mko_msg) override;
+	void Commit(const OMNI_msg::SPtr& mko_msg) override;
 
 	bool IsFinished() const override { return finished; }
 	void EnforceFinalization() { finished = true; }
@@ -75,7 +78,7 @@ protected:
 
 	MSG_VECTOR matchedMessages;
 
-	void saveMatchedMessage(const OMNI_msg& mko_msg);
+	void saveMatchedMessage(const OMNI_msg::SPtr& mko_msg);
 
 	bool checkSwdMatch(const OMNI_msg& mko_msg);
 	virtual bool checkMessageMatch(const OMNI_msg& mko_msg) = 0;

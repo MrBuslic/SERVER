@@ -73,15 +73,15 @@ source_group(_Devices FILES ${DEVICES})
 source_group(_Omnibus FILES ${OMNIBUS_FILES})
 #source_group(MOC FILES ${MOC_SOURCES})
 
-add_executable(bkoisrv3 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} 
+add_executable(bkoisrv3 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES}
 		${BKOI3_SERV_SOURCES} ${BKOI3_SERV_HEADERS} ${GEN_INTERFACES} )
-target_link_libraries (bkoisrv3 ${QT_LIBRARIES} #${Boost_LIBRARIES} 
+target_link_libraries (bkoisrv3 ${QT_LIBRARIES} #${Boost_LIBRARIES}
 												socket_rpc unols_32.lib VISA32.lib
-											 #LKALib.lib 
-											 common.lib crash_generation_client.lib 
+											 #LKALib.lib
+											 common.lib crash_generation_client.lib
 											 exception_handler.lib)
 
-set_target_properties(bkoisrv3 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(bkoisrv3 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 #set_source_files_properties(${GEN_INTERFACES} PROPERTIES GENERATED TRUE)
 #set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)

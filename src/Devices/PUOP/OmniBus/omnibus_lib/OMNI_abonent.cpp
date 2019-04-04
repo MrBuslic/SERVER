@@ -18,7 +18,7 @@ void OMNI_Abonent::set_resp_time(int mks)
 	BTI1553_RTResponseTimeSet(mks, address, cur_channel, cur_core);
 }
 
-OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr)
+OMNI_Abonent::OMNI_Abonent(OMNIBUS_INTERFACE* omni_interface, CHANNELS channel, int addr) : state(true)
 {
 	//Trace T("OMNI_Abonent::OMNI_Abonent");
 
@@ -40,6 +40,17 @@ OMNI_Abonent::~OMNI_Abonent()
 	//Trace T("OMNI_Abonent::~OMNI_Abonent");
 	//T << QString("address %1 cur_channel %2 cur_core %3").arg(address).arg(cur_channel).arg(cur_core).toStdString() << std::endl;
 	BTI1553_RTConfig(RTCFG1553_DEFAULT|RTCFG1553_DISABLE, address, cur_channel, cur_core);
+}
+
+void OMNI_Abonent::set_state(bool on)
+{
+	BTI1553_RTSetMode(on ? RTCFG1553_SIMULATE : RTCFG1553_DISABLE, address, cur_channel, cur_core);
+	state = on;
+}
+
+bool OMNI_Abonent::get_state()
+{
+	return state;
 }
 
 int OMNI_Abonent::get_next_wait_time()

@@ -13,6 +13,15 @@
 
 #include <boost/format.hpp>
 
+void MN8Thread::set_logging(bool _logging)
+{
+	QMutexLocker lock(&logging_mtx);
+	logging = !_logging;
+	if (logging)
+		ignor_next_pack = 2;
+}
+
+
 void MN8Thread::run()
 {
 	try
@@ -24,18 +33,35 @@ void MN8Thread::run()
 			QMutexLocker lock(&mn8_dev->mn8_mutex);
 			{
 				boost::shared_array<ViReal64> new_data = mn8_dev->get_new_data();
-				for (int i = 0; i < mn8_dev->sample_count; i++)
-				{
-					double tmp_volt = new_data[i * 8 + 7];
-					//SRPCSignalClass::Instance().toLog(QString("========================== mn8 voltage %1 =================").arg(tmp_volt));
-					if (i == 0)
-						emit u_utechki_current(tmp_volt);
-					if (tmp_volt > leak_voltage)
+				QMutexLocker lock(&logging_mtx);
+				if (logging)
+					if (ignor_next_pack > 0)
+						ignor_next_pack--;
+					else
 					{
-						SSignalClass::Instance().toProtocol(QString("Обнаружена утечка на корпус: %1В").arg(tmp_volt));
-						emit u_utechki_fail(tmp_volt);
+						std::vector<MsgFromMCADB> tmp_msgs;
+						MsgFromMCADB tmp_single_msg;
+						for (int i = 0; i < mn8_dev->sample_count; i++)
+						{
+							tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+							tmp_single_msg.tm_code = 1;
+
+							double tmp_volt = new_data[i * 8 + 7];
+
+							tmp_single_msg.value = tmp_volt;
+							tmp_msgs.push_back(tmp_single_msg);
+
+							//SRPCSignalClass::Instance().toLog(QString("========================== mn8 voltage %1 =================").arg(tmp_volt));
+							if (i == 0)
+								emit u_utechki_current(tmp_volt);
+							if (tmp_volt > leak_voltage)
+							{
+								SSignalClass::Instance().toProtocol(QString("Обнаружена утечка на корпус: %1В").arg(tmp_volt));
+								emit u_utechki_fail(tmp_volt);
+							}
+						}
+						emit u_utechki_current_db(tmp_msgs);
 					}
-				}
 			}
 			Sleep(1000);
 		}
@@ -123,6 +149,7 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 
 void MN8ModuleDevice::reset(int seconds)
 {
+	running = false;
 	int stat = unmn8i_reset(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка сброса 0x%X (%s)", stat);
@@ -206,6 +233,7 @@ void MN8ModuleDevice::start_measuring(int seconds)
 	stat = unmn8i_start(handler);
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
+	running = true;
 	//timeout_timer.start(seconds*1000);
 }
 void MN8ModuleDevice::stop_measuring()
@@ -226,6 +254,7 @@ double MN8ModuleDevice::get_chan_val(int ch_num)
 	ViUInt32 frames_read;
 	int stat = unmn8i_read_packet(handler, 1, 1, received_data.get(), &frames_read);
 	mn8_mutex.unlock();
+	running = false;
 	if (frames_read != 1)
 		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.",1);
 	return received_data[ch_num];
@@ -407,6 +436,7 @@ bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
 	}
 
 	mn8_mutex.unlock();
+	running = false;
 	return success_flag;
 }
 

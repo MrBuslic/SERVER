@@ -3,8 +3,10 @@
 
 #include <QString>
 #include <QVariantList>
+#include <memory>
 
 class BaseXChgListener;
+//typedef std::shared_ptr<BaseXChgListener> XChgListenerPtr;
 
 namespace BUCycle
 {
@@ -35,23 +37,28 @@ namespace BUCycle
 	// Базовый интерфейс для формирования листенеров для различных типов обменов
 	struct MkoBaseXchg
 	{
+		typedef std::unique_ptr<MkoBaseXchg> UPtr;
+
 		MkoXchgEndpoint mkoParms;
+		//MkoBaseXchg(const MkoBaseXchg&) = delete;
 		
 		virtual ~MkoBaseXchg() {};
 		// Возвращает описание контролируемого обмена
 		virtual QString Description() = 0;
 		// Создаёт листенер для обмена
-		virtual BaseXChgListener* MakeAndConfigureListener() = 0;
+		virtual std::shared_ptr<BaseXChgListener> MakeAndConfigureListener() = 0;
 	};
 
 	// Описывает операцию чтения-записи данных по шине МКО
 	struct MkoDataXchg : public MkoBaseXchg
 	{
+		typedef std::unique_ptr<MkoDataXchg> UPtr;
+
 		QList<ValueFilter> values;
 		bool isReadOperation;
 
 		QString Description() override;
-		BaseXChgListener* MakeAndConfigureListener() override;
+		std::shared_ptr<BaseXChgListener> MakeAndConfigureListener() override;
 	protected:
 		QVariantList buildXChgFilter();
 	};
@@ -59,15 +66,19 @@ namespace BUCycle
 	// Описывает обмен в формате Ф4
 	struct MkoF4Xchg : public MkoBaseXchg
 	{
+		typedef std::unique_ptr<MkoF4Xchg> UPtr;
+
 		int f4cmd;
 
 		QString Description() override;
-		BaseXChgListener* MakeAndConfigureListener() override;
+		std::shared_ptr<BaseXChgListener> MakeAndConfigureListener() override;
 	};
 
 	// Описывает запрещённый обмен 
 	struct MkoForbiddenXchg : public MkoDataXchg
 	{
+		typedef std::unique_ptr<MkoForbiddenXchg> UPtr;
+
 		QString Description() override;
 	};
 

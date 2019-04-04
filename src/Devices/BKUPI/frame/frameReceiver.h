@@ -9,6 +9,8 @@
 #include <QCoreApplication>
 #pragma warning (pop)
 #include "cbk_inf_descriptor.h"
+#include "FrameDBController.hpp"
+#include "FrameDBThread.h"
 
 //#include <boost/thread/future.hpp>
 
@@ -82,59 +84,6 @@ private:
 	__int64 Freq_In_mSec;
 };
 
-/**
-*	\class для добавления в БА
-*
-*/
-class BA_Inserter
-{
-public:
-	template <typename T>
-	/**
-	*	\brief целое в БА
-	* \param ba - массив БА
-	* \param data - данные
-	* \param start_ind - начальный индекс
-	*/
-	static void numberIntoBA(QByteArray& ba, T data, const int& start_ind)
-	{
-		int count = sizeof(T);
-
-		if(start_ind + count > ba.size())
-			ba.resize(start_ind + count);
-
-		for(int i = 0; i < count; ++i)
-		{
-			ba[start_ind + i] = unsigned char(data);
-			data = data >> 8;
-	}	
-	}
-	template <typename T>
-	/**
-	*	\brief номер из БА
-	* \param ba - массив БА
-	* \param start_ind - начальный индекс
-	* \param bytes_count - количество байт
-	*/
-	static T numberFromBA(const QByteArray& ba, const int& start_ind, const int bytes_count = 0)
-	{
-		QDataStream tmp(ba);
-		tmp.setByteOrder(QDataStream::LittleEndian);
-		tmp.skipRawData(start_ind);
-
-		T data = 0;
-		tmp >> data;
-		/*int count = bytes_count ? bytes_count : sizeof(T);
-		if(start_ind + count > ba.size())
-			return -1;
-
-		T data = 0;
-		for(int i = start_ind + count - 1, end = start_ind; i >= end; --i)
-			data = (data << 8) | unsigned char(ba.at(i));
-			*/
-		return data;
-	}
-};
 
 /**
 *	\class базовый кадр
@@ -338,6 +287,11 @@ public:
 	*
 	*/
 	void stopListen();
+
+	bool getNeedReceiveFrames()
+	{
+		return need_receive_frames;
+	}
 	/**
 	*	\brief установка параметров режима
 	* \param mode - режим
@@ -501,6 +455,7 @@ private:
 	quint32 max_frames_need_receive;
 	const int port;
 	std::shared_ptr<QTcpSocket> receiveSocket;
+	FrameDBThread* frame_db_thread;
 private:
 	/**
 	*	\brief получпение кадра с псп
@@ -580,6 +535,7 @@ signals:
 	* \param str - строка
 	*/
 	void frameInfToFile(QString str);
+	void frameToDb(QVariant msg);
 };
 
 #endif

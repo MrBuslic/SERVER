@@ -200,11 +200,12 @@ namespace BUCycle
 		if (pExt == nullptr)
 			throw CyclogramException("Call to Setup() without SetExternalInterface()");
 
-		for (auto it = operations.begin(); it != operations.end(); ++it)
+		for (auto& operation : operations)
 		{
-			BaseXChgListener* pListener = BuildAndSetupListener((*it));
-			if (pListener == nullptr)
+			auto pListener = BuildAndSetupListener(operation.get());
+			if (pListener.get() == nullptr)
 				return false;
+
 			pListeners.push_back(pListener);
 		}
 
@@ -215,18 +216,19 @@ namespace BUCycle
 	{
 		assert(pListener != nullptr);
 		pListener->disconnect();
-		pExt->setupListener(pListener, false);
 
-		XChgMon::XChgState state = pListener->getCurrentState();
+		auto smartptr = ResolveListenerPtr(pListener);
+		smartptr->EnforceFinalization();
+
+		XChgMon::XChgState state = smartptr->getCurrentState();
 		if (state == XChgMon::XS_Seen)
 			++nCompletedListeners;
 		else
 		{
-			for(auto it = pListeners.begin(); it != pListeners.end(); ++it)
+			for (auto& listener : pListeners)
 			{
-				(*it)->disconnect();
-				pExt->setupListener((*it), false);
-				//(*it)->deleteLater();
+				listener->disconnect();
+				listener->EnforceFinalization();
 			}
 
 			emit Completed(QString("Контроль обмена: %1")\
@@ -252,18 +254,17 @@ namespace BUCycle
 
 	void MkoOperation::ForceStop()
 	{
-		for(auto it = pListeners.begin(); it != pListeners.end(); ++it)
+		for (auto& listener : pListeners)
 		{
-			(*it)->disconnect();
-			pExt->setupListener((*it), false);
-			//(*it)->deleteLater();
+			listener->disconnect();
+			listener->EnforceFinalization();
 		}
 		emit Completed("Операция прервана");
 	}
 
-	BaseXChgListener* MkoOperation::BuildAndSetupListener( MkoBaseXchg* op )
+	std::shared_ptr<BaseXChgListener> MkoOperation::BuildAndSetupListener(MkoBaseXchg* op)
 	{
-		BaseXChgListener* pListener = op->MakeAndConfigureListener();
+		auto pListener = op->MakeAndConfigureListener();
 
 #ifdef MULITHREADED_LISTENERS
 		pListener->moveToThread(this->thread());
@@ -274,14 +275,26 @@ namespace BUCycle
 		else
 			pListener->setupTimeBoundaries(0, 0, timeout);
 
-		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
+		if (!connect(pListener.get(), SIGNAL(Completed(BaseXChgListener*)), 
 			this, SLOT(onExchangeResult(BaseXChgListener*)) CORECONNTYPE))
 				//throw CyclogramException("Ошибка установки операции мониторинга МКО");
 				return false;
 
-		pExt->setupListener(pListener, true);
+		pExt->enableListener(pListener);
 
 		return pListener;
+	}
+
+	std::shared_ptr<BaseXChgListener> MkoOperation::ResolveListenerPtr(BaseXChgListener* pListener) const
+	{
+		auto itr = std::find_if(pListeners.cbegin(), pListeners.cend(), [=](std::shared_ptr<BaseXChgListener> ptr){
+			return (ptr.get() == pListener); // FIXME? ownerBefore?
+		});
+
+		if (itr == pListeners.cend())
+			throw std::invalid_argument("Listener not found!");
+
+		return *itr;
 	}
 
 	//////////////////////////////////////////////////////////////////////////
@@ -292,7 +305,6 @@ namespace BUCycle
 
 	ForbiddenMkoOperation::~ForbiddenMkoOperation()
 	{
-		delete opDescr;
 	}
 
 	QString ForbiddenMkoOperation::Description()
@@ -305,7 +317,7 @@ namespace BUCycle
 		if (pListener != nullptr)
 		{
 			pListener->disconnect();
-			pExt->setupListener(pListener, false);
+			pListener->EnforceFinalization();
 		}
 		emit Completed("Операция прервана");
 	}
@@ -320,21 +332,22 @@ namespace BUCycle
 #endif
 		pListener->setupTimeBoundaries(startTime, endTime, 0);
 
-		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
+		if (!connect(pListener.get(), SIGNAL(Completed(BaseXChgListener*)), 
 			this, SLOT(onExchangeResult(BaseXChgListener*)) CORECONNTYPE))
 				return false;
 
-		pExt->setupListener(pListener, true);
+		pExt->enableListener(pListener);
 		return true;
 	}
 
 	void ForbiddenMkoOperation::onExchangeResult(BaseXChgListener* pXChgListener)
 	{
-		//assert(pXChgListener == pListener);
-		XChgMon::XChgState state = pXChgListener->getCurrentState();
+		assert(pXChgListener == pListener.get());
+		
+		XChgMon::XChgState state = pListener->getCurrentState();
 
-		pXChgListener->disconnect();
-		pExt->setupListener(pXChgListener, false);
+		pListener->disconnect();
+		pListener->EnforceFinalization();
 
 		if (state == XChgMon::XS_Seen)
 			emit Completed(QString("Контроль запрещённых команд: %1")\
@@ -359,18 +372,18 @@ namespace BUCycle
 		if (startTime <= 0.0)
 			return false;
 
-		pListener = new DummyXChgListener();
+		pListener = std::make_shared<DummyXChgListener>();
 		pListener->setupTimeBoundaries(startTime, endTime, 0);
 #ifdef MULITHREADED_LISTENERS
 		pListener->moveToThread(this->thread());
 		pListener->setParent(this);
 #endif
 
-		if (!connect(pListener, SIGNAL(Completed(BaseXChgListener*)), 
+		if (!connect(pListener.get(), SIGNAL(Completed(BaseXChgListener*)), 
 			this, SLOT(onExchangeResult(BaseXChgListener*)) CORECONNTYPE))
 			return false;
 
-		pExt->setupListener(pListener, true);
+		pExt->enableListener(pListener);
 
 		return true;
 		SBU_Logger::Instance().write("OnboardTimeWaitOperation::Setup return");
@@ -381,7 +394,7 @@ namespace BUCycle
 		if (pListener != nullptr)
 		{
 			pListener->disconnect();
-			pExt->setupListener(pListener, false);
+			pListener->EnforceFinalization();
 		}
 		emit Completed("Операция прервана");
 	}
@@ -395,11 +408,13 @@ namespace BUCycle
 
 	void OnboardTimeWaitOperation::onExchangeResult(BaseXChgListener* pXChgListener)
 	{
-		SBU_Logger::Instance().write("OnboardTimeWaitOperation::onExchangeResult");
-		XChgMon::XChgState state = pXChgListener->getCurrentState();
+		assert(pXChgListener == pListener.get());
 
-		pXChgListener->disconnect();
-		pExt->setupListener(pXChgListener, false);
+		SBU_Logger::Instance().write("OnboardTimeWaitOperation::onExchangeResult");
+		XChgMon::XChgState state = pListener->getCurrentState();
+
+		pListener->disconnect();
+		pListener->EnforceFinalization();
 
 		if (state != XChgMon::XS_Seen)
 		{

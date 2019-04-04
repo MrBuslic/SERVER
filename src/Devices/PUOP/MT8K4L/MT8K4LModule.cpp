@@ -43,6 +43,7 @@ bool MT8K4LModule::selfTest(const QString& device)
 		
 		err_msg = device+": протестирован успешно";
 		(**this)->tested = true;
+		(**this)->reset_settings();
 		res = true;
 	}
 	catch(std::exception& err)
@@ -92,24 +93,29 @@ void MT8K4LModuleDevice::set_host(ViSession handle, QString _base_name)
 	if(stat)
 		format_message("Мезонин МТ8-4Л: Ошибка соединения с носителем %i (%s)", stat);
 
+	reset_settings();
+}
+
+void MT8K4LModuleDevice::reset_settings()
+{
 	ViUInt32 tmp;
-	stat = unmt8k4l_alloc_q(handler, &tmp);
-	if(stat)
+	int stat = unmt8k4l_alloc_q(handler, &tmp);
+	if (stat)
 		format_message("Мезонин МТ8-4Л: Ошибка определения памяти  %i (%s)", stat);
 
 	if (!tmp)
 	{
 		stat = unmt8k4l_alloc(handler, 10); //объем в кадрах >=1
-		if(stat)
+		if (stat)
 			format_message("Мезонин МТ8-4Л: Ошибка выделения памяти  %i (%s)", stat);
 	}
 
 	stat = unmt8k4l_mode_1(handler);
-	if(stat)
+	if (stat)
 		format_message("Мезонин МТ8-4Л: Ошибка установки одиночного режима  %i (%s)", stat);
 
 	stat = unmt8k4l_sample_period(handler, 0.05, 1);
-	if(stat)
+	if (stat)
 		format_message("Мезонин МТ8-4Л: Ошибка установки настроек семплирования  %i (%s)", stat);
 }
 

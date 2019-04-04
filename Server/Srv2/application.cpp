@@ -138,6 +138,12 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		connect(mn8_thread, &MN8Thread::u_utechki_fail, this, &MApplication::u_utechki_fail);
 		connect(mn8_thread, &MN8Thread::u_utechki_current, this, &MApplication::u_utechki_current);
 
+		tm_writer = std::make_unique<MCA_TM_Db_Writer>();
+		tm_writer->start();
+		connect(mn8_thread, &MN8Thread::u_utechki_current_db, tm_writer.get(), &MCA_TM_Db_Writer::add_message_list_db, Qt::DirectConnection);
+
+		connect(&resist_th, &ResistUIKsoi_thread::resistChanged_db, tm_writer.get(), &MCA_TM_Db_Writer::add_message_list_db, Qt::DirectConnection);
+
 		kp100_thread.set_kp50_handler((*getModuleReference<KP50Module>()));
 		connect(&kp100_thread, SIGNAL(kp100_u(double)), this, SIGNAL(kp100_u(double)));
 		startCurrents << 0 << 0 << 0;
@@ -148,12 +154,15 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		connect(&resist_th, SIGNAL(toProtocol(QString)), signalObj, SLOT(toProtocol(QString)), Qt::DirectConnection);
 		connect(&resist_th, SIGNAL(resistMeasureErr()), this, SIGNAL(resistMeasureErr()), Qt::DirectConnection);
 
+		connect(&resist_th, &ResistUIKsoi_thread::measuring, mn8_thread, &MN8Thread::set_logging);
+
 		init_pp();
 
 	}
 	catch (std::exception& err)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
+		SRPCSignalClass::Instance().toLog(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
@@ -361,7 +370,7 @@ void MApplication::keepClientAlive(int& _code)
 
 void MApplication::newPI8datas(QVariant new_data)
 {
-
+	SFRAMEModule::Instance().new_mt_data(new_data.toByteArray());
 }
 
 void MApplication::TestModules(QVariantList modules)
@@ -615,6 +624,8 @@ double MApplication::getAI_t()
 void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double& Rmin)
 {
 	QMutexLocker lock(&mtx);
+	measuring_flag = true;
+	emit measuring(measuring_flag);
 	try
 	{
 		if(!vvk || !is4)
@@ -629,7 +640,6 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		vvk->config_u(); //ВВК Ix/-Ux ->SUM  & +Ux ->EI
 		is4->prepare_for_u(2); // ИС4 с границами -100 +100
 
-		vvk->switch_chan_off(SUM,"13,14,101,102,110");
 		vvk->switch_chan_on(EI,101);
 		vvk->switch_chan_on(SUM,102);
 		Sleep(1000);
@@ -642,8 +652,9 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 			toLog(QString("Контроль сопротивлений утечки: Напряжение БС равно %1В").arg(Ubs, 0, 'g', 6));
 	
 		vvk->switch_chan_off(SUM,102);
-		vvk->switch_chan_on(SUM,"13,110");
-		vvk->switch_chan_on(EI,14);
+		vvk->switch_chan_on(SUM,110);
+		vvk->switch_chan_on(SUM, meas_r_a);
+		vvk->switch_chan_on(EI, meas_r_b);
 		Sleep(3000);
 		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
 		// уже не ждём ;)
@@ -681,6 +692,19 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		Rmin = izm_resist*((Ubs - U2) / U1 - 1);
 		toLog(QString("Контроль сопротивлений утечки: Сопротивление R+ равно %1кОм %2").arg(Rplus / 1000, 0, 'g', 6).arg((Rplus > et_plus) ? "НОРМА" : "НЕ НОРМА"));
 		toLog(QString("Контроль сопротивлений утечки: Сопротивление R- равно %1кОм %2").arg(Rmin / 1000, 0, 'g', 6).arg((Rmin > et_minus) ? "НОРМА" : "НЕ НОРМА"));
+
+		std::vector<MsgFromMCADB> tmp_msgs;
+		MsgFromMCADB tmp_single_msg;
+		tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+		tmp_single_msg.tm_code = 2;
+		tmp_single_msg.value = Rplus;
+		tmp_msgs.push_back(tmp_single_msg);
+		tmp_single_msg.value = Rmin;
+		tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+		tmp_single_msg.tm_code = 3;
+
+		tmp_msgs.push_back(tmp_single_msg);
+		emit resistChanged_db(tmp_msgs);
 		emit resistChanged(Rplus, Rmin, et_plus, et_minus);
 	}
 	catch(std::exception& err)
@@ -691,6 +715,8 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 
 	vvk->switch_chan_off(EI,"1-200");
 	vvk->switch_chan_off(SUM,"1-200");
+	measuring_flag = false;
+	emit measuring(measuring_flag);
 }
 
 void ResistUIKsoi_thread::setEtalonResist(const double& etalon_resist)
@@ -704,7 +730,8 @@ void ResistUIKsoi_thread::run()
 	SettingsManager m_config("Cometa", "СПО МКПА МЦА");
 	puop_minus = m_config.GetFloat("puop_minus", 10e9);
 	puop_plus = m_config.GetFloat("puop_plus", 10e9);
-	
+	meas_r_a = m_config.GetFloat("meas_r_a", 13);
+	meas_r_b = m_config.GetFloat("meas_r_b", 14);
 	running = true;
 	while(running)
 	{

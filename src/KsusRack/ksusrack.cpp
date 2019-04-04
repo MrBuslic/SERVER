@@ -283,9 +283,9 @@ void KsusRack::readyReadWaitingOnEntry()
 
 void KsusRack::smartSleep(quint16 wait_time)
 {
-	for(DWORD i = 0; i <= wait_time; i += 100)
+	for(quint32 i = 0; i <= wait_time; i += 100)
 	{
-		Sleep(100);
+		QThread::msleep(100);
 		QCoreApplication::processEvents();
 	}
 }

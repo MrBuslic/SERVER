@@ -40,6 +40,11 @@ namespace fftw
 			return _ptr;
 		}
 
+		void reset()
+		{
+			memset(_ptr, 0, _size * sizeof(_size));
+		}
+
 		//explicit operator std::complex<double>*()
 		std::complex<double>* as_std()
 		{

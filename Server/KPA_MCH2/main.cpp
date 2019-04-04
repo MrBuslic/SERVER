@@ -6,6 +6,7 @@
 #include <QTextCodec>
 #include <QtCore/QCoreApplication>
 #include <socket_rpc.h>
+#include <QMessageBox>
 
 
 #ifdef WIN32
@@ -22,6 +23,8 @@ int main(int argc, char **argv)
 	QApplication app(argc, argv);
 	LogWidget log_widget;
 	log_widget.show();
+
+	//QMessageBox::critical(0, "crab", "Y<_^___^_>Y");
 	MApplication appobject;
 	return app.exec();
 }

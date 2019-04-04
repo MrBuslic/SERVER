@@ -87,6 +87,7 @@ enum ERROR_CODES
 #include "Settings.h"
 #include "BAOTempControl.h"
 #include "TempControlResistance.h"
+#include "SignalBreak13.h"
 
 #include "table.h"
 #include "kiak_table.h"
@@ -298,7 +299,6 @@ public:
 
 	int read_ab(int A, int P_A, int CHSD, QVariantList& res);
 	int write_ab(int A, int P_A, QVariantList data);
-	bool get_mode();
 
 	/*!
 	*	\brief Чтение абонента
@@ -333,7 +333,7 @@ public:
 
 	enum MODE{ MODE_KSH = 0, MODE_TPO, MODE_SPO, MODE_ERR };
 
-
+	MODE get_mode();
 	//enum class CBK_SPO_TYPE : int
 	enum CBK_SPO_TYPE_t
 	{
@@ -350,6 +350,7 @@ public:
 	CBK_SPO_TYPE_t getSpoType(int vm_idx); // vm_idx [0,3]
 
 private:
+	QMutex mko_buf_mutex;
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	struct styk_str
 	{
@@ -368,6 +369,7 @@ private:
 	int MApplication::FormKeyVal(const QVariantList& src, QVariantList* K, QVariantList* V);
 
 	int test_var;
+	QMutex mko_mutex;
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста
 	 *
@@ -458,6 +460,8 @@ private:
 	int BUP_E_20;
 	QThread* bao_temp_ctrl;
 	TempControlResThread* temp_ctrl_res;
+	SignalBreak13Thread* signal13_thread;
+	bool signal13_thread_running;
 
 public slots:
 	void set_imit_inf_schbk(QVariantList _schbk)
@@ -714,6 +718,7 @@ public slots:
 	int KONTROL_SD(int NOMER, int ZNACHENIE, int MASKA);
 	int KONTROL_NET_OS();
 	int RAZRESHIT_PRERYV(QVariantList N1);
+	int VYDAT_PRERYV(int n);
 	int PODKLYUCHIT_VYX_BRTK(int VYX, QString SREDSTVO);
 	int KONTROL_VYX_BRTK(QVariantList& IMYA_MASSIVA_ZAPISI, QVariantList MASSIV_MIN1, QVariantList MASSIV_MAKS1);
 	int KONTR_SINXR_BKOI(int VX);
@@ -731,6 +736,8 @@ public slots:
 	int KONTROL_TD_BAO(int FLAG);
 	int ZADAT_TIP_BAO(QString TIP);
 	int KONTROL_ANALOGOVYX_TD(int FLAG);
+	int VKLYUCHIT_REG_SP13(QString chanel);
+	int OTKLYUCHIT_REG_SP13();
 
 	int USTANOVIT_REZHIM_KPI(QString REZH);
 	int USTANOVIT_SKOROST_KPI(QString SK);

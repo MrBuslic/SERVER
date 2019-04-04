@@ -88,9 +88,13 @@ void ADSModuleDevice::start_measuring()
 		if(err)
 			throw ADS_Err("модуль АДС-128: Ошибка остановки устройства", err);
 	}
-	ads_vect.clear();
 	if (ads_reader)
+	{
+		if (ads_reader->isRunning())
+			throw ADS_Err("модуль АДС-128: Ошибка запуска измерений. Поток уже запущен.", 1);
 		delete ads_reader;
+	}
+	ads_vect.clear();
 	ads_reader = new ADSReader(&ads_vect, handler);
 	ads_reader->start();
 }
@@ -143,6 +147,21 @@ bool ADSModuleDevice::get_data_changed()
 
 	return data_changed;
 }
+
+void ADSModuleDevice::print_channels()
+{
+	err_list.clear();
+	for (int i = 0; i < word_count; i++)
+	{
+		for (int j = 0; j < 8; j++)//размер DWORD / 2
+		{
+			if ((ads_data[i] & (1 << j)) != 0)
+				err_list << QString("Есть лишний сигнал %1").arg(8 * i + j + 1);
+		}
+
+	}
+}
+
 bool ADSModuleDevice::check_data(INT_VECT chans)
 {
 	bool compare_flag = true;
@@ -334,7 +353,7 @@ void ADSModuleDevice::read_data_pyro()
 }
 
 
-ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(_addr), ads_reader(NULL)
+ADSModuleDevice::ADSModuleDevice(ViRsrc _addr) : HWDevice(_addr), ads_reader(NULL), NPKflag(false)
 {
 	init();
 	connect(&timeout_timer, SIGNAL(timeout()), this, SLOT(timer_timeout()));

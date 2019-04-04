@@ -14,7 +14,7 @@ class BU_TimeStamp_Listener : public MonitorListenerInterface, public MonitorSer
 public:
 	BU_TimeStamp_Listener(MonitorServicesInterface* _pService)
 		: MonitorServicesConsumer(_pService) {};
-	void Commit(const OMNI_msg& mko_msg) override;
+	void Commit(const OMNI_msg::SPtr& mko_msg) override;
 	bool IsFinished() const override { return false; }
 };
 

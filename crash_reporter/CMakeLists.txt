@@ -7,8 +7,6 @@ cmake_minimum_required(VERSION 2.8)
 
 add_definitions(-DUNICODE -D_UNICODE -D_CRT_SECURE_NO_WARNINGS )
 
-set (Boost_USE_STATIC_LIBS ON)
-set (Boost_USE_MULTITHREADED ON)
 #set(CMAKE_FIND_LIBRARY_PREFIXES "lib")
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
@@ -16,14 +14,13 @@ set(CMAKE_AUTOMOC ON)
 
 find_package (Qt5 COMPONENTS REQUIRED Core Gui )
 
-find_package (Boost )#COMPONENTS REQUIRED system filesystem )
 
 include_directories(${Boost_INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/breakpad/src)
 
 
 #include_directories(${PROJECT_SOURCE_DIR}/../../vendor/zlib/include)
 
-link_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
+link_directories(${CMAKE_CURRENT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib ${CMAKE_LIBRARY_OUTPUT_DIRECTORY})
 #link_directories(${PROJECT_SOURCE_DIR}/vendors/zlib/lib)
 
 SET(SERVICE_SOURCES main.cpp graphic_msg.cpp zip.cpp)

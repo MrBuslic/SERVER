@@ -4,7 +4,6 @@
 #pragma warning (push, 0)
 #include <QDialog>
 #include <QDir>
-#include <QMessageAuthenticationCode>
 #pragma warning (pop)
 #include "comappFrame_socket_rpc.h"
 
@@ -112,7 +111,7 @@ MApplication::MApplication(QObject *parent)
 			Qt::DirectConnection);
 
 	connect(&rf_th,  SIGNAL(infToFile(QString)), this, SLOT(infToFile(QString)), \
-			Qt::DirectConnection);
+		Qt::DirectConnection);
 
 	/*connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
 			SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);*/
@@ -172,6 +171,7 @@ MApplication::MApplication(QObject *parent)
 	catch (std::exception& err)
 	{
 		SErrorLog::Instance().writeln(QString(err.what()));
+		SRPCSignalClass::Instance().toLog(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
 	SErrorLog::Instance().flush();
@@ -537,9 +537,7 @@ void MApplication::fullKontrolInf(FrameInf* fi, bool sync_frame)
 	if(sync_frame)
 		frameDataForSync(*fi);
 
-	ProcessFrameInf& pfi = (frame_source == MKI) ? 
-		(*getModuleReference<MKIModule>())->getCBKInfDescriptor() : \
-		(*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	ProcessFrameInf& pfi = *get_current_processframeinf();
 
 	QMutexLocker lock(&vch_mtx);
 	//---------------------------------Контроль ВЧ по циклограмме---------------------------------//
@@ -594,6 +592,21 @@ bool MApplication::compare_UFK_VCH(const QVariantList& ufkData, const QMap<WORD,
 	return (retFlag &= compare_res.isEmpty());
 }
 
+
+QStringList MApplication::getMatchingFilenames(const QString& in_dir, const QString& name_mask)
+{
+	QDir vx_dir(in_dir);
+	QString in_path = vx_dir.absolutePath() + "/";
+	QStringList files = vx_dir.entryList(QStringList() << name_mask, QDir::NoDotAndDotDot | QDir::Files, QDir::Type | QDir::Name | QDir::IgnoreCase);
+	if (files.empty())
+		return files;
+
+	for (QString& fn : files)
+		fn.prepend(in_path);
+
+	return files;
+}
+
 bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantList& ufkData)
 {
 	bool retFlag = true;
@@ -612,7 +625,7 @@ bool MApplication::compare_MKO_UFK(const QVariantList& mkoData, const QVariantLi
 					.arg(ufkLen).arg(mkoLen));
 	}
 
-	int maxLen = max(ufkLen, mkoLen);
+	int maxLen = qMax(ufkLen, mkoLen);
 	for (int i = 0; i < maxLen; ++i)
 	{
 		if (i > ufkLen - 1)
@@ -661,6 +674,8 @@ void MApplication::infToFile(QString str, bool with_time_mark)
 	else
 		emit toFrameLog(str);
 	str = "\n" + str;
+
+	QMutexLocker log_locker(&frame_log_mutex);
 	frame_log_file.write(str.toUtf8());
 	frame_log_file.flush();
 }
@@ -688,6 +703,19 @@ QString MApplication::logFilePath()
 		}
 	}
 	return path;
+}
+
+BKOIInfDescriptor* MApplication::get_current_bkoi_desc()
+{
+	return &(get_current_processframeinf()->getBKOIDesc());
+}
+
+ProcessFrameInf* MApplication::get_current_processframeinf()
+{
+	ProcessFrameInf& pfi = (frame_source == MKI) ?
+		(*getModuleReference<MKIModule>())->getCBKInfDescriptor()
+		: (*getModuleReference<MKPRMModule>())->getCBKInfDescriptor();
+	return &pfi;
 }
 
 int MApplication::maxFrames(const QString& mode)
@@ -920,6 +948,7 @@ void MApplication::setDefaultPath(const QString& path)
 
 void ReadFramesThread::run()
 {
+	int frame_num = 0;
 	while (working)
 	{
 		try
@@ -973,6 +1002,38 @@ void ReadFramesThread::run()
 			else
 				toProtocol(QString("Ошибка: не задан обработчик кадровой информации!\n" \
 				"Обработка кадра %1 невозможна.").arg(file.fileName()));
+
+			frame_num++;
+			FrameInf* last_inf = pfi->getFrameInf();
+			MsgFromFrameDB tmp_msg;
+			tmp_msg.folder = "";
+			tmp_msg.frame_num = frame_num;
+			tmp_msg.kfk = last_inf->CHBN;
+			tmp_msg.kks = true;
+			tmp_msg.dtk = (last_inf->getDTKData() == 0x0FF0);
+			tmp_msg.ks = last_inf->bkoi_res;
+			tmp_msg.mode = mode;
+			tmp_msg.path = fname;
+
+			const FrameInf::CBK_DATA_M cbk_arrays(last_inf->getCBKInf());
+			tmp_msg.arrays = "";
+			QStringList tmp_arr_list;
+			QStringList tmp_arr_string_list;
+			for (FrameInf::CBK_DATA_M::const_iterator itr = cbk_arrays.begin(), end = cbk_arrays.end(); itr != end; itr++)
+			{
+				QString tmp_str = QDateTime::fromTime_t(itr.key() * 4).toUTC().toString("hh:mm:ss ");
+				tmp_arr_list.clear();
+				for (FrameInf::M_ARR_DATA::const_iterator arr_itr = itr->begin(), arr_end = itr->end(); arr_itr != arr_end; arr_itr++)
+				{
+					tmp_arr_list << QString("М%1").arg(arr_itr.key() + 1);
+				}
+				tmp_str += tmp_arr_list.join(" ");
+				tmp_arr_string_list << tmp_str;
+			}
+			tmp_msg.arrays = tmp_arr_string_list.join("\n");
+
+			tmp_msg.kvit = last_inf->getFindKvit();
+			emit frameToDb(QVariant::fromValue(tmp_msg));
 		}
 		catch (const std::exception& e)
 		{
@@ -983,42 +1044,6 @@ void ReadFramesThread::run()
 			emit toProtocol("Отладочная информация: неизвестное исключение в ReadFramesThread::run");
 		}
 	}
-}
-
-QByteArray MApplication::getFileListDTSHash(const QStringList& fnames)
-{
-	//quint64 ret = 0LL;
-	QByteArray key = "frame";
-
-	QMessageAuthenticationCode hasher(QCryptographicHash::Sha1, key);
-	QFileInfo srcInfo;
-	foreach(const QString& fname, fnames)
-	{
-		srcInfo.setFile(fname);
-		if (!srcInfo.exists())
-			throw std::exception("Файл не существует!");
-
-		qint64 modStamp = srcInfo.lastModified().toMSecsSinceEpoch();
-		qint64 fileSize = srcInfo.size();
-		
-		hasher.addData(reinterpret_cast<char*>(&modStamp), sizeof(modStamp));
-		hasher.addData(reinterpret_cast<char*>(&fileSize), sizeof(fileSize));
-	}
-
-	return hasher.result();
-}
-
-QByteArray MApplication::getFileContents(const QString& fname)
-{
-	QFile in_file(fname);
-
-	if (!in_file.open(QIODevice::ReadOnly))
-		throw std::exception("Ошибка открытия файла!");
-
-	QByteArray ret = in_file.readAll();
-	in_file.close();
-
-	return ret;
 }
 
 void MApplication::setFileContents(const QString& fname, const QByteArray& data)

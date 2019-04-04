@@ -56,13 +56,9 @@ public:
 	static const int MSG_POLL_DELAY = 75; // in ms // DELAYS: try 40-50
 	static const int KEEP_ALIVE_DELAY = 200; // in ms
 
-	//typedef std::list<OMNI_msg> msg_list;
-	typedef QLinkedList<OMNI_msg> msg_list;
-	///Список сообщений от монитора
-	typedef MonitorListenerInterface* ListenerPtr;
-
 	friend class MonCyclogramService;
 	friend class MonListenerService;
+	friend class ListenersCommitter;
 
 	///Деструктор класса Mko_Monitor
 	~Mko_Monitor();
@@ -136,8 +132,8 @@ public slots:
 		BUCycle::Cyclogram::STEP_TO_RESULT stepResults, 
 		BUCycle::Cyclogram::DEVICE_TO_RESULT deviceResults);
 
-private slots:
-	void CyclogramCleanedUp();
+//private slots:
+//	void CyclogramCleanedUp();
 
 public:
 	/// Счётчик подключённых клиентов
@@ -153,15 +149,15 @@ public:
 	QMutex log_mutex;
 	void reset_monitor();
 	void setBAOFlags(bool flag, bool warm);
+	void setBAOType(bool bao_type);
 private:
 	WriteLockedLogFile file_prof;
-	Counter counter;
 	QTimer log_timer;
 	std::unique_ptr<MonCyclogramService> pHelper;
 	std::unique_ptr<MonListenerService> pListenerHelper;
 	std::unique_ptr<ListenersCommitter> pCommitter;
 	// Выполняемая в настоящий момент циклограмма
-	BUCycle::Cyclogram* pRunningCyclogram;
+	std::unique_ptr<BUCycle::Cyclogram> pRunningCyclogram;
 	// Признак успешного завершения последней циклограммы
 	bool latestCyclogramResults;
 	// Сообщения от последнего запуска циклограммы
@@ -180,13 +176,16 @@ private:
 	*/
 	explicit Mko_Monitor(QObject* parent = 0);
 
+	MonListenerService* getListenerService() const { return pListenerHelper.get(); }
+
 	void InitOmniInterface();
 	void DeinitOmniInterface();
 
 	static QString tickToTime( int tickId );
 
 	int allocXChgId();
-	void setupXChgListener(BaseXChgListener* pListener, bool activeFlag);
+
+	//void setupXChgListener(BaseXChgListener::SPtr pListener, bool activeFlag);
 	/**
 	*	\brief Чтение буфера монитора с сохранением новых сообщений
 	*	\param chan - номер канала, для которого выполняется чтение
@@ -199,26 +198,28 @@ private:
 	void loadArrayConfig( const std::string& path );
 	void loadArrayConfig();
 
-	std::map<int /*ИД операции мониторинга*/, BaseXChgListener* /*монитор*/> activeXChgWatchers;
+	std::map<int /*ИД операции мониторинга*/, BaseXChgListener::SPtr /*монитор*/> activeXChgWatchers;
 	std::map<int /*ИД операции мониторинга*/, XChgMon::XChgState> completedXChgResults;
 
-	std::unique_ptr<TPOAnswerListener> pTpoWatcher;
-	std::unique_ptr<NPKDataReciever> pNPKDataReciever;
-	std::unique_ptr<OKNPKVerifyer> pOKNPKVerifyer;
+	std::shared_ptr<TPOAnswerListener> pTpoWatcher;
+	std::shared_ptr<NPKDataReciever> pNPKDataReciever;
+	std::shared_ptr<OKNPKVerifyer> pOKNPKVerifyer;
 
-	std::unique_ptr<MCANPKListener> pMCANPKListener;
+	std::shared_ptr<MCANPKListener> pMCANPKListener;
 
-	std::unique_ptr<BU_TimeStamp_Listener> pBU_TimeStamp_Listener;
-	std::unique_ptr<BU_OKCollector_Listener> pBU_OKCollector_Listener;
-	std::unique_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
-	std::unique_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
-	std::unique_ptr<PUPS_732_Listener> pPUPS_732_Listener;
-	std::unique_ptr<BAO_Listener> pBAO_Listener;
-	std::unique_ptr<TMS_Listener> pTMS_Listener;
-	std::unique_ptr<MessageDumper> pMessageDumper;
-	std::unique_ptr<MKO_DB_Listener> mko_db_Listener;
+	std::shared_ptr<BU_TimeStamp_Listener> pBU_TimeStamp_Listener;
+	std::shared_ptr<BU_OKCollector_Listener> pBU_OKCollector_Listener;
+	std::shared_ptr<BU_MBK04Data_Listener> pBU_MBK04Data_Listener;
+	std::shared_ptr<BU_MkoData_Listener> pBU_MkoData_Listener;
+	std::shared_ptr<PUPS_732_Listener> pPUPS_732_Listener;
+	std::shared_ptr<BAO_Listener> pBAO_Listener;
+	std::shared_ptr<TMS_Listener> pTMS_Listener;
+	std::shared_ptr<MessageDumper> pMessageDumper;
+	std::shared_ptr<MKO_DB_Listener> mko_db_Listener;
 
 	std::unique_ptr<BU_MkoData_ArrayReceiver> pTMCI_CurrentParser;
+
+	std::unique_ptr<MKO_Db_Writer> db_writer;
 
 	int alive_cycles;
 	int latestOnboardTick;
@@ -234,7 +235,7 @@ private:
 
 	BU_Data::MkoArraysHolder mkoArrayStates;
 	BU_Data::MBK04ArraysHolder mbk04ArrayStates;
-	BU_Data::MkoOKsStorage* okStates;
+	std::unique_ptr<BU_Data::MkoOKsStorage> okStates;
 	int m4MessageCount;
 
 	typedef std::unique_ptr<OMNIBUS_INTERFACE> OMNI_PTR;
@@ -242,7 +243,6 @@ private:
 	//std::unique_ptr<OMNIBUS_INTERFACE> omnibus;
 	OMNI_PTR omnibus;
 	OMNI_PTR omnibus2;
-	QLinkedList<ListenerPtr> listeners;
 
 	///Временный список сообщений
 	QVariantList timer_msg_list;
@@ -257,7 +257,8 @@ private:
 	OK_WATCHLIST buOkNPKList;
 
 	bool warm_BAO;
-
+	bool type_BAO;
+	QString work_bao;
 protected:
 	///Переопределение основной функции потока
 	void run() override;
@@ -330,7 +331,8 @@ class MonCyclogramService : public BUCycle::ILineAccessor
 	Q_OBJECT
 public:
 	MonCyclogramService(Mko_Monitor* parent);
-	void setupListener(BaseXChgListener* pListener, bool state) override;
+	void enableListener(std::shared_ptr<BaseXChgListener> pListener) override;
+
 	QVariantList getOkValues(const QVariantList& ids) override;
 	QVariantList getArray(const BU_Data::DataArrayId arrId) override;
 	void addDebugMessages(const QVariantList& msgs) override;

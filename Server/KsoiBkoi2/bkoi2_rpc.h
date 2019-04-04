@@ -35,11 +35,10 @@ public slots:
 	int TOK_BKOI();
 	int TOK_SERVIS();
 	int ZAPIS_KADR_USU(QString RAZR, QString IMYA);
-	int VYGRUZKA_PRIYOM_USU(QString REZHIM, QString IMYA);
-	int ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB);
+	int ZAPUSK_PRIYOM_USU(int KOD, QString RAZR, int GLUB, QString IMYA);
 	int PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX_DIR);
 	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
-	int POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER);
+	int POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN);
 	void setDefaultPath(const QString& path);
 	void getStatus();
 	////////////////////////////////////

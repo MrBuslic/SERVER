@@ -56,7 +56,7 @@ include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_SOURCE_DIR})
 
 add_executable(kpa_mch2 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS})
 
-set_target_properties(kpa_mch2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
+set_target_properties(kpa_mch2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 target_link_libraries (kpa_mch2 ${Boost_LIBRARIES} socket_rpc)
 
 qt5_use_modules(kpa_mch2 Core Widgets Gui Network)

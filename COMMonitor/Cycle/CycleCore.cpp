@@ -120,7 +120,7 @@ namespace BUCycle
 		pExt->addDebugMessages(QVariantList() << QString("Циклограмма, шаг %1: Операция завершена: %2 (%3)")\
 			.arg(id).arg((*currentOp)->Description()).arg(opRes));
 
-		if (++currentOp == operations.end())
+		if (!noFailures || (++currentOp == operations.end()))
 		{
 			return reportResult(noFailures);
 		}
@@ -167,10 +167,8 @@ namespace BUCycle
 		pExt = ptr;
 
 		initialOp->SetExternalInterface(ptr);
-		for (auto it = operations.begin(); it != operations.end(); ++it)
-		{
-			(*it)->SetExternalInterface(ptr);
-		}
+		for (auto& op : operations)
+			op->SetExternalInterface(ptr);
 	}
 
 	void Stage::reportResult( bool successFlag )
@@ -199,9 +197,7 @@ namespace BUCycle
 			(*currentOp)->ForceStop();
 			break;
 		}
-
 		currentState = ss_WaitingStop;
-
 	}
 
 	void Cyclogram::SetExternalInterface( ILineAccessor* ptr )
@@ -277,10 +273,8 @@ namespace BUCycle
 		allMessages.clear();
 		successFlag = true;
 
-		std::for_each(stages.begin(), stages.end(), [](Stage* pStage)
-			{
-				pStage->Setup();
-			});
+		for (auto& pStage : stages)
+			pStage->Setup();
 	}
 
 	bool Cyclogram::GetSuccess()
@@ -301,14 +295,14 @@ namespace BUCycle
 
 		msgs << "************** Выполняемые операции **************";
 
-		for (auto it = stages.constBegin(); it != stages.constEnd(); ++it)
+		for (auto& stage : stages)
 		{
-			if (passedStageIDs.indexOf((*it)->id) != -1)
+			if (passedStageIDs.indexOf(stage->id) != -1)
 				continue;
 
-			msgs << QString("===== Пункт %1 (%2 (%3))").arg((*it)->id)\
-				.arg((*it)->descr).arg((*it)->kuName) ;
-			msgs.append((*it)->GetCurrentMessages());
+			msgs << QString("===== Пункт %1 (%2 (%3))").arg(stage->id)\
+				.arg(stage->descr).arg(stage->kuName);
+			msgs.append(stage->GetCurrentMessages());
 			msgs << "======================";
 		}
 
@@ -317,10 +311,8 @@ namespace BUCycle
 
 	void Cyclogram::ForceStop()
 	{
-		std::for_each(stages.begin(), stages.end(), [](Stage* pStage)
-		{
+		for (auto& pStage : stages)
 			pStage->ForceStop();
-		});
 	}
 
 	bool Cyclogram::GetStagesSuccess(const STEP_TO_RESULT& source, const QVariantList& stepIDs)
@@ -360,9 +352,9 @@ namespace BUCycle
 		return GetDeviceSuccess(deviceResults, device);
 	}
 
-	void Cyclogram::SafeToDelete()
-	{
-		this->deleteLater();
-	}
+	//void Cyclogram::SafeToDelete()
+	//{
+	//	this->deleteLater();
+	//}
 
 }

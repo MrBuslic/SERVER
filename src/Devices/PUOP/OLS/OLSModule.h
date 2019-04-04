@@ -202,12 +202,13 @@ public:
 	QByteArray read_data_arr(int count);
 	void set_data(int _periods, const QByteArray& _mask, const QByteArray& _values);
 	void start_gen();
+	void reset_ols();
 	/**
 	*	\brief Выдача данных через ОЛС
 	*	\param Chan_group - структура содержащая как массив данных, так и массив масок
 	*	\param mask_flag - признак использования общей маски для всех каналов, или указанной в Chan_group
 	*/	
-	void set_channels(const Chan_group& chan_group, bool mask_flag=false, int _cycles=1, bool extern_trig=false);
+	void set_channels(const Chan_group& chan_group, bool mask_flag=false, int _cycles=1, bool extern_trig=false, bool sync=false);
 	/**
 	*	\brief Установка сигнала на одном канале
 	*	\param _chan - номер канала
@@ -233,6 +234,7 @@ public:
 	void bkoi_init_read();
 	void usu_init();
 	void usu_write_init();
+	void usu_config();
 	/**
 	*	\brief Инициализация ОЛС для устройства ГСЧ
 	*/
@@ -301,6 +303,9 @@ private:
 	int framenum;
 	QString frame_type;
 	ViStatus unols_mWrite_dataKF_remastered(ViSession vi, QString file_name);
+	ViStatus unols_mRead_dataKR_remastered(ViSession vi, int packet, QString dir_name);
+	void In32(ViSession vi, ViBusAddress offset, ViUInt32& buf32);
+	void Out32(ViSession vi, ViBusAddress offset, ViUInt32 buf32);
 	QMap<QString, int> frame_modes;
 	QMap<QString, int> frame_periods;
 	///Ожидание готовности устройства ОЛС к выдаче или приему данных

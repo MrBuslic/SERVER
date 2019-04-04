@@ -631,6 +631,8 @@ int MApplication::check_kiak(QString IMYA, bool tpo_flag)
 		ZAPIS_AB(4, 17, QVariantList() << 0x300D << 0x310D << 0x320D, tpo_flag);
 	}
 
+	Sleep(10);
+
 	if(!check_kiak_words(itr->first, 0xFF00))
 		return LOGIC_ERROR;
 
@@ -695,9 +697,9 @@ int MApplication::KONTROL_KIAK(QString IMYA)
 
 	OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
 	bool tpo_flag = tmp_handler.hasTPOConnected();
-	if((*tmp_handler)->getController((*tmp_handler)->getSourceChannel()) != NULL)
+	if (!tpo_flag)
 	{
-		toProtocol(tr("Выполнение невозможно. МКПА - КШ"));
+		toProtocol(tr("Выполнение невозможно. Нет подключения к ТПО"));
 		return LOGIC_ERROR;
 	}
 
@@ -1418,6 +1420,14 @@ int MApplication::KONTROL_NET_OS()
 
 	return SUCCESS;
 }
+
+int MApplication::VYDAT_PRERYV(int n)
+{
+	getModuleReference<FOIModule>().run_interrupt(n);
+
+	return SUCCESS;
+}
+
 int MApplication::RAZRESHIT_PRERYV(QVariantList N1) 
 {
 	bool res = SUCCESS;
@@ -2010,7 +2020,7 @@ int MApplication::KONTROL_TM_ONA(QVariantList IMYA1_ZNACHENIE1)
 		auto chanInfo = ONA_TMChans.find(it.key());
 		if (chanInfo == ONA_TMChans.end())
 			throw std::invalid_argument("Недопустимое имя канала");
-		bool teleChanFail = (tele.at(chanInfo->second) != (it.value() & 1));
+		bool teleChanFail = (tele[chanInfo->second] != (it.value() & 1));
 		if (teleChanFail)
 			toLog(QString("ТМ ОНА %s НЕ НОРМA").arg(chanInfo->first));
 		teleOK &= (!teleChanFail);
@@ -2311,6 +2321,40 @@ int MApplication::KONTROL_ANALOGOVYX_TD(int FLAG)
 		return LOGIC_ERROR;
 	}
 
+	return SUCCESS;
+}
+
+int MApplication::VKLYUCHIT_REG_SP13(QString chanel)
+{	
+	if (signal13_thread_running)
+		LOG_AND_RETURN("Поток контроля регистрации сигнала прерывания 13 уже запущен", LOGIC_ERROR);
+	int tmp_chanel_number;
+	if (chanel == "О")
+		tmp_chanel_number = OSC5ModuleDevice::CHAN_1;
+	else if (chanel == "Р")
+		tmp_chanel_number = OSC5ModuleDevice::CHAN_2;
+	else
+		LOG_AND_RETURN("Неверные входные параметры", ARGUMENT_ERROR);
+	signal13_thread_running = true;
+	OSC5ModuleDevice* osc_handler = getModuleReference<STUFFModule>().getOSC("БКОИ");
+	signal13_thread = new SignalBreak13Thread(osc_handler, OSC5ModuleDevice::sources(tmp_chanel_number));
+	connect(signal13_thread, &SignalBreak13Thread::toLog, this, &MApplication::toLog);
+	connect(signal13_thread, &SignalBreak13Thread::toProtocol, this, &MApplication::toProtocol);
+	signal13_thread->start();
+	return SUCCESS;
+}
+
+int MApplication::OTKLYUCHIT_REG_SP13()
+{
+	if (!signal13_thread_running)
+		LOG_AND_RETURN("Поток контроля регистрации сигнала прерывания 13 не был запущен", LOGIC_ERROR);
+	signal13_thread_running = false;
+	signal13_thread->stop();
+	signal13_thread->quit();
+	signal13_thread->wait();
+	disconnect(signal13_thread, &SignalBreak13Thread::toLog, this, &MApplication::toLog);
+	disconnect(signal13_thread, &SignalBreak13Thread::toProtocol, this, &MApplication::toProtocol);
+	signal13_thread->deleteLater();
 	return SUCCESS;
 }
 

@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 2.8)
 enable_language(CXX)
 set (PROJECT COMMon)
 
-set(LISTENERS 
+set(LISTENERS
 						Listeners/CBKNPK.cpp
 						Listeners/OKNPK.cpp
 						Listeners/XChg.cpp
@@ -55,7 +55,7 @@ set(UKP_HEADERS
 						UKP/ukp_receiver.h
 	)
 
-set(CYCLOGRAM 
+set(CYCLOGRAM
 						Cycle/CycleCore.cpp
 						Cycle/CycleOperations.cpp
 						Cycle/CyclePrimitives.cpp
@@ -67,7 +67,7 @@ set(CYCLOGRAM_HEADERS
 						Cycle/CycleCore.h
 						Cycle/CycleOperations.h
 						Cycle/CyclePrimitives.h
-	
+
 	  					Cycle/CycleXMLReader.h
 	)
 
@@ -98,7 +98,7 @@ set(HEADERS mon_application.h
 						)
 
 add_definitions(-DSTATIC_LIBMONGOCLIENT)
-
+add_definitions(-DNOMINMAX)
 source_group(Cyclogram FILES ${CYCLOGRAM_HEADERS} ${CYCLOGRAM})
 source_group(Listeners FILES ${LISTENERS_HEADERS} ${LISTENERS})
 source_group(Core FILES ${MON_CORE} MKO_Monitor.h})
@@ -113,7 +113,6 @@ MESSAGE(${GLOBAL_INCLUDE})
 find_package (Qt5Core)
 find_package (Qt5Gui)
 find_package (Qt5Network)
-find_package (Boost)
 
 include_directories(${Qt5Core_INCLUDES})
 include_directories(${Qt5Gui_INCLUDES})
@@ -129,7 +128,8 @@ set (CMAKE_AUTOMOC ON)
 
 #source_group(MOC FILES ${MOC_SOURCES})
 
-include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src ../../lib/mongo_ctrl ../../lib/db_ctrl)
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src ../../lib/mongo_ctrl ../../lib/mongo_ctrl_v3 ../../lib/db_ctrl)
+include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${SPO_BUILD_PATH}/lib $ENV{MONGO_HOME}/lib ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
@@ -137,20 +137,22 @@ SET(RPC_SOURCES ${PROJECT_SOURCE_DIR}/monitor_socket_rpc.h ${PROJECT_SOURCE_DIR}
 #set_source_files_properties(${RPC_SOURCES} PROPERTIES GENERATED TRUE)
 
 add_executable(COMMon WIN32 ${SOURCES} ${RPC_SOURCES}
-			  ${HEADERS} 
-			  ${MOC_SOURCES} 
+			  ${HEADERS}
+			  ${MOC_SOURCES}
 			  ${QT_SERVICE_CPP}
 			  ${KPA_COMPONENTS_SOURCES}
 			  icon.rc)
-target_link_libraries (${PROJECT} ${Boost_LIBRARIES} BTI1553.LIB BTICARD.LIB  socket_rpc #logging.lib Winmm.lib
+
+set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
+
+target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES} BTI1553.LIB BTICARD.LIB  socket_rpc #logging.lib Winmm.lib
 							 common.lib crash_generation_client.lib exception_handler.lib  mongo_controller db_ctrl)
 
 qt5_use_modules(COMMon Core Widgets Gui Network)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 
-set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd\"4503\"" )
-target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES})
+
 
 
 

@@ -44,6 +44,7 @@ public slots:
 	bool getCyclogramDeviceState(const QString& device);
 	void reset_monitor();
 	void setBAOFlags(bool flag, bool warm);
+	void setBAOType(bool bao_type);
 	////////////////////////////////////
 	double TBV();
 	QDateTime UTC();

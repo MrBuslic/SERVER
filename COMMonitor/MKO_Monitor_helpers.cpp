@@ -7,10 +7,10 @@ MonCyclogramService::MonCyclogramService(Mko_Monitor* parent)
 		this, SIGNAL(OnboardTimeTick(int, QDateTime)), Qt::DirectConnection);
 }
 
-void MonCyclogramService::setupListener(BaseXChgListener* pListener, bool state)
-{
-	pParent->setupXChgListener(pListener, state);
-}
+//void MonCyclogramService::setupListener(std::shared_ptr<BaseXChgListener> pListener, bool state)
+//{
+//	pParent->setupXChgListener(pListener, state);
+//}
 
 QVariantList MonCyclogramService::getOkValues(const QVariantList& ids)
 {
@@ -69,5 +69,5 @@ void MonListenerService::SetCBKConfig(const QVariantList& words)
 
 MonListenerService::MonListenerService(Mko_Monitor* parent) : pParent(parent)
 {
-
+	
 }

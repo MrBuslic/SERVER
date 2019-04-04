@@ -11,6 +11,8 @@ int MApplication::NACHAT_KONTROL_AI(int DLIT)
 {
 	ADSModule& tmp_ads = getModuleReference<ADSModule>();
 	MN8Module& tmp_mn8 = getModuleReference<MN8Module>();
+	if ((*tmp_mn8)->running)
+		LOG_AND_RETURN("Инструмент МН8-И еще запущен", LOGIC_ERROR);
 	(*tmp_mn8)->start_measuring(DLIT);
 	tmp_ads.switch_to_device(1)->start_measuring();
 	tmp_ads.switch_to_device(2)->start_measuring();
@@ -290,8 +292,14 @@ int MApplication::kontrol_ai_local(QVariantList NOMER1, int line)
 				}
 				else
 				{
-					if(empty_ads_flag)
+					if (empty_ads_flag)
+					{
 						toProtocol("Наличие информации на пустом АДС");
+						empty_ads_dev->print_channels();
+						QStringList tmp_list = empty_ads_dev->get_err_list();
+						for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); ++itr)
+							toProtocol(*itr);
+					}
 					success_flag &= !empty_ads_flag;
 				}
 
@@ -703,6 +711,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 	for (int i =0; i<tmp_list.count(); i+=2)
 	{
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
+		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		SIZ_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
@@ -732,6 +741,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 	{
 		(*vvk_handler)->switch_chan_on(EI, tmp_list_med.at(i));
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list_med.at(i+1));
+		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		//SPP_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));
@@ -756,6 +766,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 	{
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+1));
+		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp1 = (*is4_handler)->get_value();
 		SErrorLog::Instance().writeln(QString::number(tmp1));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp1));
@@ -764,6 +775,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i+2));
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+3));
+		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp2 = (*is4_handler)->get_value();
 		SErrorLog::Instance().writeln(QString::number(tmp2));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i+2)).arg(tmp_list.at(i+3)).arg(tmp2));
@@ -772,6 +784,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+2));
+		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp3 = (*is4_handler)->get_value();
 		SErrorLog::Instance().writeln(QString::number(tmp3));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+2)).arg(tmp3));
@@ -780,6 +793,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i+1));
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+3));
+		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp4 = (*is4_handler)->get_value();
 		SErrorLog::Instance().writeln(QString::number(tmp4));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i+1)).arg(tmp_list.at(i+3)).arg(tmp4));
@@ -832,7 +846,7 @@ int MApplication::KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double
 	for (int i =0; i<tmp_list.count(); i+=2)
 	{
 		(*vvk_handler)->switch_chan_on(EI, tmp_list.at(i));
-		Sleep(1000);//Ожидание зарядки паразитных емкостей
+		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		SIZ_VYX << tmp;
 		SErrorLog::Instance().writeln(QString::number(tmp));

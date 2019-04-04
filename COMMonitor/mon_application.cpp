@@ -424,3 +424,8 @@ void MonAppl::setBAOFlags(bool flag, bool warm)
 {
 	mko_monitor->setBAOFlags(flag, warm);
 }
+
+void MonAppl::setBAOType(bool bao_type)
+{
+	mko_monitor->setBAOType(bao_type);
+}

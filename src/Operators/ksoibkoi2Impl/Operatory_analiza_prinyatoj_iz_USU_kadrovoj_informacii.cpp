@@ -33,7 +33,7 @@ bool readGMatrix(QString& fname, QByteArray& g_ba, QString& err)
 	return true;
 }
 
-int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER)
+int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN)
 {
 	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
 	int res = COMPARE_SUCCSES;
@@ -64,7 +64,24 @@ int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2
 	ba1 = ba1.right(ba1.size() - NOMER);
 	ba2 = ba2.right(ba2.size() - NOMER);
 
-	res = (ba1 == ba2) ? COMPARE_SUCCSES : COMPARE_FAILURE;
+	if (ba1.size() != ba2.size())
+	{
+		toProtocol(QString("Не совпадает размер файлов"));
+		return OTHER_FAILURE;
+	}
+
+
+	int cur_CHBN = 0;
+
+	for (int itr; itr <= ba1.size(); ++itr)
+	{
+		if (ba1.at(itr) != ba2.at(itr))
+			++cur_CHBN;
+	}
+
+	toProtocol(QString("ЧБН %1 (при заданном %2)").arg(cur_CHBN).arg(CHBN));
+
+	res = (cur_CHBN > CHBN) ? COMPARE_SUCCSES : COMPARE_FAILURE;
 
 	return res;
 }
@@ -105,10 +122,17 @@ int MApplication::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, 
 		bool is_shpk = vci->type.contains("SPK");
 
 		QByteArray header;
-		QVector<quint16> et_vect;
-		if (!BKOIMath::fileQ10ToWordVect(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_vect))
+		VideoCadrInfo et_inf;
+		if (!BKOIMath::fileQ10ToVideoInf(is_shpk ? ETALON_SHPK : ETALON_UPK, header, et_inf))
 		{
 			toProtocol(QString("Ошибка чтения файла %1").arg(is_shpk ? ETALON_SHPK : ETALON_UPK));
+			res = OTHER_FAILURE;
+			continue;
+		}
+
+		if (vci->array_video.size() != et_inf.array_video.size())
+		{
+			toProtocol("Размер информации в кадре и в эталоне не совпадает.");
 			res = OTHER_FAILURE;
 			continue;
 		}
@@ -116,11 +140,11 @@ int MApplication::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, 
 		toProtocol(QString("\nАнализ %1\n").arg(is_shpk ? "ШПК" : "УПК"));
 
 		QString ret_str = "";
-		//if (vci->compression)
+		//if (vci->compression)   !!!!!!!
 		{
 			//подсчет и замена запрещенного числа 1023(при сжатии запрещено, т.к. окончания информации считается)
-			int count_1023 = std::count(et_vect.begin(), et_vect.end(), 1023);
-			std::replace(et_vect.begin(), et_vect.end(), 1023, 1022);
+			int count_1023 = std::count(et_inf.array_video.begin(), et_inf.array_video.end(), 1023);
+			std::replace(et_inf.array_video.begin(), et_inf.array_video.end(), 1023, 1022);
 			if (count_1023)
 				ret_str += QString("количество отсчетов со значением 1023 для эталонного кадра(с сжатием) %1\n").arg(count_1023);
 		}
@@ -141,7 +165,7 @@ int MApplication::POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, 
 		{
 			if (!vci->mask[i])
 			{
-				quint16 et = et_vect[i];
+				quint16 et = et_inf.array_video[i];
 				quint16 val = vci->array_video[i];
 				err_count += (et != val);
 			}

@@ -9,7 +9,7 @@
 class MKO_DB_Listener : public MonitorListenerInterface
 {
 public:
-	void Commit(const OMNI_msg& mko_msg) override;
+	void Commit(const OMNI_msg::SPtr& mko_msg) override;
 	bool IsFinished() const override { return false; }
 	std::vector<MsgFromMonitorDB> get_mko_msg_list();
 private:

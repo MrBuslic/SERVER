@@ -39,7 +39,7 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 	if (!stepsToRun.empty())
 		pRunningCyclogram->FilterStages(stepsToRun);
 
-	if (!connect(pRunningCyclogram, SIGNAL(EmitStageMessages(QVariantList)),
+	if (!connect(pRunningCyclogram.get(), SIGNAL(EmitStageMessages(QVariantList)),
 		this, SIGNAL(toProtocolList(QVariantList)) CORECONNTYPE))
 	{
 		sendToProtocol(QVariantList() << "Не присоединился сигнал логирования шагов");
@@ -49,7 +49,7 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 	qRegisterMetaType<BUCycle::Cyclogram::STEP_TO_RESULT>("BUCycle::Cyclogram::STEP_TO_RESULT");
 	qRegisterMetaType<BUCycle::Cyclogram::DEVICE_TO_RESULT>("BUCycle::Cyclogram::DEVICE_TO_RESULT");
 
-	if (!connect(pRunningCyclogram, SIGNAL(Completed(bool, QVariantList,
+	if (!connect(pRunningCyclogram.get(), SIGNAL(Completed(bool, QVariantList,
 		BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT)),
 		this, SLOT(onCyclogramCompleted(bool, QVariantList,
 		BUCycle::Cyclogram::STEP_TO_RESULT, BUCycle::Cyclogram::DEVICE_TO_RESULT)) CORECONNTYPE))
@@ -59,14 +59,14 @@ bool Mko_Monitor::startCyclogram( const QString& fname, const QVariantList& step
 	}
 
 	if (!connect(this, SIGNAL(InitCyclogramSteps()),
-		pRunningCyclogram, SLOT(Setup())))
+		pRunningCyclogram.get(), SLOT(Setup())))
 	{
 		sendToProtocol(QVariantList() << "Не присоединился сигнал инициализации");
 		return false;
 	}
 
 	if (!connect(this, SIGNAL(ForceCyclogramStop()),
-		pRunningCyclogram, SLOT(ForceStop())))
+		pRunningCyclogram.get(), SLOT(ForceStop())))
 	{
 		sendToProtocol(QVariantList() << "Не присоединился сигнал остановки");
 		return false;
@@ -106,14 +106,15 @@ void Mko_Monitor::onCyclogramCompleted( bool result, QVariantList messages,
 	latestCyclogramStepResults = stepResults;
 	latestCyclogramDeviceResults = deviceResults;
 
-	QTimer::singleShot(1000, pRunningCyclogram, SLOT(SafeToDelete()));
-	QTimer::singleShot(2000, this, SLOT(CyclogramCleanedUp()));
+	pRunningCyclogram.reset();
+	//QTimer::singleShot(1000, pRunningCyclogram.get(), SLOT(SafeToDelete()));
+	//QTimer::singleShot(2000, this, SLOT(CyclogramCleanedUp()));
 }
 
-void Mko_Monitor::CyclogramCleanedUp()
-{
-	pRunningCyclogram = nullptr;
-}
+//void Mko_Monitor::CyclogramCleanedUp()
+//{
+//	pRunningCyclogram = nullptr;
+//}
 
 bool Mko_Monitor::stopCyclogram()
 {

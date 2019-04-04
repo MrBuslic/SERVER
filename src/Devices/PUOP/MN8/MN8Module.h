@@ -1,6 +1,7 @@
 #pragma once
 #include "hwmodule.h"
 #include <QTimer>
+#include "MCADBController.hpp"
 
 /**
 *	\class MN8_Err
@@ -157,6 +158,8 @@ public:
 	boost::shared_array<ViReal64> get_new_data();
 	///Число периодов для исследования
 	int sample_count;
+
+	bool running;
 public slots:
 	///Обработчик срабатывания таймера таймаута
 	void timer_timeout();
@@ -208,19 +211,26 @@ class MN8Thread : public QThread
 {
 	Q_OBJECT
 public:
-	MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), leak_voltage(8)
+	MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), leak_voltage(8), logging(true), ignor_next_pack(0)
 	{
 
 	}
 	void run();
 	void stop() { work = false; }
+public slots:
+	void set_logging(bool _logging);
+
 private:
 	MN8ModuleDevice* mn8_dev;
 	bool work;
 	double leak_voltage;
+	bool logging;
+	int ignor_next_pack;
+	QMutex logging_mtx;
 signals:
 	void u_utechki_fail(double v);
 	void u_utechki_current(double v);
+	void u_utechki_current_db(std::vector<MsgFromMCADB>& msg_list);
 };
 
 /**
