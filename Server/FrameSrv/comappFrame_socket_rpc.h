@@ -55,6 +55,7 @@ private:
 	QMutex signal_mutex;
 	MApplication* app;
 	static int obj_num;
+	static int call_number;
 	QMap<QString, std::shared_ptr<SignalData> > data_map;
 };
 
@@ -182,6 +183,7 @@ public:
 	QVariant SRAVN_SPEKTR_SI_BAO(QVariantList& _values);
 	QVariant POSTR_SPEKTR_SI_BAO_ETALON(QVariantList& _values);
 	QVariant SRAVN_SPEKTR_SI_BAO_ETALON(QVariantList& _values);
+	QVariant SRAVN_SPEKTR_SI_BAO_ETALON2(QVariantList& _values);
 	QVariant KONTROL_MCHI(QVariantList& _values);
 	QVariant KONTROL_MASSIVA_VCH(QVariantList& _values);
 	QVariant KONTROL_MASSIVA_UFK_VCH(QVariantList& _values);

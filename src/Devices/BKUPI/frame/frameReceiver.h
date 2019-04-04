@@ -287,6 +287,11 @@ public:
 	*
 	*/
 	void stopListen();
+
+	bool getNeedReceiveFrames()
+	{
+		return need_receive_frames;
+	}
 	/**
 	*	\brief установка параметров режима
 	* \param mode - режим

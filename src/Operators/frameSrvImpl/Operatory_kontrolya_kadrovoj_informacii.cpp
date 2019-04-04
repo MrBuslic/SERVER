@@ -2053,6 +2053,7 @@ int MApplication::TEK_REZHIM_PRIEMA_INF(QString& REZHIM)
 
 int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 
 	QString cur_mode = (frame_source == MKI) ? 
@@ -2100,6 +2101,7 @@ int MApplication::KONTROL_SI_SPO_BO(QString IMYA_DIR, QVariantList ETALON1)
 
 int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA, int START_KADR, int KOLICHESTVO_KADROV)
 {
+	checkFrameReceive();
 	/*IMYA_DIR = "C:/IK/SHPK";
 	REZHIM = "ШПК";
 	POROG_KANALA = 0;
@@ -2296,6 +2298,9 @@ int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVa
 											int STOLB, int STR, int AMP, QString IMYA_FAJLA_GAS)
 {
 	int res = SUCCESS;
+	checkFrameReceive();
+
+
 	struct
 	{
 		QVector<BKOI_D_val> operator()(const QVariantList& D)
@@ -2356,6 +2361,7 @@ int MApplication::KONTROL_BAO_DEFEKT(QString IMYA_DIR, QVariantList D_SHPK1, QVa
 
 int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 
 	BKOIInfDescriptor& bkoi_desc = *get_current_bkoi_desc();
@@ -2395,6 +2401,7 @@ int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_UPK, 
 							double MO_POGRESH, double SKO_POGRESH, QString IMYA_FAJLA_GAS)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 
 	struct 
@@ -2479,12 +2486,14 @@ int MApplication::KONTROL_SI_BAO(QString IMYA_DIR, QString ET_SHPK, QString ET_U
 
 int MApplication::PREOBRAZ_KADR_V_KU10(QString IMYA_VX_DIR, QString IMYA_VYX_DIR)
 {
+	checkFrameReceive();
 	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, -1);
 }
 
 
 int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N, int PK, int PK_ET)
 {
+	checkFrameReceive();
 	const int COMPARE_SUCCSES = 0, COMPARE_FAILURE = 1, OTHER_FAILURE = 2;//results
 	int res = COMPARE_SUCCSES;
 
@@ -2623,6 +2632,7 @@ int MApplication::POBIT_SRAVN_KADR(QString IMYA_KADRA, QString ETALON_SHPK, QStr
 
 int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QString GAS, double N_SIGMA, int KONTUR_STOLBEC, int KONTUR_STROKA, int PERCENTILE)
 {
+	checkFrameReceive();
 	BKOIInfDescriptor& bkoi_desc = *get_current_bkoi_desc();
 	const PictStruct* pict_data{ bkoi_desc.getPictParams(REZIM) };
 	if (pict_data == nullptr)
@@ -2756,6 +2766,7 @@ int MApplication::RASCHET_MASKA_DEFEKTY_BAO(QString IMYA_DIR, QString REZIM, QSt
 
 int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM, int AMIN, int AMAX, int PERCENTILE)
 {
+	checkFrameReceive();
 	BKOIInfDescriptor& bkoi_desc = *get_current_bkoi_desc();
 	const PictStruct* pict_data{ bkoi_desc.getPictParams(REZIM) };
 	if (pict_data == nullptr)
@@ -2848,6 +2859,7 @@ int MApplication::OBRABOTKA_SI_BAO(QString IMYA_DIR, QString GAS, QString REZIM,
 
 int MApplication::SRAVNIT_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZIM, double MO, double SKO, int NESRAV_MERTV, int NESRAV_MO, int NESRAV_SKO)
 {
+	checkFrameReceive();
 	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZIM) };
 	if (!pict_data)
 		LOG_AND_RETURN("Передано неверное имя режима.", ARGUMENT_ERROR);
@@ -3061,6 +3073,7 @@ int MApplication::VYVESTI_VCH(QString SOOBSHHENIE)
 int MApplication::KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON, 
 	QVariantList TIP_INF1, QVariantList ETALON1, int CHBN)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 	int must_miss = 1;
 	QString cur_mode = "";
@@ -3313,6 +3326,7 @@ int MApplication::KONTROL_INF_KADRA(int KADR_NACH, int KADR_KON,
 
 int MApplication::SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM)
 {
+	checkFrameReceive();
 	int res = SUCCESS;
 
 	std::vector<std::map<int, MsgParam> > et1;
@@ -3529,6 +3543,7 @@ std::vector<double> get_magnitudes(fftw::Value_array& src, uint32_t num_freq = 0
 
 int MApplication::POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS, int N_KADR_SERIYA)
 {
+	checkFrameReceive();
 	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZHIM) };
 	if (pict_data == nullptr)
 		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
@@ -3767,16 +3782,17 @@ int MApplication::SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QStr
 
 int MApplication::POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS)
 {
+
 	return POSTR_SPEKTR_SI_BAO_ETALON(IMYA_DIR, REZHIM, IMYA_FAJLA_GAS, N_STR, N_OTS, -1);
 }
 
 int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IMYA_DIR_EKSPERIMENT, QString REZHIM, double MIN_CHAST, double MAKS_CHAST, double N_SIGMA)
 {
+	checkFrameReceive();
+
 	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZHIM) };
 	if (pict_data == nullptr)
 		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
-
-	const QString SPECTRUM_NAME_MASK = QString("fft_%1_*.bin").arg(pict_data->name);
 
 	QString exp_series_fn = QString("%1/fft_%2-ALL.bin").arg(IMYA_DIR_EKSPERIMENT).arg(pict_data->name);
 	toProtocol(QString("Загрузка файла спектра экспериментальной серии: %1").arg(exp_series_fn));
@@ -3785,34 +3801,8 @@ int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IM
 	double exp_power{ s_experimental.getPower(MIN_CHAST, MAKS_CHAST) };
 	double exp_res{ s_experimental.getResolution() };
 
-	QStringList et_spectrums = getMatchingFilenames(IMYA_DIR_ETALON, SPECTRUM_NAME_MASK);
-	if (et_spectrums.empty())
-		LOG_AND_RETURN("Ошибка: не найдены файлы спектра для эталонной серии", LOGIC_ERROR);
-
-	toProtocol(QString("Обнаружено %1 файлов спектра для эталонной серии").arg(et_spectrums.size()));
-
-	double avg_et = 0.0, sd_et = 0.0;
-	for (const QString& et_spectrum : et_spectrums)
-	{
-		toProtocol(QString("Обработка спектра %1 эталонной серии").arg(et_spectrum));
-
-		Spectrum s_etal(et_spectrum);
-
-		const double FREQ_EPSILON = 1E-3;
-		if (std::abs(s_etal.getResolution() - exp_res) > FREQ_EPSILON)
-			throw std::exception("У спектров различается шаг частоты!");
-
-		double et_power{ s_etal.getPower(MIN_CHAST, MAKS_CHAST) };
-		toProtocol(QString("Спектральная мощность фрагмента эталонной серии = %3").arg(et_power, 0, 'f', 6));
-
-		avg_et += et_power;
-		sd_et += et_power * et_power;
-	}
-
-	int n_spectrums = et_spectrums.count();
-
-	avg_et /= static_cast<double>(n_spectrums);
-	sd_et = std::sqrt(static_cast<double>(sd_et - avg_et * avg_et * n_spectrums) / static_cast<double>(n_spectrums - 1));
+	auto et_data = ProcessSingleFFTs(exp_res, IMYA_DIR_ETALON, pict_data, MIN_CHAST, MAKS_CHAST);
+	double avg_et = std::get<0>(et_data), sd_et = std::get<1>(et_data);
 
 	toProtocol(QString("Спектральная мощность эталонной серии в диапазоне (%1÷%2) Гц: МО = %3, СКО = %4")\
 		.arg(MIN_CHAST, 0, 'g', 5)\
@@ -3830,4 +3820,95 @@ int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR_ETALON, QString IM
 	toProtocol(QString("Экспериментальная мощность в пределах %1 сигма").arg(sigma_offs, 0, 'f', 4));
 
 	return (sigma_offs < N_SIGMA)? SUCCESS : LOGIC_ERROR;
+}
+
+int MApplication::SRAVN_SPEKTR_SI_BAO_ETALON2(QString IMYA_DIR_ETALON, QString IMYA_DIR_EKSPERIMENT, QString REZHIM, double MIN_CHAST, double MAKS_CHAST, double N_SIGMA)
+{
+	checkFrameReceive();
+
+	const PictStruct* pict_data{ get_current_bkoi_desc()->getPictParams(REZHIM) };
+	if (pict_data == nullptr)
+		LOG_AND_RETURN("Неверный тип режима кадра!", ARGUMENT_ERROR);
+
+	auto et_data = ProcessSingleFFTs(0, IMYA_DIR_ETALON, pict_data, MIN_CHAST, MAKS_CHAST);
+	double avg_et = std::get<0>(et_data), sd_et = std::get<1>(et_data), res_et = std::get<2>(et_data);
+
+	toProtocol(QString("Спектральная мощность эталонной серии в диапазоне (%1÷%2) Гц: МО = %3, СКО = %4")\
+		.arg(MIN_CHAST, 0, 'g', 5)\
+		.arg(MAKS_CHAST, 0, 'g', 5)\
+		.arg(avg_et, 0, 'f', 6)\
+		.arg(sd_et, 0, 'f', 6));
+
+	auto exp_data = ProcessSingleFFTs(res_et, IMYA_DIR_EKSPERIMENT, pict_data, MIN_CHAST, MAKS_CHAST);
+	double avg_exp = std::get<0>(exp_data), sd_exp = std::get<1>(exp_data);
+
+	toProtocol(QString("Спектральная мощность эталонной серии в диапазоне (%1÷%2) Гц: МО = %3, СКО = %4")\
+		.arg(MIN_CHAST, 0, 'g', 5)\
+		.arg(MAKS_CHAST, 0, 'g', 5)\
+		.arg(avg_et, 0, 'f', 6)\
+		.arg(sd_et, 0, 'f', 6));
+
+	toProtocol(QString("Спектральная мощность экспериментальной серии в диапазоне (%1÷%2) Гц: МО = %3, СКО = %4")\
+		.arg(MIN_CHAST, 0, 'g', 5)\
+		.arg(MAKS_CHAST, 0, 'g', 5)\
+		.arg(avg_exp, 0, 'f', 6)\
+		.arg(sd_exp, 0, 'f', 6));
+
+	double power_delta = std::abs(avg_exp - avg_et);
+	double sigma_offs = power_delta / sd_et;
+	toProtocol(QString("Экспериментальная мощность в пределах %1 сигма").arg(sigma_offs, 0, 'f', 4));
+
+	return (sigma_offs < N_SIGMA) ? SUCCESS : LOGIC_ERROR;
+}
+
+// МО, СКО, шаг по частоте
+std::tuple<double, double, double> MApplication::ProcessSingleFFTs(double ref_resolution, QString et_path, const PictStruct* pict_data, double freq_min, double freq_max)
+{
+	const QString SPECTRUM_NAME_MASK = QString("fft_%1_*.bin").arg(pict_data->name);
+
+	QStringList et_spectrums = getMatchingFilenames(et_path, SPECTRUM_NAME_MASK);
+	if (et_spectrums.empty())
+		throw std::exception("Ошибка: не найдены файлы спектра");
+
+	toProtocol(QString("Обнаружено %1 файлов спектра").arg(et_spectrums.size()));
+
+	double avg_et = 0.0, sd_et = 0.0, own_resolution = 0.0;
+	for (const QString& et_spectrum : et_spectrums)
+	{
+		toProtocol(QString("Обработка файла спектра %1").arg(et_spectrum));
+
+		Spectrum s_etal(et_spectrum);
+
+		if (own_resolution == 0.0)
+			own_resolution = s_etal.getResolution();
+		else if (own_resolution != s_etal.getResolution())
+			throw std::exception("Различный шаг по частоте в рамках серии!");
+
+			const double FREQ_EPSILON = 1E-3;
+		if ((ref_resolution != 0.0) && (std::abs(s_etal.getResolution() - ref_resolution) > FREQ_EPSILON))
+			throw std::exception("У спектров различается шаг частоты!");
+
+		double et_power{ s_etal.getPower(freq_min, freq_max) };
+		toProtocol(QString("Спектральная мощность фрагмента серии = %3").arg(et_power, 0, 'f', 6));
+
+		avg_et += et_power;
+		sd_et += et_power * et_power;
+	}
+
+	int n_spectrums = et_spectrums.count();
+
+	avg_et /= static_cast<double>(n_spectrums);
+	sd_et = std::sqrt(static_cast<double>(sd_et - avg_et * avg_et * n_spectrums) / static_cast<double>(n_spectrums - 1));
+
+	return std::make_tuple(avg_et, sd_et, own_resolution);
+}
+
+void MApplication::checkFrameReceive()
+{
+	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
+	if (mki_dev == NULL)
+		throw std::exception("Нет модуля МКИ");
+
+	if (mki_dev->getFrameReceiver().getNeedReceiveFrames())
+		throw std::exception("Выполнение оператора запрещено: идет прием кадров.");
 }

@@ -52,7 +52,7 @@ private:
 	public slots:
 	void opendir();
 	void savelogs();
-	
+	void load_prots();
 signals:
 
 

@@ -338,7 +338,7 @@ int MApplication::MKPA_KSH(int NOM)//+
 	{
 		OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
 
-		if((*tmp_handler)->getController(CHANNELS(NOM)) != NULL)
+		if(((*tmp_handler)->getController(CHANNELS(NOM)) != NULL) && !tmp_handler.hasTPOConnected())
 		{
 			toProtocol(tr("Перевод не требуется"));
 			return SUCCESS;
@@ -408,7 +408,7 @@ int MApplication::MKPA_OU(int NOM)//+
 				return LOGIC_ERROR;
 		}
 
-		tmp_handler.selfTest("МКО");
+		//tmp_handler.selfTest("МКО");  Было добавлено давно. Видимо с целью борьбы с переключениями оу в кш и обратно
 
 		tmp_handler.ForceTPOAbonent(CHANNELS(NOM));
 

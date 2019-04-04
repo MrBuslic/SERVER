@@ -158,6 +158,8 @@ public:
 	boost::shared_array<ViReal64> get_new_data();
 	///Число периодов для исследования
 	int sample_count;
+
+	bool running;
 public slots:
 	///Обработчик срабатывания таймера таймаута
 	void timer_timeout();

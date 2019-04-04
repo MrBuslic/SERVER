@@ -111,7 +111,7 @@ MApplication::MApplication(QObject *parent)
 			Qt::DirectConnection);
 
 	connect(&rf_th,  SIGNAL(infToFile(QString)), this, SLOT(infToFile(QString)), \
-			Qt::DirectConnection);
+		Qt::DirectConnection);
 
 	/*connect(signalObj, SIGNAL(changeStatus(QString, QString, QString)), this, \
 			SIGNAL(changeStatus(QString, QString, QString)), Qt::DirectConnection);*/
@@ -674,6 +674,8 @@ void MApplication::infToFile(QString str, bool with_time_mark)
 	else
 		emit toFrameLog(str);
 	str = "\n" + str;
+
+	QMutexLocker log_locker(&frame_log_mutex);
 	frame_log_file.write(str.toUtf8());
 	frame_log_file.flush();
 }

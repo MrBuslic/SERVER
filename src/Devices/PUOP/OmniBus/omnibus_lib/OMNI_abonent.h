@@ -299,6 +299,7 @@ public:
 	void set_rwd(unsigned short OS);
 	int get_default_rwd();
 	void set_state(bool on);
+	bool get_state();
 protected:
 	/**
 	 * \brief Функция асинхронного запроса на чтение данных

@@ -119,20 +119,21 @@ void QVariantListToQVariantIntMap(const QVariantList& m_list, QMap<int, int>* m_
 	}
 }
 
-MApplication::MApplication(QObject *parent) 
-	: QObject(parent), 
-	m_config("Cometa", "СПО МКПА МЦА"), 
-	NPK(0), 
-	NPK_power(0), 
-	vch_mpsh(true), 
-	schwarz_found(false), 
+MApplication::MApplication(QObject *parent)
+	: QObject(parent),
+	m_config("Cometa", "СПО МКПА МЦА"),
+	NPK(0),
+	NPK_power(0),
+	vch_mpsh(true),
+	schwarz_found(false),
 	new_bu(true),
 	errorMCALIBStr("Ошибка библиотека не проинициализирована (выполните оператор ПОДКЛ_К_ЦВК)"),
 	cvk_settings(QCoreApplication::applicationDirPath() + "/cvk_settings.txt", QSettings::IniFormat, this),
 	isCVK_IBEP(false),
 	isCVK(false),
 	modules_ready(false),
-	mode(MODE::MODE_KSH)
+	mode(MODE::MODE_KSH),
+	signal13_thread_running(false)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 
@@ -679,6 +680,7 @@ QVariantList MApplication::QueryTestList()
 
 QVariantList MApplication::QueryMKOBuf()
 {
+	QMutexLocker lock(&mko_buf_mutex);
 	OMNIBUSModule& tmp_handler	= getModuleReference<OMNIBUSModule>();
 	return (*tmp_handler)->Data_Received();
 }
@@ -871,6 +873,11 @@ int MApplication::sendIbkupiCommand(QString name, QVariantList arg)
 int MApplication::read_ab(int A, int P_A, int CHSD, QVariantList& res)
 {
 	int tmp_res = LOGIC_ERROR;
+	QMutexLocker lock(&mko_buf_mutex);
+
+	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
+	QVariantList old_buffer = (*tmp_handler)->Data_Received();
+
 	res.clear();
 	try
 	{
@@ -891,15 +898,18 @@ int MApplication::read_ab(int A, int P_A, int CHSD, QVariantList& res)
 		}
 		if (tmp_res == SUCCESS)
 		{
-			res = QueryMKOBuf();
+			res = (*tmp_handler)->Data_Received();
 		}
+		
 	}
 	catch (std::exception err)
 	{
 		toProtocol(err.what());
 	}
-	return tmp_res;
 
+	(*tmp_handler)->val = old_buffer;
+
+	return tmp_res;
 
 }
 

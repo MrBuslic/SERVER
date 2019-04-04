@@ -6,6 +6,7 @@
 #include <QTextCodec>
 #include <QtCore/QCoreApplication>
 #include <socket_rpc.h>
+#include <QMessageBox>
 
 
 #ifdef WIN32
@@ -20,6 +21,7 @@ int main(int argc, char **argv)
 #endif
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QApplication app(argc, argv);
+	//QMessageBox::critical(0, "crab", "Y<_^___^_>Y");
 	LogWidget log_widget;
 	log_widget.show();
 	MApplication appobject;
