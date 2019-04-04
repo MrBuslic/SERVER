@@ -169,6 +169,8 @@ public slots:
 	int KONTROL_TD_BAO(int FLAG);
 	int ZADAT_TIP_BAO(QString TIP);
 	int KONTROL_ANALOGOVYX_TD(int FLAG);
+	int VKLYUCHIT_REG_SP13(QString chanel);
+	int OTKLYUCHIT_REG_SP13();
 	int USTANOVIT_REZHIM_KPI(QString REZH);
 	int USTANOVIT_SKOROST_KPI(QString SK);
 	int USTANOVIT_DLINA_KPI(QString D);

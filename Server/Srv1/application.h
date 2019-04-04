@@ -87,6 +87,7 @@ enum ERROR_CODES
 #include "Settings.h"
 #include "BAOTempControl.h"
 #include "TempControlResistance.h"
+#include "SignalBreak13.h"
 
 #include "table.h"
 #include "kiak_table.h"
@@ -459,6 +460,8 @@ private:
 	int BUP_E_20;
 	QThread* bao_temp_ctrl;
 	TempControlResThread* temp_ctrl_res;
+	SignalBreak13Thread* signal13_thread;
+	bool signal13_thread_running;
 
 public slots:
 	void set_imit_inf_schbk(QVariantList _schbk)
@@ -733,6 +736,8 @@ public slots:
 	int KONTROL_TD_BAO(int FLAG);
 	int ZADAT_TIP_BAO(QString TIP);
 	int KONTROL_ANALOGOVYX_TD(int FLAG);
+	int VKLYUCHIT_REG_SP13(QString chanel);
+	int OTKLYUCHIT_REG_SP13();
 
 	int USTANOVIT_REZHIM_KPI(QString REZH);
 	int USTANOVIT_SKOROST_KPI(QString SK);

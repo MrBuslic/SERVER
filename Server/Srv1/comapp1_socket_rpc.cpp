@@ -234,6 +234,8 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["KONTROL_TD_BAO(int)"] = &Socket_RPC_SLOT_Object::KONTROL_TD_BAO;
 		operators_map["ZADAT_TIP_BAO(QString)"] = &Socket_RPC_SLOT_Object::ZADAT_TIP_BAO;
 		operators_map["KONTROL_ANALOGOVYX_TD(int)"] = &Socket_RPC_SLOT_Object::KONTROL_ANALOGOVYX_TD;
+		operators_map["VKLYUCHIT_REG_SP13(QString)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_REG_SP13;
+		operators_map["OTKLYUCHIT_REG_SP13()"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_REG_SP13;
 		operators_map["USTANOVIT_REZHIM_KPI(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_REZHIM_KPI;
 		operators_map["USTANOVIT_SKOROST_KPI(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_SKOROST_KPI;
 		operators_map["USTANOVIT_DLINA_KPI(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_DLINA_KPI;
@@ -4610,6 +4612,46 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int FLAG = _values.at(0).value<int>();
 			int res = app->KONTROL_ANALOGOVYX_TD(FLAG);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::VKLYUCHIT_REG_SP13(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString chanel = _values.at(0).value<QString>();
+			int res = app->VKLYUCHIT_REG_SP13(chanel);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::OTKLYUCHIT_REG_SP13(QVariantList& _values)
+	{
+		try
+		{
+			int res = app->OTKLYUCHIT_REG_SP13();
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
