@@ -343,6 +343,10 @@ void Mko_Monitor::timer_timeout()
 			emit checkAliveSignal();
 		}
 
+		QVariantList tm_list = pTMS_Listener->getTmList();
+		if (!tm_list.isEmpty())
+			emit tmChanged(tm_list);
+
 		if(!tmp_list.isEmpty())
 		{
 			tmp_list.push_back(QVariant(QVariantList() << static_cast<int>(ClientMessage::msgDebugLogging) << ("===================================================== "+timeStamp())  ));
