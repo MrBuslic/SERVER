@@ -1500,8 +1500,10 @@ void OLSModuleDevice::start_frames(int _frame_count)
 	unsigned int device_slot;
 	viGetAttribute(handler, VI_ATTR_SLOT, &device_slot);
 	m_send_interrupts[device_slot & 0xFFF] = 0;
+	
 	int stat = unols_mStart(handler, 2);
 	throw_error(stat);
+	SSignalClass::Instance().toProtocol(QString("Запущен ОЛС %1").arg(device_slot & 0xFFF));
 }
 
 void OLSModuleDevice::stop_frames()

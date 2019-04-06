@@ -208,7 +208,7 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 			SSignalClass::Instance().toProtocol("Начало цикла выдачи");
 			for (int i = 0; i < ols_to_write; i++)
 			{
-				SSignalClass::Instance().toProtocol(QString("Запущен ОЛС %1").arg(i));
+				
 				int current_frames = (i == (ols_to_write - 1) ? (all_frames - i*FRAMES_BY_OLS) : FRAMES_BY_OLS);
 				if (shpk_frames_count)
 					dev_map_shpk[i]->start_frames(current_frames);
