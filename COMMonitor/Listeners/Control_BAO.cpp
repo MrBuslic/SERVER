@@ -119,10 +119,7 @@ void BAO_Listener::read_work_bao()
 		work_bao = QCoreApplication::applicationDirPath() + "/work_BAO_4OO.ini";
 	}
 	QSettings list_work_bao(work_bao, QSettings::IniFormat);
-	if (warm_BAO)
-		list_work_bao.beginGroup("warm");
-	else
-		list_work_bao.beginGroup("cold");
+	list_work_bao.beginGroup("BAO");
 	SZK = list_work_bao.value("SZK").toInt();
 	pService->SetBAOData("SZK", SZK);
 	open_SZK = list_work_bao.value("open_SZK").toBool();
@@ -136,6 +133,12 @@ void BAO_Listener::read_work_bao()
 	pService->SetBAOData("OF_UPK", OF_UPK);
 	USD_SHPK = list_work_bao.value("USD_SHPK").toInt();
 	pService->SetBAOData("USD_SHPK", USD_SHPK);
+	list_work_bao.endGroup();
+//	QSettings list_work_bao(work_bao, QSettings::IniFormat);
+	if (warm_BAO)
+		list_work_bao.beginGroup("warm");
+	else
+		list_work_bao.beginGroup("cold");
 	t_SHPK = list_work_bao.value("t_SHPK").toInt();
 	pService->SetBAOData("t_SHPK", t_SHPK);
 	t_UPK = list_work_bao.value("t_UPK").toInt();
@@ -147,7 +150,7 @@ void BAO_Listener::setBAOFlags_control(bool flag, bool warm)
 {
 	flag_control_BAO = flag;
 	warm_BAO = warm;
-//	read_work_bao();
+	read_work_bao();
 }
 
 void BAO_Listener::set_type_BAO(bool bao_type)

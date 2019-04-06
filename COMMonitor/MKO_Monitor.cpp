@@ -343,6 +343,10 @@ void Mko_Monitor::timer_timeout()
 			emit checkAliveSignal();
 		}
 
+		QVariantList tm_list = pTMS_Listener->getTmList();
+		if (!tm_list.isEmpty())
+			emit tmChanged(tm_list);
+
 		if(!tmp_list.isEmpty())
 		{
 			tmp_list.push_back(QVariant(QVariantList() << static_cast<int>(ClientMessage::msgDebugLogging) << ("===================================================== "+timeStamp())  ));
@@ -523,14 +527,22 @@ void Mko_Monitor::onNewBAOData(QString name, int com_code)
 	}
 	
 	QSettings list_work_bao(work_bao, QSettings::IniFormat);
-//	list_work_bao.remove("");
-	if (warm_BAO)
-		list_work_bao.beginGroup("warm");
+	if ((name == "t_SHPK") || (name == "t_UPK"))
+	{
+		if (warm_BAO)
+			list_work_bao.beginGroup("warm");
+		else
+			list_work_bao.beginGroup("cold");
+	
+//	list_work_bao.setValue(name, com_code);
+//	list_work_bao.endGroup();
+	}
 	else
-		list_work_bao.beginGroup("cold");
+	{
+		list_work_bao.beginGroup("BAO");
+	}
 	list_work_bao.setValue(name, com_code);
 	list_work_bao.endGroup();
-
 	emit newBAOData(name, com_code);
 }
 

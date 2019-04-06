@@ -290,18 +290,21 @@ void TMS_Listener::Commit(const OMNI_msg::SPtr& mko_msg)
 
 	//file.write(QDateTime::currentDateTime().toString("hh:mm:ss dd.MM.yyyy ").toUtf8());
 
-	QVariantList tm_list;
+	QVariantList _tm_list;
 	for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
 	{
 		//file.write(QString("\t%1: ").arg((*itr)->getNum()).toUtf8());
 		(*itr)->updateTM(id, mko_msg->words);
 		//tm_list.push_back((*itr)->getAverageTM(&file));
-		tm_list.push_back((*itr)->getAverageTM(nullptr));
+		_tm_list.push_back((*itr)->getAverageTM(nullptr));
 	}
 	//file.write("\n");
 
 	//file.flush();
-	emit tmChanged(tm_list);
+	QMutexLocker lock(&tm_mutex);
+	tm_list = _tm_list;
+	//emit tmChanged(tm_list);
+
 }
 
 void addSensorGroup(QSettings& st, const QString& name, const QString& desc_name, int& i,

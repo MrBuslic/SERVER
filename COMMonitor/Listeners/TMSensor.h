@@ -4,6 +4,7 @@
 #include "BaseListener.h"
 #include <QStringList>
 #include <qfile.h>
+#include <qmutex.h>
 
 class SKUData
 {
@@ -125,6 +126,14 @@ public:
 	}
 	void Commit(const OMNI_msg::SPtr& mko_msg) override;
 	bool IsFinished() const override { return false;}
+	QVariantList getTmList(bool clear = true) 
+	{
+		QMutexLocker lock(&tm_mutex);
+		QVariantList tmp_list = tm_list;
+		if (clear)
+			tm_list.clear();
+		return tmp_list; 
+	}
 private:
 	SKUData sku_reserve;
 	SKUData sku_main;
@@ -135,6 +144,9 @@ private:
 	void createSKUData();
 	QList<PanelData*> panel_list;
 	QFile file;
+
+	QMutex tm_mutex;
+	QVariantList tm_list;
 signals:
 	void tmChanged(QVariantList tm_list);
 	void toProtocolList(QVariantList message_list);
