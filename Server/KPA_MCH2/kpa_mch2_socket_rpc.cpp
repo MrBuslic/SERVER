@@ -88,6 +88,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["OTKLYUCHIT_PK_MT()"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_PK_MT;
 		operators_map["USTANOVIT_REZHIMY_IMSS_PR(QVariantList)"] = &Socket_RPC_SLOT_Object::USTANOVIT_REZHIMY_IMSS_PR;
 		operators_map["USTANOVIT_REZHIMY_IMSS_OSB(QVariantList)"] = &Socket_RPC_SLOT_Object::USTANOVIT_REZHIMY_IMSS_OSB;
+		operators_map["USTANOVIT_REZHIM_SIMPLEKS_IMSS(QVariantList)"] = &Socket_RPC_SLOT_Object::USTANOVIT_REZHIM_SIMPLEKS_IMSS;
 		operators_map["OTKLYUCHIT_IMSS(QVariantList)"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_IMSS;
 		operators_map["OTKLYUCHIT_PEVM_PK_MT()"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_PEVM_PK_MT;
 		operators_map["USTANOVIT_REZHIM_KONTROLYA_IMSS(QVariantList)"] = &Socket_RPC_SLOT_Object::USTANOVIT_REZHIM_KONTROLYA_IMSS;
@@ -103,6 +104,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["VKLYUCHIT_OPORNYJ_SIGNAL_BPR(QVariantList)"] = &Socket_RPC_SLOT_Object::VKLYUCHIT_OPORNYJ_SIGNAL_BPR;
 		operators_map["POLUCHIT_DANNYE_PI8(QString, QString, int)"] = &Socket_RPC_SLOT_Object::POLUCHIT_DANNYE_PI8;
 		operators_map["OSTANOVIT_PRIYOM_DANNYX_PI8()"] = &Socket_RPC_SLOT_Object::OSTANOVIT_PRIYOM_DANNYX_PI8;
+		operators_map["SBROSIT_BUFER_DANNYX_PI8()"] = &Socket_RPC_SLOT_Object::SBROSIT_BUFER_DANNYX_PI8;
 		operators_map["USTANOVIT_CHASTOTU_BPR(int)"] = &Socket_RPC_SLOT_Object::USTANOVIT_CHASTOTU_BPR;
 		operators_map["PODKLYUCHIT_IKNS()"] = &Socket_RPC_SLOT_Object::PODKLYUCHIT_IKNS;
 		operators_map["OTKLYUCHIT_IKNS()"] = &Socket_RPC_SLOT_Object::OTKLYUCHIT_IKNS;
@@ -824,6 +826,27 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
+	QVariant Socket_RPC_SLOT_Object::USTANOVIT_REZHIM_SIMPLEKS_IMSS(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QVariantList NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1 = _values.at(0).value<QVariantList>();
+			int res = app->USTANOVIT_REZHIM_SIMPLEKS_IMSS(NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
 	QVariant Socket_RPC_SLOT_Object::OTKLYUCHIT_IMSS(QVariantList& _values)
 	{
 		try
@@ -1126,6 +1149,25 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		try
 		{
 			int res = app->OSTANOVIT_PRIYOM_DANNYX_PI8();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant Socket_RPC_SLOT_Object::SBROSIT_BUFER_DANNYX_PI8(QVariantList& _values)
+	{
+		try
+		{
+			int res = app->SBROSIT_BUFER_DANNYX_PI8();
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

@@ -53,6 +53,7 @@ void Pkmt::createCommandList()
 	command_list_.insert("Начать комплексную проверку", PkmtCommand(0, "Начать комплексную проверку", 0x03, QVariantList()));
 	command_list_.insert("Остановить комплексную проверку", PkmtCommand(0, "Остановить комплексную проверку", 0x04, QVariantList()));
 	command_list_.insert("Получить данные ПИ8", PkmtCommand(0, "Получить данные ПИ8", 0x05, QVariantList()));
+	command_list_.insert("Сброс буфера ПИ8", PkmtCommand(0, "Сброс буфера ПИ8", 0x0F, QVariantList()));
 	command_list_.insert("Передать информацию о состоянии МЧ ПК-МТ", PkmtCommand(0, "Передать информацию о состоянии МЧ ПК-МТ", 0x06, QVariantList()));
 	command_list_.insert("Установить длину теста", PkmtCommand(0, "Установить длину теста", 0x07, QVariantList()));
 	command_list_.insert("Установить параметры ИДЦК", PkmtCommand(0, "Установить параметры ИДЦК", 0x08, QVariantList()));
@@ -105,6 +106,10 @@ void Pkmt::createParameterLists()
 	struct_shps_prm_.insert("Непериодическая", 0x10);
 	key_shps_prm_.insert("Основной", 0x00);
 	key_shps_prm_.insert("Резервный", 0x01);
+	key_simplex_mode_.insert("Основной-ключ-одночастотный", 0x01);
+	key_simplex_mode_.insert("Основной-ключ-многочастотный", 0x03);
+	key_simplex_mode_.insert("Резервный-ключ-одночастотный", 0x05);
+	key_simplex_mode_.insert("Резервный-ключ-многочастотный", 0x07);
 
 	channel_type_.insert("ППА ПРД 1", 0x01);
 	channel_type_.insert("ППА ПРД 2", 0x02);
@@ -215,6 +220,7 @@ QByteArray Pkmt::makeDataBlock(QString name, const QVariantList &parameters)
 		break;
 	case 0x05:
 	case 0x0D:
+	case 0x0F:
 	case 0x06: break;
 	default: throw std::exception("Неверный код команды ПК-МТ");
 		break;
@@ -225,6 +231,8 @@ QByteArray Pkmt::makeDataBlock(QString name, const QVariantList &parameters)
 
 void Pkmt::addImssConf(QDataStream &stream, const QVariantList &parameters)
 {
+	quint8 PPRCH_line_byte;
+	QVariantList PPRCH_line_list;
 	quint8 mode = parameters[0].toUInt();
 	stream << quint8(parameters[1].toUInt()) << quint8(parameters[0].toUInt());
 
@@ -247,8 +255,36 @@ void Pkmt::addImssConf(QDataStream &stream, const QVariantList &parameters)
 		stream << quint8(0x00) << quint8(0x00) << quint8(0x00);
 		break;
 
-	case 2:
-	case 3:	stream << quint64(0x0);
+	case 2: stream << quint64(0x0);
+		break;
+	case 3:	stream << quint8(parameters[2].toUInt()) << quint8(key_simplex_mode_.value(parameters[3].toString()));
+			PPRCH_line_byte = 0x0;
+			PPRCH_line_list = parameters[4].toList();
+			for (int i = 0; i < PPRCH_line_list.size(); i++)
+			{
+				switch (PPRCH_line_list[i].toInt())
+				{
+				case 1: PPRCH_line_byte |= 0x1;
+					break;
+				case 2: PPRCH_line_byte |= 0x2;
+					break;
+				case 3: PPRCH_line_byte |= 0x4;
+					break;
+				case 4: PPRCH_line_byte |= 0x8;
+					break;
+				case 5: PPRCH_line_byte |= 0x10;
+					break;
+				case 6: PPRCH_line_byte |= 0x20;
+					break;
+				case 7: PPRCH_line_byte |= 0x40;
+					break;
+				case 8: PPRCH_line_byte |= 0x80;
+					break;
+				default: PPRCH_line_byte |= 0x0;
+					break;
+				}
+			}
+			stream << PPRCH_line_byte << qint32(0x0) << qint8(0x0);
 		break;
 	default: throw std::exception("Неверный код режима работы ИМСС");
 		break;

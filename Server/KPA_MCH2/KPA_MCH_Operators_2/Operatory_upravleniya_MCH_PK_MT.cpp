@@ -216,6 +216,62 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1
 	return res;
 }
 
+int MApplication::USTANOVIT_REZHIM_SIMPLEKS_IMSS(QVariantList NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1)
+{
+	if (checkKsusRackConnection(pkmt_))
+		return LOGIC_ERROR;
+
+	QVariantList arg = NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1;
+
+	if (arg.size() > 3)
+	{
+		toProtocol("Максимальное кол-во настраиваемых ИМСС - 3");
+		return ARGUMENT_ERROR;
+	}
+	for (int i = 0; i < arg.size(); i++)
+	{
+		QVariantList imss = arg[i].toList();
+		if (imss.size() != 4)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое количество аргументов, должно быть 4").arg(i + 1));
+			return ARGUMENT_ERROR;
+		}
+		if (imss[0].toUInt() < 1 || imss[0].toUInt() > 3)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер ИМСС").arg(i + 1));
+			return ARGUMENT_ERROR;
+		}
+		if (imss[1].toUInt() < 1 || imss[1].toUInt() > 46)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Номер линейки, допустимые значения 1-46").arg(i + 1));
+			return ARGUMENT_ERROR;
+		}
+		if (!pkmt_.get_key_simplex_mode().contains(imss[2].toString()))
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Ключ").arg(i + 1));
+			return ARGUMENT_ERROR;
+		}
+		if (imss[3].toList().size() > 8)
+		{
+			toProtocol(QString("%1 настраиваемый ИМСС: недопустимое значение аргумента Полоса ППРЧ, допустимые значения от 1 до 8, не более 8").arg(i + 1));
+			return ARGUMENT_ERROR;
+		}
+	}
+
+	int res;
+	for (int i = 0; i<arg.size(); i++)
+	{
+		QVariantList list;
+		list.insert(0, 0x03);
+		list.append(arg[i].toList());
+		//arg[i] = list;
+		res = pkmt_.sendCommand("Загрузить режимы ИМСС", list);
+		if (res)
+			break;
+	}
+	return res;
+}
+
 int MApplication::OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1)
 {
 	if (checkKsusRackConnection(pkmt_))
@@ -758,6 +814,13 @@ int MApplication::OSTANOVIT_PRIYOM_DANNYX_PI8()
 	int res = 0;
 	pkmt_.stopPTimer();
 	return res;
+}
+
+int MApplication::SBROSIT_BUFER_DANNYX_PI8()
+{
+	if (checkKsusRackConnection(pkmt_))
+		return LOGIC_ERROR;
+	return pkmt_.sendCommand("Сброс буфера ПИ8");
 }
 
 int MApplication::OTKLYUCHIT_PEVM_PK_MT()
