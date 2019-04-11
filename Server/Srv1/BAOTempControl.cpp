@@ -144,6 +144,9 @@ bool BAOTempControlThread::vkl_sku()
 			return false;
 		SKU = 1;
 		sleep(25);
+		if (SUCCESS != parent->write_ab(17, 2, QVariantList() << 0x8400))
+			return false;
+
 		if (SUCCESS != parent->read_ab(17, 1, 31, res))
 			return false;
 		return check_sku();
@@ -153,6 +156,9 @@ bool BAOTempControlThread::vkl_sku()
 			return false;
 		SKU = 2;
 		sleep(25);
+		if (SUCCESS != parent->write_ab(17, 2, QVariantList() << 0x8400))
+			return false;
+
 		if (SUCCESS != parent->read_ab(17, 1, 31, res))
 			return false;
 		return check_sku();

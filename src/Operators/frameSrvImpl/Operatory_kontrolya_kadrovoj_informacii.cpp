@@ -2230,20 +2230,21 @@ int MApplication::PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, 
 
 bool readGMatrix(const QString& fname, QByteArray& g_ba, QString& err)
 {
+	QString tmp_g_name = fname;
 	err.clear();
 	if(fname.isEmpty())
 	{
 		err = "Контроль без учета \"гасящего\" кадра: имя файла не задано";
 		return false;
 	}
-	if(!FrameConverter::checkDirPath(fname))
+	if(!FrameConverter::checkDirPath(tmp_g_name))
 	{
 		err = QString("Ошибка при чтении файла с кадром \"Гасящего\": директория  %1" 
-							"не существует\nРасчет будет без кадра \"гасящего\".").arg(fname);
+							"не существует\nРасчет будет без кадра \"гасящего\".").arg(tmp_g_name);
 		return false;
 	}
 
-	QFile g_file(fname);
+	QFile g_file(tmp_g_name);
 	if (!g_file.open(QIODevice::ReadOnly))
 		return false;
 
@@ -2379,13 +2380,6 @@ int MApplication::KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON)
 		return LOGIC_ERROR;
 	}
 	QString q10_path = getPathForQ10Files(IMYA_DIR);
-
-	if (!ETALON.contains(QRegExp("^\\w\\:.*")))
-		ETALON = QCoreApplication::applicationDirPath() + ((ETALON.at(0) != '/') ? "/" : "") + ETALON;
-
-	if (!IMYA_DIR.contains(QRegExp("^\\w\\:.*")))
-		IMYA_DIR = QCoreApplication::applicationDirPath() + ((IMYA_DIR.at(0) != '/') ? "/" : "") + IMYA_DIR;
-
 
 	QString r_dir = IMYA_DIR + "/" +"g_data";
 	QDir out_dir(r_dir);

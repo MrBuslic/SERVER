@@ -372,6 +372,7 @@ int MApplication::ZAMENA_VM_MKO(QString IMYA)
 
 int MApplication::ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO)
 {
+	QMutexLocker locker(&mko_mutex);
 	bool res;
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 	res = tmp_handler.wait_for_messages(PADR, SKOLKO, KOD);
