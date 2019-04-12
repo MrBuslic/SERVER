@@ -106,10 +106,10 @@ void Pkmt::createParameterLists()
 	struct_shps_prm_.insert("Непериодическая", 0x10);
 	key_shps_prm_.insert("Основной", 0x00);
 	key_shps_prm_.insert("Резервный", 0x01);
-	key_simplex_mode_.insert("Основной-ключ-одночастотный", 0x01);
-	key_simplex_mode_.insert("Основной-ключ-многочастотный", 0x03);
-	key_simplex_mode_.insert("Резервный-ключ-одночастотный", 0x05);
-	key_simplex_mode_.insert("Резервный-ключ-многочастотный", 0x07);
+	key_simplex_mode_.insert("ОО", 0x01);
+	key_simplex_mode_.insert("ОМ", 0x03);
+	key_simplex_mode_.insert("РО", 0x05);
+	key_simplex_mode_.insert("РМ", 0x07);
 
 	channel_type_.insert("ППА ПРД 1", 0x01);
 	channel_type_.insert("ППА ПРД 2", 0x02);
@@ -255,36 +255,37 @@ void Pkmt::addImssConf(QDataStream &stream, const QVariantList &parameters)
 		stream << quint8(0x00) << quint8(0x00) << quint8(0x00);
 		break;
 
-	case 2: stream << quint64(0x0);
+	case 2:
+	case 3: stream << quint64(0x0);
 		break;
-	case 3:	stream << quint8(parameters[2].toUInt()) << quint8(key_simplex_mode_.value(parameters[3].toString()));
-			PPRCH_line_byte = 0x0;
-			PPRCH_line_list = parameters[4].toList();
-			for (int i = 0; i < PPRCH_line_list.size(); i++)
+	case 4:	stream << quint8(parameters[2].toUInt()) << quint8(key_simplex_mode_.value(parameters[3].toString()));
+		PPRCH_line_byte = 0x0;
+		PPRCH_line_list = parameters[4].toList();
+		for (int i = 0; i < PPRCH_line_list.size(); i++)
+		{
+			switch (PPRCH_line_list[i].toInt())
 			{
-				switch (PPRCH_line_list[i].toInt())
-				{
-				case 1: PPRCH_line_byte |= 0x1;
-					break;
-				case 2: PPRCH_line_byte |= 0x2;
-					break;
-				case 3: PPRCH_line_byte |= 0x4;
-					break;
-				case 4: PPRCH_line_byte |= 0x8;
-					break;
-				case 5: PPRCH_line_byte |= 0x10;
-					break;
-				case 6: PPRCH_line_byte |= 0x20;
-					break;
-				case 7: PPRCH_line_byte |= 0x40;
-					break;
-				case 8: PPRCH_line_byte |= 0x80;
-					break;
-				default: PPRCH_line_byte |= 0x0;
-					break;
-				}
+			case 1: PPRCH_line_byte |= 0x1;
+				break;
+			case 2: PPRCH_line_byte |= 0x2;
+				break;
+			case 3: PPRCH_line_byte |= 0x4;
+				break;
+			case 4: PPRCH_line_byte |= 0x8;
+				break;
+			case 5: PPRCH_line_byte |= 0x10;
+				break;
+			case 6: PPRCH_line_byte |= 0x20;
+				break;
+			case 7: PPRCH_line_byte |= 0x40;
+				break;
+			case 8: PPRCH_line_byte |= 0x80;
+				break;
+			default: PPRCH_line_byte |= 0x0;
+				break;
 			}
-			stream << PPRCH_line_byte << qint32(0x0) << qint8(0x0);
+		}
+		stream << PPRCH_line_byte << qint32(0x0) << qint8(0x0);
 		break;
 	default: throw std::exception("Неверный код режима работы ИМСС");
 		break;

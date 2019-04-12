@@ -216,7 +216,7 @@ int MApplication::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1
 	return res;
 }
 
-int MApplication::USTANOVIT_REZHIM_SIMPLEKS_IMSS(QVariantList NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1)
+int MApplication::USTANOVIT_REZHIMY_IMSS_SIMPLEKS(QVariantList NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1)
 {
 	if (checkKsusRackConnection(pkmt_))
 		return LOGIC_ERROR;
@@ -262,7 +262,7 @@ int MApplication::USTANOVIT_REZHIM_SIMPLEKS_IMSS(QVariantList NOMER_IMSS1_NOMER_
 	for (int i = 0; i<arg.size(); i++)
 	{
 		QVariantList list;
-		list.insert(0, 0x03);
+		list.insert(0, 0x04);
 		list.append(arg[i].toList());
 		//arg[i] = list;
 		res = pkmt_.sendCommand("Загрузить режимы ИМСС", list);
