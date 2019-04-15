@@ -140,7 +140,7 @@ bool MBK07Appl::set_lit(double n)
 
 		Sleep(500);
 
-		if (!_ag_sock.waitForReadyRead(3000))
+		if (!_ag_sock.waitForReadyRead(3000) || !_ag_sock.bytesAvailable())
 			throw std::exception(QString("Ответ на команду запроса частоты не получен за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
 
 		double _freq = QString(_ag_sock.readAll()).toDouble();
@@ -206,7 +206,7 @@ void MBK07Appl::SendPacket (int DataLen, int UseTimer)
 	//if (!_sock.waitForBytesWritten(2000))
 	//	throw std::exception(QString("Команда не была отправлена за указанный промежуток времени (%1 мс)").arg(2000).toLocal8Bit().data());
 	//delete[] sockbuf;
-	if (!_sock.waitForReadyRead(UseTimer))
+	if (!_sock.waitForReadyRead(UseTimer) || !_sock.bytesAvailable())
 		throw std::exception(QString("Ответ на команду не получен за указанный промежуток времени (%1 мс)").arg(UseTimer).toLocal8Bit().data());
 
 
