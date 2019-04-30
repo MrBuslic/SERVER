@@ -196,7 +196,7 @@ double N9010AModuleDevice::pick_search()
 		throw N9010A_Err(QString("Ошибка передачи данных %1 %2").
 		arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	Sleep(500);
-	if(!rs_socket.waitForReadyRead(3000))
+	if(!rs_socket.waitForReadyRead(3000) || !rs_socket.bytesAvailable())
 		throw N9010A_Err(QString("Ошибка приема данных %1 %2").
 		arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
 	return QString(rs_socket.readAll()).toDouble();

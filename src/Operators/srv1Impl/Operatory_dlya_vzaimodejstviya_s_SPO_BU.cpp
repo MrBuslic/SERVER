@@ -53,6 +53,8 @@ int MApplication::form_vk(const QString& NOM_KOM, const QString& BV)
 
 int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int receive_words, QString KU_Mode, int wait_time)
 {
+	QMutexLocker locker(&mko_mutex);
+
 	if (KU_Mode == "ВЧ") 
 	{
 		int res = LOGIC_ERROR;
@@ -95,7 +97,6 @@ int MApplication::send_command(unsigned int KS, QList<unsigned int> IS, int rece
 	}
 	if (KU_Mode == "МКО") 
 	{
-		QMutexLocker locker(&mko_mutex);
 
 		auto& omni_bu = getModuleReference<OMNIBUSModuleBU>();
 		omni_bu.send_SK(KS, IS, receive_words, wait_time);

@@ -295,7 +295,7 @@ bool FrameTcpSender::execEasyByteCommand(int command, QByteArray body, bool with
 			/*if(!sendSocket->isOpen() && !connectToMKI())
 					return false;*/
 
-			if(!sendSocket->waitForReadyRead(5000))
+			if(!sendSocket->waitForReadyRead(5000) || !sendSocket->bytesAvailable())
 			{
 				if(with_show_err)
 					toProtocol(QString("Ошибка: отсутствие КРП %1").arg(sendSocket->errorString()));
@@ -714,7 +714,7 @@ void FrameTcpReceiver::readData(QTcpSocket* tcp_socket)
 			do
 			{
 				bool first = receive_inf.isEmpty();
-				if(!tcp_socket->waitForReadyRead(3000))
+				if(!tcp_socket->waitForReadyRead(3000) || !tcp_socket->bytesAvailable())
 					return ;//emit toProtocol(QString("Отладочная информация: истекло время ожидания команды. "\
 											"Ошибка при работе с портом %1 : %2").arg(port).arg(tcp_socket->errorString()));
 
