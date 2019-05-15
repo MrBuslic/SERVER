@@ -54,7 +54,7 @@ bool MBK07Appl::connect_gen()
 		if (_ag_sock.state() == QAbstractSocket::ConnectedState)
 			_ag_sock.disconnect();
 		QSettings tmp_settings("Cometa", "СПО МКПА МЦА");
-		_ag_sock.connectToHost(tmp_settings.value("IP_gen", "192.168.1.224").toString(), 5025/*Порт для команд формата SCPI. Указан в документации.*/);
+		_ag_sock.connectToHost(tmp_settings.value("IP_gen", "192.168.1.224").toString(), tmp_settings.value("PORT_gen", 5025).toInt()/*Порт для команд формата SCPI. Указан в документации.*/);
 		if (!_ag_sock.waitForConnected(5000))
 			throw std::exception(QString("Соединение с генератором не было установлено за указанный промежуток времени (%1 мс)").arg(5000).toLocal8Bit().data());
 		Sleep(200);
@@ -80,7 +80,7 @@ bool MBK07Appl::connect_kpa()
 		QSettings tmp_settings("Cometa", "СПО МКПА МЦА");
 		if (_sock.state() == QAbstractSocket::ConnectedState)
 			_sock.disconnect();
-		_sock.connectToHost(tmp_settings.value("IP_rm", "192.168.0.100").toString(), 10001/*Порт указан в документации.*/);
+		_sock.connectToHost(tmp_settings.value("IP_rm", "192.168.0.100").toString(), tmp_settings.value("PORT_rm", 10001).toInt()/*Порт указан в документации.*/);
 		if (!_sock.waitForConnected(3000))
 			throw std::exception(QString("Соединение со стойкой РМ МБК07 не было установлено за указанный промежуток времени (%1 мс)").arg(3000).toLocal8Bit().data());
 

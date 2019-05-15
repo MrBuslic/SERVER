@@ -780,7 +780,7 @@ void OLSModuleDevice::bkoi_init(int rezh)
 	unsigned int device_slot;
 	viGetAttribute(handler, VI_ATTR_SLOT, &device_slot);
 
-	SRPCSignalClass::Instance().toLog(QString("install_handler_m ols%1").arg(device_slot));
+	SRPCSignalClass::Instance().toLog(QString("install_handler_m ols%1").arg(device_slot & 0xFFF));
 	stat = unols_mConfig_handlerKF(handler, &myOLSCallback_m, 0xF);
 	throw_error(stat, "Config_handler");
 }

@@ -82,6 +82,7 @@ void BKOIOLSModule::set_upk_mode(int _rezh)
 {
 	for (DEV_MAP::iterator itr = dev_map_upk.begin(); itr != dev_map_upk.end(); ++itr)
 	{
+		(*itr)->reset_ols();
 		(*itr)->bkoi_init(_rezh);
 	}
 }
@@ -220,7 +221,12 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 				{
 					Sleep(100);
 					QCoreApplication::processEvents();
-					if (OLSModuleDevice::m_sent || (work == false))
+					if (OLSModuleDevice::m_sent)
+					{
+						Sleep(3000);
+						break;
+					}
+					if (work == false)
 						break;
 				}
 				if (j >= (current_frames * 4 * 11))

@@ -94,6 +94,11 @@ public:
 	bool is_ab_on();
 	int Sost_imit_ukp();
 	void set_time_ignore();
+
+	const QDateTime& get_last_inf_time()
+	{
+		return last_inf_time;
+	}
 private:
 	///Указатель на OMNIBUS
 	OMNIBUSModuleDevice* omni_handler;
@@ -133,9 +138,11 @@ private:
 	int korrMCA_KS;
 	int mci_KS;
 	int upr_KS;
+	int last_inf_KS;
 
 	bool time_ignore;
 
+	QDateTime last_inf_time;
 signals:
 	void bku_timer_start();
 	void bku_timer_stop();

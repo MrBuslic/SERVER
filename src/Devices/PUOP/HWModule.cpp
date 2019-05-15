@@ -80,7 +80,7 @@ void SCPIObject::queryCommandSlot(QString command, QString* result, bool* flag, 
 			throw std::exception(QString("Ошибка передачи данных %1 %2").\
 				arg(scpi_socket.error()).arg(scpi_socket.errorString()).toLocal8Bit());
 		//Sleep(200);
-		if (!scpi_socket.waitForReadyRead(3000))
+		if (!scpi_socket.waitForReadyRead(3000) || !scpi_socket.bytesAvailable())
 			throw std::exception(QString("Ошибка приема данных %1 %2").\
 				arg(scpi_socket.error()).arg(scpi_socket.errorString()).toLocal8Bit());
 		QString tmp_ret_str = scpi_socket.readAll();

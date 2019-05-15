@@ -35,6 +35,7 @@ UKP_Imitator::UKP_Imitator() : QThread(), ab_on(false), stop_BV(INT_MAX), start_
 	korrMCA_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, KORRMCA_SUBADR, KORRMCA_SIZE, false);
 	mci_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, MCI_SUBADR, MCI_SIZE, false);
 	upr_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, UPR_SUBADR, UPR_SIZE, false);
+	last_inf_KS = OMNIBUS_INTERFACE::FormCmdWord(UKP_ADDRESS, INF_SUBADR, 28, true);
 
 
 
@@ -331,8 +332,7 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 	}
 	old_BV = cur_BV;
 	cur_UTC = UTC;
-	if (cur_BV < start_BV)
-		return;
+
 	if (cur_BV > stop_BV)
 	{
 		if (ab_on)
@@ -342,10 +342,10 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			if (ab != NULL)
 			{
 				SRPCSignalClass::Instance().toLog("ukp_imitator ab kill");
-				omni_handler->removeAbonent(CHANNEL_1, 27, true);
+				ab->set_state(false);
 			}
 			ab_on = false;
-			
+
 			std::shared_ptr<RPC_monitor_SLOT_Object> monitor = std::static_pointer_cast<RPC_monitor_SLOT_Object, RPC_SLOT_Object>(monitor_slot);
 			monitor->clear_awaited_ks(time_KS);
 			monitor->clear_awaited_ks(nav_KS);
@@ -353,11 +353,18 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			monitor->clear_awaited_ks(korrMCA_KS);
 			monitor->clear_awaited_ks(mci_KS);
 			monitor->clear_awaited_ks(upr_KS);
-		}
-		SRPCSignalClass::Instance().toLog("bku_timer_stop");
-		emit bku_timer_stop();
+			monitor->clear_awaited_ks(last_inf_KS);
 
+			SRPCSignalClass::Instance().toLog("bku_timer_stop");
+			emit bku_timer_stop();
+
+		}
+		return;
 	}
+
+
+	if (cur_BV < start_BV)
+		return;
 	else
 	{
 		if (!ab_on)
@@ -369,6 +376,8 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 				SRPCSignalClass::Instance().toLog("ukp_imitator ab create");
 				ab = omni_handler->addAbonent(CHANNEL_1, 27, true);
 			}
+			else
+				ab->set_state(true);
 			ab_on = true;
 	
 			std::shared_ptr<RPC_monitor_SLOT_Object> monitor = std::static_pointer_cast<RPC_monitor_SLOT_Object, RPC_SLOT_Object>(monitor_slot);
@@ -378,6 +387,7 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			monitor->set_awaited_ks(korrMCA_KS);
 			monitor->set_awaited_ks(mci_KS);
 			monitor->set_awaited_ks(upr_KS);
+			monitor->set_awaited_ks(last_inf_KS);
 		}
 		SRPCSignalClass::Instance().toLog("bku_timer_start");
 		emit bku_timer_start();
@@ -417,6 +427,11 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 			{
 				ab->reset_list(INF_SUBADR);
 			}
+		}
+
+		if (_KS == last_inf_KS)
+		{
+			last_inf_time = QDateTime::currentDateTime();
 		}
 	}
 }

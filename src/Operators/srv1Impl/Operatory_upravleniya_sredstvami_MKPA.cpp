@@ -444,8 +444,33 @@ int MApplication::MKPA_AB(int ADR, int NOM)//+
 int MApplication::MKPA_UDAL_AB(int ADR, int NOM)//+
 {
 	OMNIBUSModuleDevice* tmp_handler = (*getModuleReference<OMNIBUSModule>());
-
+	
 	OMNI_Abonent* ab = tmp_handler->getAbonent(CHANNELS(NOM), ADR);
+
+	if (ukp_imitator->is_ab_on())
+	{
+		int i = 0;
+		for (;i<5;i++)
+		{
+			int msecs = ukp_imitator->get_last_inf_time().msecsTo(QDateTime::currentDateTime());
+
+			if (msecs < 600)
+				break;
+			if (msecs > 1000)
+			{
+				Sleep(100);
+				QApplication::processEvents();
+			}
+			else
+			{
+				Sleep(1000 - msecs + 100);
+				QApplication::processEvents();
+			}
+		}
+		if (i == 5)
+			LOG_AND_RETURN("Пять попыток попасть между чтениями ЦБК провалились. Отключите имитацию УКП перед удалением абонента.", LOGIC_ERROR);
+	}
+
 	if (ab != NULL)
 		ab->set_state(false);
 
