@@ -217,7 +217,7 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 					dev_map_upk[i]->start_frames(current_frames);
 				OLSModuleDevice::m_sent = false;
 				int j = 0;
-				for (; j <= (current_frames * 4 * 11); j++)
+				for (; j <= (current_frames * 50); j++)
 				{
 					Sleep(100);
 					QCoreApplication::processEvents();
@@ -229,7 +229,7 @@ void BKOIOLSModule::BKOI_Frame_Thread::run()
 					if (work == false)
 						break;
 				}
-				if (j >= (current_frames * 4 * 11))
+				if (j >= (current_frames * 50))
 				{
 					SSignalClass::Instance().toProtocol("Время ожидания события выдачи кадров имитации БКОИ превышено. Прерывание выдачи.");
 					if (shpk_frames_count)
