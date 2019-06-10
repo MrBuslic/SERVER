@@ -90,11 +90,11 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	QString ip_str = m_config.GetString("comapp2_server_ip", "");
 	int slot_port = m_config.GetInt("comapp2_server_slot_port", 20003);
 	int signal_port = m_config.GetInt("comapp2_server_signal_port", 20004);
-	Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Server_Thread;
+	comapp2_Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new comapp2_Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
-	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	comapp2_Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new comapp2_Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
 	rpc_signal_srv->start();
