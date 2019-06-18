@@ -140,44 +140,44 @@ MApplication::MApplication(QObject *parent)
 	////////////////////////////////////////////////////////////////////////////////
 	////std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
 	//std::wstring breakpad_command(L"crash_service.exe");
-	SRPCSignalClass::Instance().toLog("before crash start");
-	QProcess::startDetached("crash_service.exe");
-	SRPCSignalClass::Instance().toLog("after crash start");
+	//SRPCSignalClass::Instance().toLog("before crash start");
+	//QProcess::startDetached("crash_service.exe");
+	//SRPCSignalClass::Instance().toLog("after crash start");
 
 
-	//if (!CreateProcessW(NULL, const_cast<LPWSTR>(breakpad_command.c_str()), NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, NULL, &siStartupInfo, &piProcessInfo))
+	////if (!CreateProcessW(NULL, const_cast<LPWSTR>(breakpad_command.c_str()), NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, NULL, &siStartupInfo, &piProcessInfo))
+	////{
+	////	//lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to start breakpad service";
+	////}
+
+	//static int kCustomInfoCount = 2;
+	//static CustomInfoEntry kCustomInfoEntries[] =  {
+	//													CustomInfoEntry(L"prod", L"comapp1.exe"),
+	//													CustomInfoEntry(L"full_name", QString("%1/comapp1.exe").arg(QApplication::applicationDirPath()).toStdWString().c_str()),
+	//													CustomInfoEntry(L"ver", L"1.0"),
+	//												};
+
+	//CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
+	//
+	//CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad", MiniDumpNormal, &custom_info);
+
+	//ExceptionHandler* g_handler = nullptr;
+	//int i = 0;
+	//for (; i<5; i++)
 	//{
-	//	//lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to start breakpad service";
+	//	if (crash_generation_client->Register())
+	//	{
+	//		SRPCSignalClass::Instance().toLog("crash connected");
+	//		// Registration with the crash generation server succeeded.
+	//		// Out-of-process dump generation is guaranteed.
+	//		g_handler = new ExceptionHandler(L"", nullptr, nullptr, NULL, ExceptionHandler::HANDLER_ALL, crash_generation_client);
+	//		//g_handler->set_handle_debug_exceptions(true);
+	//		break;
+	//	}
+	//	int tmp = GetLastError();
+	//	SRPCSignalClass::Instance().toLog(QString("crash connect failed %1").arg(tmp));
+	//	Sleep(500);
 	//}
-
-	static int kCustomInfoCount = 2;
-	static CustomInfoEntry kCustomInfoEntries[] =  {
-														CustomInfoEntry(L"prod", L"comapp1.exe"),
-														CustomInfoEntry(L"full_name", QString("%1/comapp1.exe").arg(QApplication::applicationDirPath()).toStdWString().c_str()),
-														CustomInfoEntry(L"ver", L"1.0"),
-													};
-
-	CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
-	
-	CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad", MiniDumpNormal, &custom_info);
-
-	ExceptionHandler* g_handler = nullptr;
-	int i = 0;
-	for (; i<5; i++)
-	{
-		if (crash_generation_client->Register())
-		{
-			SRPCSignalClass::Instance().toLog("crash connected");
-			// Registration with the crash generation server succeeded.
-			// Out-of-process dump generation is guaranteed.
-			g_handler = new ExceptionHandler(L"", nullptr, nullptr, NULL, ExceptionHandler::HANDLER_ALL, crash_generation_client);
-			//g_handler->set_handle_debug_exceptions(true);
-			break;
-		}
-		int tmp = GetLastError();
-		SRPCSignalClass::Instance().toLog(QString("crash connect failed %1").arg(tmp));
-		Sleep(500);
-	}
 	/*
 	if (i==5)
 		lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to connect to breakpad";
@@ -213,11 +213,11 @@ MApplication::MApplication(QObject *parent)
 	QString ip_str = m_config.GetString("comapp1_server_ip", "");
 	int slot_port = m_config.GetInt("comapp1_server_slot_port", 20001);
 	int signal_port = m_config.GetInt("comapp1_server_signal_port", 20002);
-	Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Server_Thread;
+	comapp1_Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new comapp1_Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
-	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	comapp1_Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new comapp1_Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
 	rpc_signal_srv->start();
@@ -249,6 +249,8 @@ MApplication::MApplication(QObject *parent)
 		addModule<SHRModule>(false);
 		addModule<STUFFModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
+		//(**tmp_omni)->addController(CHANNEL_2);
+		//tmp_omni->ForceTPOAbonent(CHANNEL_2);
 		getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
 		tpo_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
@@ -266,14 +268,11 @@ MApplication::MApplication(QObject *parent)
 		addModule<KPRMModule>(false);
 		addModule<GSCHModule>(false);
 		
-		
 		connectToIbep();
 
 		BUP_E_9 = 0;
 		BUP_E_19 = 0;
 		BUP_E_20 = 0;
-
-
 
 	}
 	catch (std::exception& err)

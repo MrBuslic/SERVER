@@ -56,11 +56,11 @@ MonAppl::MonAppl(QObject *parent) : QObject(parent), client_answered(false),
 		int slot_port = sett.value("Slot_mon", 20007).toInt();
 		int signal_port = sett.value("Signal_mon", 20008).toInt();
 
-		Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Server_Thread;
+		monitor_Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new monitor_Socket_RPC_SLOT_Server_Thread;
 		rpc_slot_srv->set_app(this);
 		rpc_slot_srv->set_params(ip_str, slot_port);
 		rpc_slot_srv->start();
-		Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+		monitor_Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new monitor_Socket_RPC_SIGNAL_Thread;
 		rpc_signal_srv->set_app(this);
 		rpc_signal_srv->set_params(ip_str, signal_port);
 		rpc_signal_srv->start();
