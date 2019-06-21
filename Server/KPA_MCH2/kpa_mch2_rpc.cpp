@@ -481,6 +481,18 @@ int RPC_kpa_mch2_SLOT_Object::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS
 	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call finished USTANOVIT_REZHIMY_IMSS_OSB %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_kpa_mch2_SLOT_Object::USTANOVIT_REZHIM_SIMPLEKS_IMSS(QVariantList NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1);
+	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call USTANOVIT_REZHIM_SIMPLEKS_IMSS %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("USTANOVIT_REZHIM_SIMPLEKS_IMSS(QVariantList)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call finished USTANOVIT_REZHIM_SIMPLEKS_IMSS %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_kpa_mch2_SLOT_Object::OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1)
 {
 	if(!connected) return 1;
@@ -661,6 +673,17 @@ int RPC_kpa_mch2_SLOT_Object::OSTANOVIT_PRIYOM_DANNYX_PI8()
 	dynamic_call("OSTANOVIT_PRIYOM_DANNYX_PI8()", tmp_list);
 	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
 	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call finished OSTANOVIT_PRIYOM_DANNYX_PI8 %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_kpa_mch2_SLOT_Object::SBROSIT_BUFER_DANNYX_PI8()
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call SBROSIT_BUFER_DANNYX_PI8 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("SBROSIT_BUFER_DANNYX_PI8()", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call finished SBROSIT_BUFER_DANNYX_PI8 %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_kpa_mch2_SLOT_Object::USTANOVIT_CHASTOTU_BPR(int CHASTOTA_BPR)

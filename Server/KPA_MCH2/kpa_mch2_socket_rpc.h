@@ -115,6 +115,7 @@ public:
 	QVariant OTKLYUCHIT_PK_MT(QVariantList& _values);
 	QVariant USTANOVIT_REZHIMY_IMSS_PR(QVariantList& _values);
 	QVariant USTANOVIT_REZHIMY_IMSS_OSB(QVariantList& _values);
+	QVariant USTANOVIT_REZHIM_SIMPLEKS_IMSS(QVariantList& _values);
 	QVariant OTKLYUCHIT_IMSS(QVariantList& _values);
 	QVariant OTKLYUCHIT_PEVM_PK_MT(QVariantList& _values);
 	QVariant USTANOVIT_REZHIM_KONTROLYA_IMSS(QVariantList& _values);
@@ -130,6 +131,7 @@ public:
 	QVariant VKLYUCHIT_OPORNYJ_SIGNAL_BPR(QVariantList& _values);
 	QVariant POLUCHIT_DANNYE_PI8(QVariantList& _values);
 	QVariant OSTANOVIT_PRIYOM_DANNYX_PI8(QVariantList& _values);
+	QVariant SBROSIT_BUFER_DANNYX_PI8(QVariantList& _values);
 	QVariant USTANOVIT_CHASTOTU_BPR(QVariantList& _values);
 	QVariant PODKLYUCHIT_IKNS(QVariantList& _values);
 	QVariant OTKLYUCHIT_IKNS(QVariantList& _values);
