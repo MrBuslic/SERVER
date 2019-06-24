@@ -55,6 +55,7 @@ public:
 	const QMap<QString, quint8> get_clock_speed_shps() const { return clock_speed_shps_; }
 	const QMap<QString, quint8> get_struct_shps_prm() const { return struct_shps_prm_; }
 	const QMap<QString, quint8> get_key_shps_prm() const { return key_shps_prm_; }
+	const QMap<QString, quint8> get_key_simplex_mode() const { return key_simplex_mode_; }
 	const QByteArray get_PK_MT_state() const { return last_PKMT_state_; }
 	const QString get_last_text_message() const { return last_text_message_; }
 	const QByteArray get_last_PI8_data() const { return last_PI8_data_; }
@@ -141,6 +142,7 @@ private:
 	QMap<QString, quint8> clock_speed_shps_;
 	QMap<QString, quint8> struct_shps_prm_;
 	QMap<QString, quint8> key_shps_prm_;
+	QMap<QString, quint8> key_simplex_mode_;
 	QMap<QString, quint8> channel_type_;
 	QMap<QString, quint8> test_length_;
 	QMap<QString, quint8> sequence_type_;

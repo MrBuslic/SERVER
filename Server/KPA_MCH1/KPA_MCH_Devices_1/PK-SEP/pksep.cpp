@@ -141,8 +141,10 @@ void Pksep::ping()
 		{
 			if (watt_temp_list[1].size() > 2)
 			watt_temp_list[1].resize(2);
-				else if (watt_temp_list[1].size() < 2)
+				else if (watt_temp_list[1].size() <= 2)
 					watt_temp_list[1] = watt_temp_list[1].leftJustified(2, '0');
+					else
+						watt_temp_str = watt_temp_list[0] + ".00";
 			watt_temp_str = watt_temp_list[0] + "." + watt_temp_list[1];
 		}
 		else

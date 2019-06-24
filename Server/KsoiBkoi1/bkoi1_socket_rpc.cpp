@@ -1,23 +1,23 @@
 	#include "bkoi1_socket_rpc.h"
 
-int Socket_RPC_SLOT_Object::obj_num = 0;
-int Socket_RPC_SIGNAL_Object::obj_num = 0;
-int Socket_RPC_SIGNAL_Object::call_number = 0;
+int bkoi1_Socket_RPC_SLOT_Object::obj_num = 0;
+int bkoi1_Socket_RPC_SIGNAL_Object::obj_num = 0;
+int bkoi1_Socket_RPC_SIGNAL_Object::call_number = 0;
 
-	Socket_RPC_SIGNAL_Thread::Socket_RPC_SIGNAL_Thread() : QThread()
+	bkoi1_Socket_RPC_SIGNAL_Thread::bkoi1_Socket_RPC_SIGNAL_Thread() : QThread()
 	{
-		setObjectName("Socket_RPC_SIGNAL_Thread");
+		setObjectName("bkoi1_Socket_RPC_SIGNAL_Thread");
 	}
 
-	void Socket_RPC_SIGNAL_Thread::run()
+	void bkoi1_Socket_RPC_SIGNAL_Thread::run()
 	{
-		rpc_srv = new Socket_RPC_SIGNAL_Server(conn_ip, conn_port);
+		rpc_srv = new bkoi1_Socket_RPC_SIGNAL_Server(conn_ip, conn_port);
 		rpc_srv->set_app(app);
 		SRPCSignalClass::Instance().toLog("bkoi1 signal thread started");
 		exec();
 	}
 
-	Socket_RPC_SIGNAL_Server::Socket_RPC_SIGNAL_Server(QString _conn_ip, int _conn_port)
+	bkoi1_Socket_RPC_SIGNAL_Server::bkoi1_Socket_RPC_SIGNAL_Server(QString _conn_ip, int _conn_port)
 	{
 		rpc_server = new QTcpServer;
 		connect(rpc_server, SIGNAL(newConnection()), this, SLOT(tcp_slot()));
@@ -26,132 +26,132 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 
 	}
 
-	void Socket_RPC_SIGNAL_Server::tcp_slot()
+	void bkoi1_Socket_RPC_SIGNAL_Server::tcp_slot()
 	{
 		SRPCSignalClass::Instance().toLog("bkoi1 signal client connected");
-		std::shared_ptr<Socket_RPC_SIGNAL_Object> tmp_obj(new Socket_RPC_SIGNAL_Object);
+		std::shared_ptr<bkoi1_Socket_RPC_SIGNAL_Object> tmp_obj(new bkoi1_Socket_RPC_SIGNAL_Object);
 		tmp_obj->set_app(app);
 		tmp_obj->set_socket(rpc_server->nextPendingConnection());
 		rpc_objects << tmp_obj;
 	}
 
-	Socket_RPC_SLOT_Server_Thread::Socket_RPC_SLOT_Server_Thread() : QThread()
+	bkoi1_Socket_RPC_SLOT_Server_Thread::bkoi1_Socket_RPC_SLOT_Server_Thread() : QThread()
 	{
 		setObjectName("Socket_RPC_SLOT_Server_Thread");
 	}
 
-	Socket_RPC_SLOT_Server::Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port, MApplication* _app) : QTcpServer(), app(_app)
+	bkoi1_Socket_RPC_SLOT_Server::bkoi1_Socket_RPC_SLOT_Server(QString _conn_ip, int _conn_port, MApplication* _app) : QTcpServer(), app(_app)
 	{
 		listen(((_conn_ip == "") ? QHostAddress::Any : QHostAddress(_conn_ip)), _conn_port);
 		SRPCSignalClass::Instance().toLog(QString("slot server started listen ip %1 port %2").arg(_conn_ip).arg(_conn_port));
 	}
 
 
-	void Socket_RPC_SLOT_Server_Thread::run()
+	void bkoi1_Socket_RPC_SLOT_Server_Thread::run()
 	{
-		rpc_srv = new Socket_RPC_SLOT_Server(conn_ip, conn_port, app);
+		rpc_srv = new bkoi1_Socket_RPC_SLOT_Server(conn_ip, conn_port, app);
 		SRPCSignalClass::Instance().toLog("bkoi1 slot thread started");
 		exec();
 	}
 
-	void Socket_RPC_SLOT_Thread::run()
+	void bkoi1_Socket_RPC_SLOT_Thread::run()
 	{
-		rpc_obj = std::shared_ptr<Socket_RPC_SLOT_Object>(new Socket_RPC_SLOT_Object(app, socketDescriptor));
+		rpc_obj = std::shared_ptr<bkoi1_Socket_RPC_SLOT_Object>(new bkoi1_Socket_RPC_SLOT_Object(app, socketDescriptor));
 		exec();
 	}
 
-	Socket_RPC_SLOT_Thread::Socket_RPC_SLOT_Thread(MApplication* _app, int _socketDescriptor) : app(_app), socketDescriptor(_socketDescriptor)
+	bkoi1_Socket_RPC_SLOT_Thread::bkoi1_Socket_RPC_SLOT_Thread(MApplication* _app, int _socketDescriptor) : app(_app), socketDescriptor(_socketDescriptor)
 	{}
 
-	void Socket_RPC_SLOT_Server::incomingConnection(qintptr socketDescriptor)
+	void bkoi1_Socket_RPC_SLOT_Server::incomingConnection(qintptr socketDescriptor)
 	{
 		SRPCSignalClass::Instance().toLog("bkoi1 slot client connected");
-		std::shared_ptr<Socket_RPC_SLOT_Thread> tmp_obj(new Socket_RPC_SLOT_Thread(app, socketDescriptor));
+		std::shared_ptr<bkoi1_Socket_RPC_SLOT_Thread> tmp_obj(new bkoi1_Socket_RPC_SLOT_Thread(app, socketDescriptor));
 		tmp_obj->start();
 		rpc_objects << tmp_obj;
 	}
 
-	Socket_RPC_SLOT_Object::Socket_RPC_SLOT_Object(MApplication* _app, int socketDescriptor) : QObject(), with_return(false), app(_app)
+	bkoi1_Socket_RPC_SLOT_Object::bkoi1_Socket_RPC_SLOT_Object(MApplication* _app, int socketDescriptor) : QObject(), with_return(false), app(_app)
 	{
 	setObjectName(QString("bkoi1_SLOT_Object_%1").arg(obj_num++));
-		operators_map["QuerySlots()"] = &Socket_RPC_SLOT_Object::QuerySlots;
+		operators_map["QuerySlots()"] = &bkoi1_Socket_RPC_SLOT_Object::QuerySlots;
 		///////////////////////////////////////////////////////////////////////
-		operators_map["setDefaultPath(QString&)"] = &Socket_RPC_SLOT_Object::setDefaultPath;
-		operators_map["stopWorking()"] = &Socket_RPC_SLOT_Object::stopWorking;
-		operators_map["is_alive()"] = &Socket_RPC_SLOT_Object::is_alive;
-		operators_map["keepClientAlive(int&)"] = &Socket_RPC_SLOT_Object::keepClientAlive;
-		operators_map["time_stamp()"] = &Socket_RPC_SLOT_Object::time_stamp;
-		operators_map["toProtocol(QString&)"] = &Socket_RPC_SLOT_Object::toProtocol;
-		operators_map["toLog(QString&)"] = &Socket_RPC_SLOT_Object::toLog;
-		operators_map["changeStatusFunc(QString, QString)"] = &Socket_RPC_SLOT_Object::changeStatusFunc;
-		operators_map["TestModules(QVariantList)"] = &Socket_RPC_SLOT_Object::TestModules;
-		operators_map["SetDepModules(QVariantList)"] = &Socket_RPC_SLOT_Object::SetDepModules;
-		operators_map["ReconfigModules(QVariantList)"] = &Socket_RPC_SLOT_Object::ReconfigModules;
-		operators_map["TestAllModules()"] = &Socket_RPC_SLOT_Object::TestAllModules;
-		operators_map["USTANOVIT_OBMEN_MKO(int)"] = &Socket_RPC_SLOT_Object::USTANOVIT_OBMEN_MKO;
-		operators_map["USTANOVIT_LINIYA_MKO(QString)"] = &Socket_RPC_SLOT_Object::USTANOVIT_LINIYA_MKO;
-		operators_map["USTANOVIT_ISKAZHENIYA_MKO(QString, int, int, int, int)"] = &Socket_RPC_SLOT_Object::USTANOVIT_ISKAZHENIYA_MKO;
-		operators_map["SNYAT_ISKAZHENIYA_MKO()"] = &Socket_RPC_SLOT_Object::SNYAT_ISKAZHENIYA_MKO;
-		operators_map["ZAPIS_AB_NEP(int, int, QVariantList)"] = &Socket_RPC_SLOT_Object::ZAPIS_AB_NEP;
-		operators_map["CHTENIE_AB_NEP(int, int, int)"] = &Socket_RPC_SLOT_Object::CHTENIE_AB_NEP;
-		operators_map["VYDAT_OU_NEP(QString, int)"] = &Socket_RPC_SLOT_Object::VYDAT_OU_NEP;
-		operators_map["ZADAT_NAPRYAZHENIE(int, int)"] = &Socket_RPC_SLOT_Object::ZADAT_NAPRYAZHENIE;
-		operators_map["ZAPIS_AB_NEP_FAJL(int, int, QString, int)"] = &Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAJL;
-		operators_map["PEREZAGRUZIT_MONITOR()"] = &Socket_RPC_SLOT_Object::PEREZAGRUZIT_MONITOR;
-		operators_map["UST_VYX_MFSK24E(QVariantList, QVariantList)"] = &Socket_RPC_SLOT_Object::UST_VYX_MFSK24E;
-		operators_map["IMP_KOM_MFSK24E(QVariantList, double)"] = &Socket_RPC_SLOT_Object::IMP_KOM_MFSK24E;
-		operators_map["KONTROL_SI_BAO(QString, QString, QString, double, double, QString)"] = &Socket_RPC_SLOT_Object::KONTROL_SI_BAO;
-		operators_map["KONTROL_BAO_DEFEKT(QString, QVariantList, QVariantList, int, int, int, QString)"] = &Socket_RPC_SLOT_Object::KONTROL_BAO_DEFEKT;
-		operators_map["PREOBRAZ_KADR_V_KU10_BKOI(QString, QString)"] = &Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10_BKOI;
-		operators_map["POBIT_SRAVN_KADR_BKOI(QString, QString, QString, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR_BKOI;
-		operators_map["KONTROL_SI_SPO_BO(QString, QVariantList)"] = &Socket_RPC_SLOT_Object::KONTROL_SI_SPO_BO;
-		operators_map["SRAVN_SI_BKOI(QString, QString)"] = &Socket_RPC_SLOT_Object::SRAVN_SI_BKOI;
-		operators_map["POBIT_SRAVN_FAJLY_BKOI(QString, QString, int, int)"] = &Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_BKOI;
-		operators_map["KONTROL_SP_TEST_BKOI(QString, QString, int, int, int, QVariantList, int)"] = &Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI;
-		operators_map["KONTROL_SP_TEST_BKOI_FAJL(QString, QString, int, int, int, QString, int)"] = &Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI_FAJL;
-		operators_map["KONTROL_STR_GAS(QString, QString)"] = &Socket_RPC_SLOT_Object::KONTROL_STR_GAS;
-		operators_map["REZHIM_PRIYOM_BKOI(QString)"] = &Socket_RPC_SLOT_Object::REZHIM_PRIYOM_BKOI;
-		operators_map["ZAPUSK_PRIYOM_BKOI(QString, int)"] = &Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_BKOI;
-		operators_map["VYGRUZKA_PRIYOM_BKOI(QString)"] = &Socket_RPC_SLOT_Object::VYGRUZKA_PRIYOM_BKOI;
-		operators_map["getStatus()"] = &Socket_RPC_SLOT_Object::getStatus;
-		operators_map["connect_to_monitor()"] = &Socket_RPC_SLOT_Object::connect_to_monitor;
+		operators_map["setDefaultPath(QString&)"] = &bkoi1_Socket_RPC_SLOT_Object::setDefaultPath;
+		operators_map["stopWorking()"] = &bkoi1_Socket_RPC_SLOT_Object::stopWorking;
+		operators_map["is_alive()"] = &bkoi1_Socket_RPC_SLOT_Object::is_alive;
+		operators_map["keepClientAlive(int&)"] = &bkoi1_Socket_RPC_SLOT_Object::keepClientAlive;
+		operators_map["time_stamp()"] = &bkoi1_Socket_RPC_SLOT_Object::time_stamp;
+		operators_map["toProtocol(QString&)"] = &bkoi1_Socket_RPC_SLOT_Object::toProtocol;
+		operators_map["toLog(QString&)"] = &bkoi1_Socket_RPC_SLOT_Object::toLog;
+		operators_map["changeStatusFunc(QString, QString)"] = &bkoi1_Socket_RPC_SLOT_Object::changeStatusFunc;
+		operators_map["TestModules(QVariantList)"] = &bkoi1_Socket_RPC_SLOT_Object::TestModules;
+		operators_map["SetDepModules(QVariantList)"] = &bkoi1_Socket_RPC_SLOT_Object::SetDepModules;
+		operators_map["ReconfigModules(QVariantList)"] = &bkoi1_Socket_RPC_SLOT_Object::ReconfigModules;
+		operators_map["TestAllModules()"] = &bkoi1_Socket_RPC_SLOT_Object::TestAllModules;
+		operators_map["USTANOVIT_OBMEN_MKO(int)"] = &bkoi1_Socket_RPC_SLOT_Object::USTANOVIT_OBMEN_MKO;
+		operators_map["USTANOVIT_LINIYA_MKO(QString)"] = &bkoi1_Socket_RPC_SLOT_Object::USTANOVIT_LINIYA_MKO;
+		operators_map["USTANOVIT_ISKAZHENIYA_MKO(QString, int, int, int, int)"] = &bkoi1_Socket_RPC_SLOT_Object::USTANOVIT_ISKAZHENIYA_MKO;
+		operators_map["SNYAT_ISKAZHENIYA_MKO()"] = &bkoi1_Socket_RPC_SLOT_Object::SNYAT_ISKAZHENIYA_MKO;
+		operators_map["ZAPIS_AB_NEP(int, int, QVariantList)"] = &bkoi1_Socket_RPC_SLOT_Object::ZAPIS_AB_NEP;
+		operators_map["CHTENIE_AB_NEP(int, int, int)"] = &bkoi1_Socket_RPC_SLOT_Object::CHTENIE_AB_NEP;
+		operators_map["VYDAT_OU_NEP(QString, int)"] = &bkoi1_Socket_RPC_SLOT_Object::VYDAT_OU_NEP;
+		operators_map["ZADAT_NAPRYAZHENIE(int, int)"] = &bkoi1_Socket_RPC_SLOT_Object::ZADAT_NAPRYAZHENIE;
+		operators_map["ZAPIS_AB_NEP_FAJL(int, int, QString, int)"] = &bkoi1_Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAJL;
+		operators_map["PEREZAGRUZIT_MONITOR()"] = &bkoi1_Socket_RPC_SLOT_Object::PEREZAGRUZIT_MONITOR;
+		operators_map["UST_VYX_MFSK24E(QVariantList, QVariantList)"] = &bkoi1_Socket_RPC_SLOT_Object::UST_VYX_MFSK24E;
+		operators_map["IMP_KOM_MFSK24E(QVariantList, double)"] = &bkoi1_Socket_RPC_SLOT_Object::IMP_KOM_MFSK24E;
+		operators_map["KONTROL_SI_BAO(QString, QString, QString, double, double, QString)"] = &bkoi1_Socket_RPC_SLOT_Object::KONTROL_SI_BAO;
+		operators_map["KONTROL_BAO_DEFEKT(QString, QVariantList, QVariantList, int, int, int, QString)"] = &bkoi1_Socket_RPC_SLOT_Object::KONTROL_BAO_DEFEKT;
+		operators_map["PREOBRAZ_KADR_V_KU10_BKOI(QString, QString)"] = &bkoi1_Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10_BKOI;
+		operators_map["POBIT_SRAVN_KADR_BKOI(QString, QString, QString, int)"] = &bkoi1_Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR_BKOI;
+		operators_map["KONTROL_SI_SPO_BO(QString, QVariantList)"] = &bkoi1_Socket_RPC_SLOT_Object::KONTROL_SI_SPO_BO;
+		operators_map["SRAVN_SI_BKOI(QString, QString)"] = &bkoi1_Socket_RPC_SLOT_Object::SRAVN_SI_BKOI;
+		operators_map["POBIT_SRAVN_FAJLY_BKOI(QString, QString, int, int)"] = &bkoi1_Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_BKOI;
+		operators_map["KONTROL_SP_TEST_BKOI(QString, QString, int, int, int, QVariantList, int)"] = &bkoi1_Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI;
+		operators_map["KONTROL_SP_TEST_BKOI_FAJL(QString, QString, int, int, int, QString, int)"] = &bkoi1_Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI_FAJL;
+		operators_map["KONTROL_STR_GAS(QString, QString)"] = &bkoi1_Socket_RPC_SLOT_Object::KONTROL_STR_GAS;
+		operators_map["REZHIM_PRIYOM_BKOI(QString)"] = &bkoi1_Socket_RPC_SLOT_Object::REZHIM_PRIYOM_BKOI;
+		operators_map["ZAPUSK_PRIYOM_BKOI(QString, int)"] = &bkoi1_Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_BKOI;
+		operators_map["VYGRUZKA_PRIYOM_BKOI(QString)"] = &bkoi1_Socket_RPC_SLOT_Object::VYGRUZKA_PRIYOM_BKOI;
+		operators_map["getStatus()"] = &bkoi1_Socket_RPC_SLOT_Object::getStatus;
+		operators_map["connect_to_monitor()"] = &bkoi1_Socket_RPC_SLOT_Object::connect_to_monitor;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
-		operators_map["Modules()"] = &Socket_RPC_SLOT_Object::Modules;
-		operators_map["MKO_buf()"] = &Socket_RPC_SLOT_Object::MKO_buf;
-		operators_map["prop_OS()"] = &Socket_RPC_SLOT_Object::prop_OS;
-		operators_map["prop_EXCHANGE_FLAG()"] = &Socket_RPC_SLOT_Object::prop_EXCHANGE_FLAG;
+		operators_map["Modules()"] = &bkoi1_Socket_RPC_SLOT_Object::Modules;
+		operators_map["MKO_buf()"] = &bkoi1_Socket_RPC_SLOT_Object::MKO_buf;
+		operators_map["prop_OS()"] = &bkoi1_Socket_RPC_SLOT_Object::prop_OS;
+		operators_map["prop_EXCHANGE_FLAG()"] = &bkoi1_Socket_RPC_SLOT_Object::prop_EXCHANGE_FLAG;
 		rpc_socket = new QTcpSocket();
 		rpc_socket->setSocketDescriptor(socketDescriptor);
 		connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));
 		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
 	}
 
-	Socket_RPC_SIGNAL_Object::Socket_RPC_SIGNAL_Object() : QObject()
+	bkoi1_Socket_RPC_SIGNAL_Object::bkoi1_Socket_RPC_SIGNAL_Object() : QObject()
 	{
 		setObjectName(QString("bkoi1_SIGNAL_Object_%1").arg(obj_num++));
 		connect(this, SIGNAL(send_signal(QByteArray*)), this, SLOT(send_signal_slot(QByteArray*)), Qt::BlockingQueuedConnection);
 	}
 
-	void Socket_RPC_SIGNAL_Object::send_signal_func(QByteArray* _arr)
+	void bkoi1_Socket_RPC_SIGNAL_Object::send_signal_func(QByteArray* _arr)
 	{
 		QMutexLocker locker(&signal_mutex);
 		emit send_signal(_arr);
 	}
 
-	void Socket_RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)
+	void bkoi1_Socket_RPC_SLOT_Object::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SLOT SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 	}
 
-	void Socket_RPC_SIGNAL_Object::set_socket(QTcpSocket* _rpc_socket)
+	void bkoi1_Socket_RPC_SIGNAL_Object::set_socket(QTcpSocket* _rpc_socket)
 	{
 		rpc_socket = _rpc_socket;
 		connect(rpc_socket, SIGNAL(readyRead()), this, SLOT(read_data()));
 		connect(rpc_socket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(sock_error(QAbstractSocket::SocketError)));
 	}
 
-	void Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
+	void bkoi1_Socket_RPC_SIGNAL_Object::sock_error(QAbstractSocket::SocketError _err)
 	{
 		SRPCSignalClass::Instance().toLog(QString("%1 SIGNAL SOCK ERROR!!! %2").arg(this->objectName()).arg(_err));
 		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)
@@ -169,7 +169,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		disconnect(app, SIGNAL(emitRemoteCall(QString, QVariantList&, int&)), this, SLOT(emitRemoteCall(QString, QVariantList&, int&)));
 		disconnect(app, SIGNAL(keepAlive()), this, SLOT(keepAlive()));
 	}
-	void Socket_RPC_SIGNAL_Object::set_app(MApplication* _app)
+	void bkoi1_Socket_RPC_SIGNAL_Object::set_app(MApplication* _app)
 	{
 		app = _app;
 		connect(app, SIGNAL(timeStamp(QString&)), this, SLOT(timeStamp(QString&)), Qt::DirectConnection);
@@ -199,7 +199,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 
 	}
 
-	void Socket_RPC_SLOT_Object::read_data()
+	void bkoi1_Socket_RPC_SLOT_Object::read_data()
 	{
 		//LARGE_INTEGER _freq;
 		//LARGE_INTEGER tmp1;
@@ -263,13 +263,13 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		SRPCSignalClass::Instance().toLog(QString(" %1 %2 call_n %3 response sent %4 %5 %6").arg(objectName()).arg(op_name).arg(call_n).arg(tmp_arr2.size()).arg(tmp_arr3.size()).arg(tmp_arr3.data())); 
 	}
 
-	void Socket_RPC_SIGNAL_Object::send_signal_slot(QByteArray* _arr)
+	void bkoi1_Socket_RPC_SIGNAL_Object::send_signal_slot(QByteArray* _arr)
 	{
 		rpc_socket->write(*_arr);
 		rpc_socket->waitForBytesWritten(3000);
 	}
 
-	void Socket_RPC_SIGNAL_Object::read_data()
+	void bkoi1_Socket_RPC_SIGNAL_Object::read_data()
 	{
 		int tmp_size;
 		while (rpc_socket->bytesAvailable())
@@ -325,7 +325,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	void Socket_RPC_SIGNAL_Object::timeStamp(QString& tim_str)
+	void bkoi1_Socket_RPC_SIGNAL_Object::timeStamp(QString& tim_str)
 	{
 		auto& descriptor = *data_map["timeStamp(QString&)"].get();
 		if (!descriptor.signal_needed)
@@ -349,7 +349,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		tim_str = data_map["timeStamp(QString&)"]->signal_data.at(0).toString();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal timeStamp finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::dataReady()
+	void bkoi1_Socket_RPC_SIGNAL_Object::dataReady()
 	{
 		auto& descriptor = *data_map["dataReady()"].get();
 		if (!descriptor.signal_needed)
@@ -370,7 +370,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal dataReady finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::SelfTestStart(QString msg)
+	void bkoi1_Socket_RPC_SIGNAL_Object::SelfTestStart(QString msg)
 	{
 		auto& descriptor = *data_map["SelfTestStart(QString)"].get();
 		if (!descriptor.signal_needed)
@@ -393,7 +393,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal SelfTestStart finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::SelfTestComplete(QString msg)
+	void bkoi1_Socket_RPC_SIGNAL_Object::SelfTestComplete(QString msg)
 	{
 		auto& descriptor = *data_map["SelfTestComplete(QString)"].get();
 		if (!descriptor.signal_needed)
@@ -416,7 +416,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal SelfTestComplete finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::QueryOption(QString message, int& accepted)
+	void bkoi1_Socket_RPC_SIGNAL_Object::QueryOption(QString message, int& accepted)
 	{
 		auto& descriptor = *data_map["QueryOption(QString, int&)"].get();
 		if (!descriptor.signal_needed)
@@ -442,7 +442,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		accepted = data_map["QueryOption(QString, int&)"]->signal_data.at(1).toInt();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal QueryOption finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::toProtocols(QString message)
+	void bkoi1_Socket_RPC_SIGNAL_Object::toProtocols(QString message)
 	{
 		auto& descriptor = *data_map["toProtocols(QString)"].get();
 		if (!descriptor.signal_needed)
@@ -465,7 +465,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toProtocols finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::toLogs(QString message, int msgType)
+	void bkoi1_Socket_RPC_SIGNAL_Object::toLogs(QString message, int msgType)
 	{
 		auto& descriptor = *data_map["toLogs(QString, int)"].get();
 		if (!descriptor.signal_needed)
@@ -490,7 +490,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLogs finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::toLogsList(QVariantList message_list)
+	void bkoi1_Socket_RPC_SIGNAL_Object::toLogsList(QVariantList message_list)
 	{
 		auto& descriptor = *data_map["toLogsList(QVariantList)"].get();
 		if (!descriptor.signal_needed)
@@ -513,7 +513,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal toLogsList finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::changeStatus(QString key, QString status, QString time)
+	void bkoi1_Socket_RPC_SIGNAL_Object::changeStatus(QString key, QString status, QString time)
 	{
 		auto& descriptor = *data_map["changeStatus(QString, QString, QString)"].get();
 		if (!descriptor.signal_needed)
@@ -540,7 +540,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal changeStatus finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::emitAskReconnect(QString service_name, int& return_code)
+	void bkoi1_Socket_RPC_SIGNAL_Object::emitAskReconnect(QString service_name, int& return_code)
 	{
 		auto& descriptor = *data_map["emitAskReconnect(QString, int&)"].get();
 		if (!descriptor.signal_needed)
@@ -566,7 +566,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		return_code = data_map["emitAskReconnect(QString, int&)"]->signal_data.at(1).toInt();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal emitAskReconnect finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::emitRemoteCall(QString name, QVariantList& args, int& res)
+	void bkoi1_Socket_RPC_SIGNAL_Object::emitRemoteCall(QString name, QVariantList& args, int& res)
 	{
 		auto& descriptor = *data_map["emitRemoteCall(QString, QVariantList&, int&)"].get();
 		if (!descriptor.signal_needed)
@@ -595,7 +595,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 		res = data_map["emitRemoteCall(QString, QVariantList&, int&)"]->signal_data.at(2).toInt();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal emitRemoteCall finished").arg(objectName()));
 	}
-	void Socket_RPC_SIGNAL_Object::keepAlive()
+	void bkoi1_Socket_RPC_SIGNAL_Object::keepAlive()
 	{
 		auto& descriptor = *data_map["keepAlive()"].get();
 		if (!descriptor.signal_needed)
@@ -618,7 +618,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
-	QVariant Socket_RPC_SLOT_Object::QuerySlots(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::QuerySlots(QVariantList& _values)
 	{
 		QString tmp_string;
 		int _count = operators_map.keys().count();
@@ -628,7 +628,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	QVariant Socket_RPC_SLOT_Object::setDefaultPath(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::setDefaultPath(QVariantList& _values)
 	{
 		try
 		{
@@ -651,7 +651,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::stopWorking(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::stopWorking(QVariantList& _values)
 	{
 		try
 		{
@@ -669,7 +669,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::is_alive(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::is_alive(QVariantList& _values)
 	{
 		try
 		{
@@ -688,7 +688,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return false;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::keepClientAlive(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::keepClientAlive(QVariantList& _values)
 	{
 		try
 		{
@@ -711,7 +711,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::time_stamp(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::time_stamp(QVariantList& _values)
 	{
 		try
 		{
@@ -730,7 +730,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return QString();
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::toProtocol(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::toProtocol(QVariantList& _values)
 	{
 		try
 		{
@@ -753,7 +753,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::toLog(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::toLog(QVariantList& _values)
 	{
 		try
 		{
@@ -776,7 +776,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::changeStatusFunc(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::changeStatusFunc(QVariantList& _values)
 	{
 		try
 		{
@@ -797,7 +797,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::TestModules(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::TestModules(QVariantList& _values)
 	{
 		try
 		{
@@ -817,7 +817,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::SetDepModules(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::SetDepModules(QVariantList& _values)
 	{
 		try
 		{
@@ -837,7 +837,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::ReconfigModules(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::ReconfigModules(QVariantList& _values)
 	{
 		try
 		{
@@ -857,7 +857,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::TestAllModules(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::TestAllModules(QVariantList& _values)
 	{
 		try
 		{
@@ -875,7 +875,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::USTANOVIT_OBMEN_MKO(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::USTANOVIT_OBMEN_MKO(QVariantList& _values)
 	{
 		try
 		{
@@ -896,7 +896,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::USTANOVIT_LINIYA_MKO(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::USTANOVIT_LINIYA_MKO(QVariantList& _values)
 	{
 		try
 		{
@@ -917,7 +917,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::USTANOVIT_ISKAZHENIYA_MKO(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::USTANOVIT_ISKAZHENIYA_MKO(QVariantList& _values)
 	{
 		try
 		{
@@ -942,7 +942,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::SNYAT_ISKAZHENIYA_MKO(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::SNYAT_ISKAZHENIYA_MKO(QVariantList& _values)
 	{
 		try
 		{
@@ -961,7 +961,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::ZAPIS_AB_NEP(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::ZAPIS_AB_NEP(QVariantList& _values)
 	{
 		try
 		{
@@ -984,7 +984,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::CHTENIE_AB_NEP(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::CHTENIE_AB_NEP(QVariantList& _values)
 	{
 		try
 		{
@@ -1007,7 +1007,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::VYDAT_OU_NEP(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::VYDAT_OU_NEP(QVariantList& _values)
 	{
 		try
 		{
@@ -1029,7 +1029,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::ZADAT_NAPRYAZHENIE(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::ZADAT_NAPRYAZHENIE(QVariantList& _values)
 	{
 		try
 		{
@@ -1051,7 +1051,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAJL(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAJL(QVariantList& _values)
 	{
 		try
 		{
@@ -1075,7 +1075,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::PEREZAGRUZIT_MONITOR(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::PEREZAGRUZIT_MONITOR(QVariantList& _values)
 	{
 		try
 		{
@@ -1094,7 +1094,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::UST_VYX_MFSK24E(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::UST_VYX_MFSK24E(QVariantList& _values)
 	{
 		try
 		{
@@ -1116,7 +1116,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::IMP_KOM_MFSK24E(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::IMP_KOM_MFSK24E(QVariantList& _values)
 	{
 		try
 		{
@@ -1138,7 +1138,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::KONTROL_SI_BAO(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::KONTROL_SI_BAO(QVariantList& _values)
 	{
 		try
 		{
@@ -1164,7 +1164,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::KONTROL_BAO_DEFEKT(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::KONTROL_BAO_DEFEKT(QVariantList& _values)
 	{
 		try
 		{
@@ -1191,7 +1191,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10_BKOI(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::PREOBRAZ_KADR_V_KU10_BKOI(QVariantList& _values)
 	{
 		try
 		{
@@ -1213,7 +1213,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR_BKOI(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::POBIT_SRAVN_KADR_BKOI(QVariantList& _values)
 	{
 		try
 		{
@@ -1237,7 +1237,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::KONTROL_SI_SPO_BO(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::KONTROL_SI_SPO_BO(QVariantList& _values)
 	{
 		try
 		{
@@ -1259,7 +1259,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::SRAVN_SI_BKOI(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::SRAVN_SI_BKOI(QVariantList& _values)
 	{
 		try
 		{
@@ -1281,7 +1281,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_BKOI(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::POBIT_SRAVN_FAJLY_BKOI(QVariantList& _values)
 	{
 		try
 		{
@@ -1305,7 +1305,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI(QVariantList& _values)
 	{
 		try
 		{
@@ -1332,7 +1332,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI_FAJL(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::KONTROL_SP_TEST_BKOI_FAJL(QVariantList& _values)
 	{
 		try
 		{
@@ -1359,7 +1359,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::KONTROL_STR_GAS(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::KONTROL_STR_GAS(QVariantList& _values)
 	{
 		try
 		{
@@ -1381,7 +1381,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::REZHIM_PRIYOM_BKOI(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::REZHIM_PRIYOM_BKOI(QVariantList& _values)
 	{
 		try
 		{
@@ -1402,7 +1402,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_BKOI(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::ZAPUSK_PRIYOM_BKOI(QVariantList& _values)
 	{
 		try
 		{
@@ -1424,7 +1424,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::VYGRUZKA_PRIYOM_BKOI(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::VYGRUZKA_PRIYOM_BKOI(QVariantList& _values)
 	{
 		try
 		{
@@ -1445,7 +1445,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 1;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::getStatus(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::getStatus(QVariantList& _values)
 	{
 		try
 		{
@@ -1463,7 +1463,7 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 			return 0;
 		}
 	}
-	QVariant Socket_RPC_SLOT_Object::connect_to_monitor(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::connect_to_monitor(QVariantList& _values)
 	{
 		try
 		{
@@ -1484,19 +1484,19 @@ int Socket_RPC_SIGNAL_Object::call_number = 0;
 	}
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
-	QVariant Socket_RPC_SLOT_Object::Modules(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::Modules(QVariantList& _values)
 	{
 		return app->QueryTestList();
 	}
-	QVariant Socket_RPC_SLOT_Object::MKO_buf(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::MKO_buf(QVariantList& _values)
 	{
 		return app->QueryMKOBuf();
 	}
-	QVariant Socket_RPC_SLOT_Object::prop_OS(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::prop_OS(QVariantList& _values)
 	{
 		return app->get_OS();
 	}
-	QVariant Socket_RPC_SLOT_Object::prop_EXCHANGE_FLAG(QVariantList& _values)
+	QVariant bkoi1_Socket_RPC_SLOT_Object::prop_EXCHANGE_FLAG(QVariantList& _values)
 	{
 		return app->get_exchange_flag();
 	}
