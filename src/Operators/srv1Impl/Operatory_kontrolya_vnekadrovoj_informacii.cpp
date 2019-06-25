@@ -628,6 +628,7 @@ int MApplication::check_kiak(QString IMYA, bool tpo_flag)
 	else
 	{
 		ZAPIS_AB(4, 17, QVariantList() << 0x300E << 0x310E << 0x320E, tpo_flag);
+		Sleep(50);
 		ZAPIS_AB(4, 17, QVariantList() << 0x300D << 0x310D << 0x320D, tpo_flag);
 	}
 
