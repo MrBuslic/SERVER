@@ -943,6 +943,7 @@ int MApplication::write_ab(int A, int P_A, QVariantList data)
 MApplication::MODE MApplication::get_mode()
 {
 	mode = MODE::MODE_ERR;
+	bool flash = false;
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();
 
 	if (!tmp_handler.hasTPOConnected(CHANNELS::CHANNEL_2))
@@ -962,8 +963,14 @@ MApplication::MODE MApplication::get_mode()
 			{
 				mode = MODE::MODE_TPO;
 			}
+			if (getSpoType(i) == CBK_SPO_TYPE_t::FLASH)
+			{
+				flash = true;
+			}
 		}
 	}
+	if (flash)
+		return MODE::MODE_ERR;
 	return mode;
 }
 
