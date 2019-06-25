@@ -315,6 +315,8 @@ public:
 	QVariant ZHDAT_SOOBSHHENIE_CBK(QVariantList& _values);
 	QVariant POLUCHIT_KONFIG_CBK(QVariantList& _values);
 	QVariant REKONFIG_CBK(QVariantList& _values);
+	QVariant IZMENIT_ZAGRUZCHIK_CBK(QVariantList& _values);
+	QVariant SCHITAT_ZAGRUZCHIK_CBK(QVariantList& _values);
 	QVariant PUSK_NARABOTKI(QVariantList& _values);
 	QVariant PUSK(QVariantList& _values);
 	QVariant PUSK_TAJMER(QVariantList& _values);

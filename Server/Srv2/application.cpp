@@ -700,7 +700,7 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		tmp_single_msg.value = Rplus;
 		tmp_msgs.push_back(tmp_single_msg);
 		tmp_single_msg.value = Rmin;
-		tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+		//tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
 		tmp_single_msg.tm_code = 3;
 
 		tmp_msgs.push_back(tmp_single_msg);

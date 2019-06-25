@@ -279,6 +279,8 @@ int comapp1_Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["ZHDAT_SOOBSHHENIE_CBK(int, QString, int, int)"] = &comapp1_Socket_RPC_SLOT_Object::ZHDAT_SOOBSHHENIE_CBK;
 		operators_map["POLUCHIT_KONFIG_CBK()"] = &comapp1_Socket_RPC_SLOT_Object::POLUCHIT_KONFIG_CBK;
 		operators_map["REKONFIG_CBK()"] = &comapp1_Socket_RPC_SLOT_Object::REKONFIG_CBK;
+		operators_map["IZMENIT_ZAGRUZCHIK_CBK(QString)"] = &comapp1_Socket_RPC_SLOT_Object::IZMENIT_ZAGRUZCHIK_CBK;
+		operators_map["SCHITAT_ZAGRUZCHIK_CBK(QString&)"] = &comapp1_Socket_RPC_SLOT_Object::SCHITAT_ZAGRUZCHIK_CBK;
 		operators_map["PUSK_NARABOTKI(QVariantList)"] = &comapp1_Socket_RPC_SLOT_Object::PUSK_NARABOTKI;
 		operators_map["PUSK(QString, QString)"] = &comapp1_Socket_RPC_SLOT_Object::PUSK;
 		operators_map["PUSK_TAJMER(QString, int, QString)"] = &comapp1_Socket_RPC_SLOT_Object::PUSK_TAJMER;
@@ -5590,6 +5592,51 @@ int comapp1_Socket_RPC_SIGNAL_Object::call_number = 0;
 		try
 		{
 			int res = app->REKONFIG_CBK();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comapp1_Socket_RPC_SLOT_Object::IZMENIT_ZAGRUZCHIK_CBK(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString IMYA_FAJLA = _values.at(0).value<QString>();
+			int res = app->IZMENIT_ZAGRUZCHIK_CBK(IMYA_FAJLA);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comapp1_Socket_RPC_SLOT_Object::SCHITAT_ZAGRUZCHIK_CBK(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString IMYA_FAJLA = _values.at(0).value<QString>();
+			int res = app->SCHITAT_ZAGRUZCHIK_CBK(IMYA_FAJLA);
+			_values[0] = IMYA_FAJLA;
+			SRPCSignalClass::Instance().toLog(QString("%1 IMYA_FAJLA = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
+			with_return = true;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
