@@ -8,7 +8,6 @@ class RPC_bkoi1_SLOT_Object : public RPC_SLOT_Object
 	Q_OBJECT
 public:
 	RPC_bkoi1_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("bkoi1_slot_obj");}
-	virtual void connect_to_server();
 	////////////////////////////////////
 public slots:
 	void setDefaultPath(const QString& path);
@@ -79,7 +78,6 @@ public:
 		this->QObject::setObjectName("bkoi1_signal_obj");
 		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
 	}
-	virtual void connect_to_server();
 public slots:
 	void read_data();
 	void send_connect(QString signal_name, bool _connect);

@@ -8,7 +8,6 @@ class RPC_comapp1_SLOT_Object : public RPC_SLOT_Object
 	Q_OBJECT
 public:
 	RPC_comapp1_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("comapp1_slot_obj");}
-	virtual void connect_to_server();
 	////////////////////////////////////
 public slots:
 	void set_imit_inf_schbk(QVariantList _schbk);
@@ -214,6 +213,8 @@ public slots:
 	int ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO);
 	int POLUCHIT_KONFIG_CBK();
 	int REKONFIG_CBK();
+	int IZMENIT_ZAGRUZCHIK_CBK(QString IMYA_FAJLA);
+	int SCHITAT_ZAGRUZCHIK_CBK(QString& IMYA_FAJLA);
 	int PUSK_NARABOTKI(QVariantList IMYA1);
 	int PUSK(QString IMYA, QString EI);
 	int PUSK_TAJMER(QString IMYA, int T, QString EI);
@@ -480,7 +481,6 @@ public:
 		this->QObject::setObjectName("comapp1_signal_obj");
 		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
 	}
-	virtual void connect_to_server();
 public slots:
 	void read_data();
 	void send_connect(QString signal_name, bool _connect);

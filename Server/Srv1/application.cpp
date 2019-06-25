@@ -137,9 +137,9 @@ MApplication::MApplication(QObject *parent)
 {
  	this->QObject::setObjectName("Сервер МКПА для МЦА");
 
-	//////////////////////////////////////////////////////////////////////////////////
-	//////std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
-	////std::wstring breakpad_command(L"crash_service.exe");
+	////////////////////////////////////////////////////////////////////////////////
+	////std::wstring breakpad_command(L"crash_service.exe http://79.111.14.157:8080/breakpad/breakpad_servlet");
+	//std::wstring breakpad_command(L"crash_service.exe");
 	//SRPCSignalClass::Instance().toLog("before crash start");
 	//QProcess::startDetached("crash_service.exe");
 	//SRPCSignalClass::Instance().toLog("after crash start");
@@ -178,18 +178,18 @@ MApplication::MApplication(QObject *parent)
 	//	SRPCSignalClass::Instance().toLog(QString("crash connect failed %1").arg(tmp));
 	//	Sleep(500);
 	//}
-	///*
-	//if (i==5)
-	//	lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to connect to breakpad";
-	//*/
-	////////////////////////////////////////////
-	////for breakpad debugging
+	/*
+	if (i==5)
+		lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to connect to breakpad";
+	*/
+	//////////////////////////////////////////
+	//for breakpad debugging
 
-	////int* a = 0;
-	////*a = 5;
-	////////////////////////////////////////////
-	//	
-	//////////////////////////////////////////////////////////////////////////////////
+	//int* a = 0;
+	//*a = 5;
+	//////////////////////////////////////////
+		
+	////////////////////////////////////////////////////////////////////////////////
 	
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 	ustr_kpi = "КПРД";
@@ -249,6 +249,8 @@ MApplication::MApplication(QObject *parent)
 		addModule<SHRModule>(false);
 		addModule<STUFFModule>(false);
 		OMNIBUSModule* tmp_omni = addModule<OMNIBUSModule>();
+		//(**tmp_omni)->addController(CHANNEL_2);
+		//tmp_omni->ForceTPOAbonent(CHANNEL_2);
 		getModuleReference<OMNIBUSModule>().setInterrupter(&getModuleReference<FOIModule>());
 		tpo_imitator = boost::shared_ptr<TPO_Imitator>(new TPO_Imitator);
 		tpo_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
@@ -266,14 +268,11 @@ MApplication::MApplication(QObject *parent)
 		addModule<KPRMModule>(false);
 		addModule<GSCHModule>(false);
 		
-		
 		connectToIbep();
 
 		BUP_E_9 = 0;
 		BUP_E_19 = 0;
 		BUP_E_20 = 0;
-
-
 
 	}
 	catch (std::exception& err)

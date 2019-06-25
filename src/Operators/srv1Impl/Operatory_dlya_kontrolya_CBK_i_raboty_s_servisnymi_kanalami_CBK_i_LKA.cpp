@@ -392,3 +392,26 @@ int MApplication::REKONFIG_CBK()
 
 	return SUCCESS;
 }
+
+int MApplication::IZMENIT_ZAGRUZCHIK_CBK(QString IMYA_FAJLA)
+{
+	if (IMYA_FAJLA.right(4) != ".rom")
+		LOG_AND_RETURN("Формат файла-загрузчика СПО ЦБК должен быть ROM", LOGIC_ERROR);
+
+	QString app_dir = QCoreApplication::applicationDirPath();
+	QString fullPath = app_dir + "/ROM/" + IMYA_FAJLA;
+
+	QFileInfo check_file(fullPath);
+
+	if (!check_file.exists() || !check_file.isFile())
+		LOG_AND_RETURN(QString("Файл %1 не существует").arg(fullPath), LOGIC_ERROR);
+
+	m_config.SetString("mkoflash_image", IMYA_FAJLA);
+	return SUCCESS;
+}
+
+int MApplication::SCHITAT_ZAGRUZCHIK_CBK(QString& IMYA_FAJLA)
+{
+	IMYA_FAJLA = m_config.GetString("mkoflash_image", "mko_flashstrap.rom");
+	LOG_AND_RETURN(QString("Имя файла-загрузчика СПО ЦБК: %1").arg(IMYA_FAJLA), SUCCESS);
+}
