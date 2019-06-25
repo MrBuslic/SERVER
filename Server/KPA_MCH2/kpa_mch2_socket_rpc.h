@@ -115,7 +115,7 @@ public:
 	QVariant OTKLYUCHIT_PK_MT(QVariantList& _values);
 	QVariant USTANOVIT_REZHIMY_IMSS_PR(QVariantList& _values);
 	QVariant USTANOVIT_REZHIMY_IMSS_OSB(QVariantList& _values);
-	QVariant USTANOVIT_REZHIM_SIMPLEKS_IMSS(QVariantList& _values);
+	QVariant USTANOVIT_REZHIMY_IMSS_SIMPLEKS(QVariantList& _values);
 	QVariant OTKLYUCHIT_IMSS(QVariantList& _values);
 	QVariant OTKLYUCHIT_PEVM_PK_MT(QVariantList& _values);
 	QVariant USTANOVIT_REZHIM_KONTROLYA_IMSS(QVariantList& _values);

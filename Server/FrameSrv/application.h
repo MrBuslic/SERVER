@@ -219,6 +219,7 @@ public slots:
 	 */
 	void toLog(const QString& message/*, ClientMessage::MsgTypes type = ClientMessage::msgOther*/)
 	{
+		qDebug() << message;
 		signalObj->toLog(message/*, type*/);
 	}
 
