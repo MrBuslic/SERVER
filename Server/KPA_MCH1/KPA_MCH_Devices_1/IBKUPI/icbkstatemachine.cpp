@@ -15,7 +15,7 @@ IcbkStateMachine::IcbkStateMachine(QString name, QObject* parent) :
 	connect(&timer_, SIGNAL(timeout()), this, SIGNAL(nexts()));
 	connect(this, SIGNAL(finished()), &timer_, SLOT(stop()));
 	connect(this, SIGNAL(stopped()), &timer_, SLOT(stop()));
-
+	connect(this, SIGNAL(stopped()), this, SLOT(clearCommands()));
 	// Вставка пустого состояния для удобства индексирования состояний
 	addIcbkState(&IcbkStateMachine::next);
 }
@@ -39,7 +39,7 @@ void IcbkStateMachine::addIcbkState(SMFunc function)
 
 void IcbkStateMachine::start()
 {
-	command_numbers_.clear();
+	//command_numbers_.clear();
 	result_ = 1;
 	QStateMachine::start();
 }
@@ -123,7 +123,7 @@ void IcbkStateMachine::checkCommand(KsusRackCommand::Ptr ptr)
 											stop();
 											break;
 			default: break;
-		}\
+		}
 	}
 }
 

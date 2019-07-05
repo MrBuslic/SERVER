@@ -3164,6 +3164,32 @@ int RPC_comapp1_SLOT_Object::REKONFIG_CBK()
 	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished REKONFIG_CBK %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_comapp1_SLOT_Object::IZMENIT_ZAGRUZCHIK_CBK(QString IMYA_FAJLA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(IMYA_FAJLA);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call IZMENIT_ZAGRUZCHIK_CBK %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("IZMENIT_ZAGRUZCHIK_CBK(QString)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished IZMENIT_ZAGRUZCHIK_CBK %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_comapp1_SLOT_Object::SCHITAT_ZAGRUZCHIK_CBK(QString& IMYA_FAJLA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(IMYA_FAJLA);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call SCHITAT_ZAGRUZCHIK_CBK %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("SCHITAT_ZAGRUZCHIK_CBK(QString&)", tmp_list);
+	IMYA_FAJLA = tmp_list.at(0).toString();
+	tmp_ret_params += " IMYA_FAJLA="+RPCSignalClass::QVariantToString(tmp_list.at(0));
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished SCHITAT_ZAGRUZCHIK_CBK %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comapp1_SLOT_Object::PUSK_NARABOTKI(QVariantList IMYA1)
 {
 	if(!connected) return 1;

@@ -784,6 +784,8 @@ public slots:
 	int ZHDAT_SOOBSHHENIE_CBK(int KOD, QString INFO, int PADR, int SKOLKO);
 	int POLUCHIT_KONFIG_CBK();
 	int REKONFIG_CBK();
+	int IZMENIT_ZAGRUZCHIK_CBK(QString IMYA_FAJLA);
+	int SCHITAT_ZAGRUZCHIK_CBK(QString& IMYA_FAJLA);
 
 //////////////операторы счета времени/////////////////////////
 

@@ -27,5 +27,11 @@ int main(int argc, char **argv)
 	LogWidget log_widget;
 	log_widget.show();
 	MApplication appobject;
+
+
+	//appobject.CHTENIE_FAJLOV_KADRA("ПИ15", "d:/tmp/pi15", 0);
+	//Sleep(3000);
+	//appobject.ZAPROS_PRINYATYX_MD_CBK("03:04:00", "03:04:08");
+	//03:04:04
 	return app.exec();
 }

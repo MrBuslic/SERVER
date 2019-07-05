@@ -166,11 +166,11 @@ MApplication::MApplication(QObject *parent)
 	QString ip_str = m_config.GetString("mbk04_server_ip", "");
 	int slot_port = m_config.GetInt("mbk04_server_slot_port", 20013);
 	int signal_port = m_config.GetInt("mbk04_server_signal_port", 20014);
-	Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Server_Thread;
+	mbk04_Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new mbk04_Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
-	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	mbk04_Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new mbk04_Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
 	rpc_signal_srv->start();

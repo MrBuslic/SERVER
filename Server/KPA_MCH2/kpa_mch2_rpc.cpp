@@ -1,40 +1,5 @@
 #include "kpa_mch2_rpc.h"
 
-void RPC_kpa_mch2_SLOT_Object::connect_to_server()
-{
-	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 slot connecting %1 %2").arg(addr).arg(port));
-	_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);
-	_sock->connectToHost(addr,port);
-	if (_sock->waitForConnected(3000))
-	{
-		connected = true;
-		SRPCSignalClass::Instance().toLog("kpa_mch2 slot connected");
-	}
-	else
-	{
-		connected = false;
-		SRPCSignalClass::Instance().toLog(QString("kpa_mch2 slot connection failed %1 %2").arg(_sock->error()).arg(_sock->errorString()));
-	}
-}
-
-void RPC_kpa_mch2_SIGNAL_Object::connect_to_server()
-{
-	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 signal connecting %1 %2").arg(addr).arg(port));
-	_sock = std::shared_ptr<QTcpSocket>(new QTcpSocket);
-	_sock->connectToHost(addr,port);
-	if (_sock->waitForConnected(3000))
-	{
-		connected = true;
-		connect(_sock.get(), SIGNAL(readyRead()), this, SLOT(read_data()));
-		SRPCSignalClass::Instance().toLog("kpa_mch2 signal connected");
-	}
-	else
-	{
-		connected = false;
-		SRPCSignalClass::Instance().toLog(QString("kpa_mch2 signal connection failed %1 %2").arg(_sock->error()).arg(_sock->errorString()));
-	}
-}
-
 void RPC_kpa_mch2_SLOT_Thread::run()
 {
 	rpc_obj = std::shared_ptr<RPC_kpa_mch2_SLOT_Object>(new RPC_kpa_mch2_SLOT_Object(addr, port));
@@ -516,6 +481,18 @@ int RPC_kpa_mch2_SLOT_Object::USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS
 	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call finished USTANOVIT_REZHIMY_IMSS_OSB %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_kpa_mch2_SLOT_Object::USTANOVIT_REZHIMY_IMSS_SIMPLEKS(QVariantList NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1);
+	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call USTANOVIT_REZHIMY_IMSS_SIMPLEKS %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("USTANOVIT_REZHIMY_IMSS_SIMPLEKS(QVariantList)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call finished USTANOVIT_REZHIMY_IMSS_SIMPLEKS %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_kpa_mch2_SLOT_Object::OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1)
 {
 	if(!connected) return 1;
@@ -696,6 +673,17 @@ int RPC_kpa_mch2_SLOT_Object::OSTANOVIT_PRIYOM_DANNYX_PI8()
 	dynamic_call("OSTANOVIT_PRIYOM_DANNYX_PI8()", tmp_list);
 	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
 	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call finished OSTANOVIT_PRIYOM_DANNYX_PI8 %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_kpa_mch2_SLOT_Object::SBROSIT_BUFER_DANNYX_PI8()
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call SBROSIT_BUFER_DANNYX_PI8 %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("SBROSIT_BUFER_DANNYX_PI8()", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("kpa_mch2 dynamic_call finished SBROSIT_BUFER_DANNYX_PI8 %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_kpa_mch2_SLOT_Object::USTANOVIT_CHASTOTU_BPR(int CHASTOTA_BPR)

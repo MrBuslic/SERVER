@@ -8,7 +8,6 @@ class RPC_kpa_mch2_SLOT_Object : public RPC_SLOT_Object
 	Q_OBJECT
 public:
 	RPC_kpa_mch2_SLOT_Object(QString _addr, int _port) : RPC_SLOT_Object(_addr, _port) {this->QObject::setObjectName("kpa_mch2_slot_obj");}
-	virtual void connect_to_server();
 	////////////////////////////////////
 public slots:
 	void stopWorking();
@@ -23,6 +22,7 @@ public slots:
 	int OTKLYUCHIT_PK_MT();
 	int USTANOVIT_REZHIMY_IMSS_PR(QVariantList NOMER_IMSS1_SMESHHENIE_CHASTOTY_PRD1_SKOROST_GS_PRD1_SMESHHENIE_CHASTOTY_PRM1_SKOROST_GS_PRM1);
 	int USTANOVIT_REZHIMY_IMSS_OSB(QVariantList NOMER_IMSS1_NOMER_LIN1_SKOROST_GS1_REZHIM_PR1_CHASTOTA_SHPS1_STRUKTURA_SHPS1_KLYUCH_SHPS1);
+	int USTANOVIT_REZHIMY_IMSS_SIMPLEKS(QVariantList NOMER_IMSS1_NOMER_LIN1_KLYUCH1_POLOSA_PPRCH1);
 	int OTKLYUCHIT_IMSS(QVariantList NOMER_IMSS1);
 	int OTKLYUCHIT_PEVM_PK_MT();
 	int USTANOVIT_REZHIM_KONTROLYA_IMSS(QVariantList NOMER_IMSS1);
@@ -38,6 +38,7 @@ public slots:
 	int VKLYUCHIT_OPORNYJ_SIGNAL_BPR(QVariantList NOMER_IMSS1_SOSTOYANIE_OPORNOGO_SIGNALA1);
 	int POLUCHIT_DANNYE_PI8(QString IMYA_FAJLA, QString REZHIM_ZAPISI, int PERIODICHNOST_OPROSA);
 	int OSTANOVIT_PRIYOM_DANNYX_PI8();
+	int SBROSIT_BUFER_DANNYX_PI8();
 	int USTANOVIT_CHASTOTU_BPR(int CHASTOTA_BPR);
 	int PODKLYUCHIT_IKNS();
 	int OTKLYUCHIT_IKNS();
@@ -85,7 +86,6 @@ public:
 		this->QObject::setObjectName("kpa_mch2_signal_obj");
 		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
 	}
-	virtual void connect_to_server();
 public slots:
 	void read_data();
 	void send_connect(QString signal_name, bool _connect);
