@@ -332,8 +332,7 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 	}
 	old_BV = cur_BV;
 	cur_UTC = UTC;
-	if (cur_BV < start_BV)
-		return;
+
 	if (cur_BV > stop_BV)
 	{
 		if (ab_on)
@@ -346,7 +345,7 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 				ab->set_state(false);
 			}
 			ab_on = false;
-			
+
 			std::shared_ptr<RPC_monitor_SLOT_Object> monitor = std::static_pointer_cast<RPC_monitor_SLOT_Object, RPC_SLOT_Object>(monitor_slot);
 			monitor->clear_awaited_ks(time_KS);
 			monitor->clear_awaited_ks(nav_KS);
@@ -355,11 +354,17 @@ void UKP_Imitator::BV_Slot(int bv, QDateTime UTC)
 			monitor->clear_awaited_ks(mci_KS);
 			monitor->clear_awaited_ks(upr_KS);
 			monitor->clear_awaited_ks(last_inf_KS);
-		}
-		SRPCSignalClass::Instance().toLog("bku_timer_stop");
-		emit bku_timer_stop();
 
+			SRPCSignalClass::Instance().toLog("bku_timer_stop");
+			emit bku_timer_stop();
+
+		}
+		return;
 	}
+
+
+	if (cur_BV < start_BV)
+		return;
 	else
 	{
 		if (!ab_on)
