@@ -642,7 +642,7 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 
 		vvk->switch_chan_on(EI,101);
 		vvk->switch_chan_on(SUM,102);
-		Sleep(1000);
+		Sleep(3000);
 		double Ubs = is4->get_value();
 	
 		//восславить Олега за то, что почти все уже сделал!!!
@@ -655,7 +655,6 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		vvk->switch_chan_on(SUM,110);
 		vvk->switch_chan_on(SUM, meas_r_a);
 		vvk->switch_chan_on(EI, meas_r_b);
-		Sleep(3000);
 		// ждать 30 секунд. возможно этим -  IS4ModuleDevice::wait_ready(int _periods). спросить у Олега
 		// уже не ждём ;)
 		// все-таки ждем ))
