@@ -27,5 +27,11 @@ int main(int argc, char **argv)
 	LogWidget log_widget;
 	log_widget.show();
 	MApplication appobject;
+
+
+	//appobject.PREOBRAZ_KADR_V_KU10("d:/films/IK/fkpch_fail", "d:/films/IK/fkpch_fail/q10");
+	//appobject.CIKLOGRAMMA_VCH_KONTROL("d:/films/IK/shv_vch.xml", "9");
+	//appobject.CHTENIE_FAJLOV_KADRA("ВТФ", "d:/films/IK/m10_new", 0);
+	Sleep(20000);
 	return app.exec();
 }
