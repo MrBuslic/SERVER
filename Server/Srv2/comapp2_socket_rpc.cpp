@@ -234,7 +234,7 @@ int comapp2_Socket_RPC_SIGNAL_Object::call_number = 0;
 		if (_err == QAbstractSocket::SocketError::SocketTimeoutError)
 			return;
 		disconnect(app, SIGNAL(u_utechki_fail(double)), this, SLOT(u_utechki_fail(double)));
-		disconnect(app, SIGNAL(u_utechki_current(double)), this, SLOT(u_utechki_current(double)));
+		disconnect(app, SIGNAL(u_utechki_current(double, double)), this, SLOT(u_utechki_current(double, double)));
 		disconnect(app, SIGNAL(resistMeasureErr()), this, SLOT(resistMeasureErr()));
 		disconnect(app, SIGNAL(resistChanged(double, double, double, double)), this, SLOT(resistChanged(double, double, double, double)));
 		disconnect(app, SIGNAL(imitInfUpdated(QVariantList, int)), this, SLOT(imitInfUpdated(QVariantList, int)));
@@ -259,8 +259,8 @@ int comapp2_Socket_RPC_SIGNAL_Object::call_number = 0;
 		app = _app;
 		connect(app, SIGNAL(u_utechki_fail(double)), this, SLOT(u_utechki_fail(double)), Qt::DirectConnection);
 		data_map.insert("u_utechki_fail(double)", std::shared_ptr<SignalData>(new SignalData()));
-		connect(app, SIGNAL(u_utechki_current(double)), this, SLOT(u_utechki_current(double)), Qt::DirectConnection);
-		data_map.insert("u_utechki_current(double)", std::shared_ptr<SignalData>(new SignalData()));
+		connect(app, SIGNAL(u_utechki_current(double, double)), this, SLOT(u_utechki_current(double, double)), Qt::DirectConnection);
+		data_map.insert("u_utechki_current(double, double)", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(resistMeasureErr()), this, SLOT(resistMeasureErr()), Qt::DirectConnection);
 		data_map.insert("resistMeasureErr()", std::shared_ptr<SignalData>(new SignalData()));
 		connect(app, SIGNAL(resistChanged(double, double, double, double)), this, SLOT(resistChanged(double, double, double, double)), Qt::DirectConnection);
@@ -449,18 +449,20 @@ int comapp2_Socket_RPC_SIGNAL_Object::call_number = 0;
 		descriptor.mutex.unlock();
 		SRPCSignalClass::Instance().toLog(QString("%1 send_signal u_utechki_fail finished").arg(objectName()));
 	}
-	void comapp2_Socket_RPC_SIGNAL_Object::u_utechki_current(double v)
+	void comapp2_Socket_RPC_SIGNAL_Object::u_utechki_current(double v, double u_et)
 	{
-		auto& descriptor = *data_map["u_utechki_current(double)"].get();
+		auto& descriptor = *data_map["u_utechki_current(double, double)"].get();
 		if (!descriptor.signal_needed)
 			return;
 		QByteArray tmp_arr;
 		QDataStream tmp_stream(&tmp_arr, QIODevice::WriteOnly);
-		tmp_stream << QString("u_utechki_current(double)");
+		tmp_stream << QString("u_utechki_current(double, double)");
 		tmp_stream << (++call_number);
 		SRPCSignalClass::Instance().toLog(QString("%1 from thread %2 send_signal u_utechki_current  call_number %3").arg(objectName()).arg(QThread::currentThread()->objectName()).arg(call_number));
 		tmp_stream << v;
 		SRPCSignalClass::Instance().toLog(QString("u_utechki_current  call_number %2 v =  %1").arg(RPCSignalClass::QVariantToString(v)).arg(call_number));
+		tmp_stream << u_et;
+		SRPCSignalClass::Instance().toLog(QString("u_utechki_current  call_number %2 u_et =  %1").arg(RPCSignalClass::QVariantToString(u_et)).arg(call_number));
 		QByteArray tmp_arr2;
 		QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 		tmp_stream2 << tmp_arr.size();

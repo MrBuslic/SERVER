@@ -229,7 +229,7 @@ private:
 	QMutex logging_mtx;
 signals:
 	void u_utechki_fail(double v);
-	void u_utechki_current(double v);
+	void u_utechki_current(double v, double u_et);
 	void u_utechki_current_db(std::vector<MsgFromMCADB>& msg_list);
 };
 

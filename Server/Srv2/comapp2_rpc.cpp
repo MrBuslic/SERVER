@@ -36,7 +36,7 @@ void RPC_comapp2_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::u_utechki_current)) {
 		SRPCSignalClass::Instance().toLog("u_utechki_current connected");
-		emit connect_signal("u_utechki_current(double)", true);
+		emit connect_signal("u_utechki_current(double, double)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::resistMeasureErr)) {
@@ -139,7 +139,7 @@ void RPC_comapp2_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::u_utechki_current)) {
 		SRPCSignalClass::Instance().toLog("u_utechki_current disconnected");
-		//emit connect_signal("u_utechki_current(double)", false);
+		//emit connect_signal("u_utechki_current(double, double)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_comapp2_SIGNAL_Object::resistMeasureErr)) {
@@ -282,12 +282,15 @@ void RPC_comapp2_SIGNAL_Object::read_data()
 				_sock->waitForBytesWritten(3000);
 				SRPCSignalClass::Instance().toLog("comapp2 signal finished " + op_name +" call_number "+ QString::number(call_number));
 			}
-			if (op_name == "u_utechki_current(double)")
+			if (op_name == "u_utechki_current(double, double)")
 			{
 				double v;
 				tmp_stream >> v;
 				SRPCSignalClass::Instance().toLog("comapp2 " + op_name +" call_number "+ QString::number(call_number) + " v = "+RPCSignalClass::QVariantToString(v));
-				emit u_utechki_current(v);
+				double u_et;
+				tmp_stream >> u_et;
+				SRPCSignalClass::Instance().toLog("comapp2 " + op_name +" call_number "+ QString::number(call_number) + " u_et = "+RPCSignalClass::QVariantToString(u_et));
+				emit u_utechki_current(v, u_et);
 				QByteArray tmp_arr2;
 				QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
 				tmp_stream2 << op_name;

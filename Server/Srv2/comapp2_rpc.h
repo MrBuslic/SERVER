@@ -164,7 +164,7 @@ protected:
 signals:
 	void connect_signal(QString signal_name, bool _connect);
 	void u_utechki_fail(double v);
-	void u_utechki_current(double v);
+	void u_utechki_current(double v, double u_et);
 	void resistMeasureErr();
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);

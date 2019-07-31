@@ -525,7 +525,7 @@ public slots:
 	void newPI8datas(QVariant new_data);
 signals:
 	void u_utechki_fail(double v);
-	void u_utechki_current(double v);
+	void u_utechki_current(double v, double u_et);
 
 	void resistMeasureErr();
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);

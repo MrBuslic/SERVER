@@ -53,11 +53,11 @@ void MN8Thread::run()
 
 							//SRPCSignalClass::Instance().toLog(QString("========================== mn8 voltage %1 =================").arg(tmp_volt));
 							if (i == 0)
-								emit u_utechki_current(tmp_volt);
+								emit u_utechki_current(tmp_volt, leak_voltage);
 							if (tmp_volt > leak_voltage)
 							{
 								SSignalClass::Instance().toProtocol(QString("Обнаружена утечка на корпус: %1В").arg(tmp_volt));
-								emit u_utechki_fail(tmp_volt);
+								emit u_utechki_current(tmp_volt, leak_voltage);
 							}
 						}
 						emit u_utechki_current_db(tmp_msgs);
