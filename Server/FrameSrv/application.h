@@ -58,6 +58,7 @@ enum ERROR_CODES
 #include "BU_ArrayIDs.h"
 #include <cyclogram_vch.h>
 #include "Settings.h"
+#include <iostream>
 
 //#include <windows.h>
 

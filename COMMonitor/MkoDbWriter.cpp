@@ -2,10 +2,10 @@
 
 void MKO_Db_Writer::run()
 {
-	monitor_ctrl = std::make_unique<MongoMonitorDBController>();
+	monitor_ctrl = std::make_unique<MongoMonitorDBController_v3>();
 	mko_connected = monitor_ctrl->tryConnect("", "127.0.0.1:27018", false);
 
-	bv_ctrl = std::make_unique<MongoBVDBController>();
+	bv_ctrl = std::make_unique<MongoBVDBController_v3>();
 	bv_connected = bv_ctrl->tryConnect("", "127.0.0.1:27018", false);
 
 	exec();
