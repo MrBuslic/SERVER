@@ -1709,6 +1709,41 @@ int RPC_comapp2_SLOT_Object::OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(int ZNACHENIE)
 	SRPCSignalClass::Instance().toLog(QString("comapp2 dynamic_call finished OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_comapp2_SLOT_Object::SCHITAT_MIN_ZNACH_SOPR_UTECHKI(QVariantList& SOPR_PLUS, QVariantList& SOPR_MINUS, QString DATA_NACHALA, QString DATA_OKONCHANIYA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(SOPR_PLUS);
+	tmp_list << QVariant(SOPR_MINUS);
+	tmp_list << QVariant(DATA_NACHALA);
+	tmp_list << QVariant(DATA_OKONCHANIYA);
+	SRPCSignalClass::Instance().toLog(QString("comapp2 dynamic_call SCHITAT_MIN_ZNACH_SOPR_UTECHKI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("SCHITAT_MIN_ZNACH_SOPR_UTECHKI(QVariantList&, QVariantList&, QString, QString)", tmp_list);
+	SOPR_PLUS = tmp_list.at(0).toList();
+	tmp_ret_params += " SOPR_PLUS="+RPCSignalClass::QVariantToString(tmp_list.at(0));
+	SOPR_MINUS = tmp_list.at(1).toList();
+	tmp_ret_params += " SOPR_MINUS="+RPCSignalClass::QVariantToString(tmp_list.at(1));
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp2 dynamic_call finished SCHITAT_MIN_ZNACH_SOPR_UTECHKI %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_comapp2_SLOT_Object::SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(QVariantList& NAPR_UTECHKI, QString DATA_NACHALA, QString DATA_OKONCHANIYA)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(NAPR_UTECHKI);
+	tmp_list << QVariant(DATA_NACHALA);
+	tmp_list << QVariant(DATA_OKONCHANIYA);
+	SRPCSignalClass::Instance().toLog(QString("comapp2 dynamic_call SCHITAT_MAKS_ZNACH_NAPR_UTECHKI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(QVariantList&, QString, QString)", tmp_list);
+	NAPR_UTECHKI = tmp_list.at(0).toList();
+	tmp_ret_params += " NAPR_UTECHKI="+RPCSignalClass::QVariantToString(tmp_list.at(0));
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp2 dynamic_call finished SCHITAT_MAKS_ZNACH_NAPR_UTECHKI %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comapp2_SLOT_Object::VKLYUCHIT_STANDART()
 {
 	if(!connected) return 1;

@@ -73,6 +73,7 @@ enum ERROR_CODES
 #include "N9010AModule.h"
 #include "DPO4054BModule.h"
 #include "McaTmDbWriter.h"
+#include "McaTmDbReader.h"
 
 #include "Settings.h"
 
@@ -481,6 +482,9 @@ public slots:
 	int OSCIL_STOP_PUSK(QString SOSTOYANIE);
 	int OSCIL_NASTR_PO_UMOLCH();
 	int OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(int ZNACHENIE);
+	int SCHITAT_MIN_ZNACH_SOPR_UTECHKI(QVariantList& SOPR_PLUS, QVariantList& SOPR_MINUS, QString DATA_NACHALA, QString DATA_OKONCHANIYA);
+	int SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(QVariantList& NAPR_UTECHKI, QString DATA_NACHALA, QString DATA_OKONCHANIYA);
+
 	
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();

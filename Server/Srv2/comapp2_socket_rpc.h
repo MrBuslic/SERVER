@@ -201,6 +201,8 @@ public:
 	QVariant OSCIL_STOP_PUSK(QVariantList& _values);
 	QVariant OSCIL_NASTR_PO_UMOLCH(QVariantList& _values);
 	QVariant OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(QVariantList& _values);
+	QVariant SCHITAT_MIN_ZNACH_SOPR_UTECHKI(QVariantList& _values);
+	QVariant SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(QVariantList& _values);
 	QVariant VKLYUCHIT_STANDART(QVariantList& _values);
 	QVariant VYKLYUCHIT_STANDART(QVariantList& _values);
 	QVariant KONTROL_Rvx_RM_MBK07(QVariantList& _values);

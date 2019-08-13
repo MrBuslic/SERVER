@@ -17,8 +17,8 @@ find_package (Qt5 COMPONENTS REQUIRED Core Gui Network test )
 
 
 
-SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp McaTmDbWriter.cpp)
-SET(SERV_HEADERS application.h STUFFModule.h threads.hpp McaTmDbWriter.h)
+SET(SERV_SOURCES main.cpp application.cpp STUFFModule.cpp McaTmDbWriter.cpp McaTmDbReader.cpp)
+SET(SERV_HEADERS application.h STUFFModule.h threads.hpp McaTmDbWriter.h McaTmDbReader.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 

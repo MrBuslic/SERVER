@@ -164,6 +164,8 @@ int comapp2_Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["OSCIL_STOP_PUSK(QString)"] = &comapp2_Socket_RPC_SLOT_Object::OSCIL_STOP_PUSK;
 		operators_map["OSCIL_NASTR_PO_UMOLCH()"] = &comapp2_Socket_RPC_SLOT_Object::OSCIL_NASTR_PO_UMOLCH;
 		operators_map["OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(int)"] = &comapp2_Socket_RPC_SLOT_Object::OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA;
+		operators_map["SCHITAT_MIN_ZNACH_SOPR_UTECHKI(QVariantList&, QVariantList&, QString, QString)"] = &comapp2_Socket_RPC_SLOT_Object::SCHITAT_MIN_ZNACH_SOPR_UTECHKI;
+		operators_map["SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(QVariantList&, QString, QString)"] = &comapp2_Socket_RPC_SLOT_Object::SCHITAT_MAKS_ZNACH_NAPR_UTECHKI;
 		operators_map["VKLYUCHIT_STANDART()"] = &comapp2_Socket_RPC_SLOT_Object::VKLYUCHIT_STANDART;
 		operators_map["VYKLYUCHIT_STANDART()"] = &comapp2_Socket_RPC_SLOT_Object::VYKLYUCHIT_STANDART;
 		operators_map["KONTROL_Rvx_RM_MBK07(double&)"] = &comapp2_Socket_RPC_SLOT_Object::KONTROL_Rvx_RM_MBK07;
@@ -2786,6 +2788,61 @@ int comapp2_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int ZNACHENIE = _values.at(0).value<int>();
 			int res = app->OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(ZNACHENIE);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comapp2_Socket_RPC_SLOT_Object::SCHITAT_MIN_ZNACH_SOPR_UTECHKI(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QVariantList SOPR_PLUS = _values.at(0).value<QVariantList>();
+			QVariantList SOPR_MINUS = _values.at(1).value<QVariantList>();
+			QString DATA_NACHALA = _values.at(2).value<QString>();
+			QString DATA_OKONCHANIYA = _values.at(3).value<QString>();
+			int res = app->SCHITAT_MIN_ZNACH_SOPR_UTECHKI(SOPR_PLUS, SOPR_MINUS, DATA_NACHALA, DATA_OKONCHANIYA);
+			_values[0] = SOPR_PLUS;
+			SRPCSignalClass::Instance().toLog(QString("%1 SOPR_PLUS = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
+			_values[1] = SOPR_MINUS;
+			SRPCSignalClass::Instance().toLog(QString("%1 SOPR_MINUS = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[1])));
+			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comapp2_Socket_RPC_SLOT_Object::SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QVariantList NAPR_UTECHKI = _values.at(0).value<QVariantList>();
+			QString DATA_NACHALA = _values.at(1).value<QString>();
+			QString DATA_OKONCHANIYA = _values.at(2).value<QString>();
+			int res = app->SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(NAPR_UTECHKI, DATA_NACHALA, DATA_OKONCHANIYA);
+			_values[0] = NAPR_UTECHKI;
+			SRPCSignalClass::Instance().toLog(QString("%1 NAPR_UTECHKI = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
+			with_return = true;
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
