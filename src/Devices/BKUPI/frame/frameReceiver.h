@@ -15,7 +15,7 @@
 //#include <boost/thread/future.hpp>
 
 //максимальное количество кадров
-static int MAX_FRAMES_IN_MEMORY = 250;
+static int MAX_FRAMES_IN_MEMORY = 2000;
 
 /**
 *	\class таймер

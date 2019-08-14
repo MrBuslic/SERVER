@@ -574,14 +574,14 @@ bool FrameTcpReceiver::saveFrame(QByteArray& receive_inf)
 			return false;
 		}
 
-		QFile frame_file1(bf_clean_fname);
-		if(!frame_file1.open(QIODevice::WriteOnly))
-			toProtocol(QString("Ошибка: невозможно создать файл %1").arg(bf_clean_fname));
-		else
-		{
-			frame_file1.write(receive_inf, receive_inf.count());
-			frame_file1.close();
-		}
+		//QFile frame_file1(bf_clean_fname);
+		//if(!frame_file1.open(QIODevice::WriteOnly))
+		//	toProtocol(QString("Ошибка: невозможно создать файл %1").arg(bf_clean_fname));
+		//else
+		//{
+		//	frame_file1.write(receive_inf, receive_inf.count());
+		//	frame_file1.close();
+		//}
 	
 		//Удаляем информацию МКИ
 		receive_inf.remove(0, msgHeaderLen);
