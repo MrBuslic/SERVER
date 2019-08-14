@@ -220,8 +220,9 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 		//controller->send_data(1, DATA_IN, 32, cc);
 
 		/////////////////////////////////////////////
+		QTime begin_time = QTime::currentTime();
 		try {
-			QTime begin_time = QTime::currentTime();
+			
 			while (true)
 			{
 				QApplication::processEvents();
@@ -307,9 +308,15 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 			throw e;
 		}
 
+		int exchange_time = begin_time.msecsTo(QTime::currentTime());
+
+		if (exchange_time < 500)
+			Sleep(500 - exchange_time);
+
 		if (op_success)
 			break;
 	}
+
 	if (!op_success)
 		throw std::exception("Три попытки выдать слово провалились.");
 	//////////////////////////ГРЯЗНАЯ ХРЕНЬ ДЛЯ ЗАТЫКАНИЯ ФРОЛОВА/////////////////////////////////////
