@@ -311,7 +311,7 @@ void OMNIBUSModuleBU::send_word(unsigned int _data, DON_CODES don_code, int rece
 		int exchange_time = begin_time.msecsTo(QTime::currentTime());
 
 		if (exchange_time < 700)
-			Sleep(500 - exchange_time);
+			Sleep(700 - exchange_time);
 
 		if (op_success)
 			break;
