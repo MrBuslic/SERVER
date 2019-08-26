@@ -549,6 +549,7 @@ public:
 	QVariant getStatus(QVariantList& _values);
 	QVariant connect_to_monitor(QVariantList& _values);
 	QVariant connect_mbk07(QVariantList& _values);
+	QVariant connect_ukp(QVariantList& _values);
 	QVariant dataFromFrameSlot(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);
 	QVariant NORMA_NPK(QVariantList& _values);

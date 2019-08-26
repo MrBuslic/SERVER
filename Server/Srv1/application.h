@@ -20,6 +20,7 @@
 
 #include "Counters.hpp"
 #include "../../MBK07/mbk07_rpc.h"
+#include "../../Server/UKP/ukp_rpc.h"
 
 
 //#if (_MSC_VER == 1600) // Studio 2010
@@ -295,6 +296,8 @@ public:
 	 *	При отрицательном ответе выводится сообщение "прервано по запросу оператора"
 	 *	\param message - Содержание запроса
 	 */
+	bool UKP_conn = false;
+
 	bool ask_user(QString message, int _default = -1);
 
 	int read_ab(int A, int P_A, int CHSD, QVariantList& res);
@@ -1081,6 +1084,7 @@ public slots:
 	bool connect_to_monitor();
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
+	bool connect_ukp();
 	void dataFromFrameSlot(QVariantList frame_data);
 signals:
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
@@ -1154,7 +1158,12 @@ private:
 	RPC_mbk07_SLOT_Thread mbk07_slot_thr;
 	RPC_mbk07_SIGNAL_Thread mbk07_signal_thr;
 	std::shared_ptr<RPC_mbk07_SLOT_Object> mbk07_obj;
+	RPC_UKP_SLOT_Thread ukp_slot_thr;
+	RPC_UKP_SIGNAL_Thread ukp_signal_thr;
+	std::shared_ptr<RPC_UKP_SLOT_Object> ukp_obj;
 	bool mbk07_connect(const QString& _addr, int _slot_port, int _signal_port);
+	bool ukp_con(const QString& _addr, int _slot_port, int _signal_port);
+	bool ukp_serv;
 	QSettings cvk_settings;
 	QString mca_dll_path;
 	QString strByParams(double U, double I, double P, int Rmin, int Rmax);

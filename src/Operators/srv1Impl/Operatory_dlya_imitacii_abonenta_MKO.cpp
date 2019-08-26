@@ -129,6 +129,8 @@ int MApplication::OCHISTIT_IMIT_AB(int MKO, int ADR)
 
 int MApplication::IMITACIYA_UKP(int VKL, QString BV)
 {
+	if (ukp_serv)
+		return ukp_obj->IMITACIYA_UKP(VKL, BV);
 	if (VKL == 1)
 		ukp_imitator->turn_on(get_bv_seconds(BV));
 	else
@@ -138,39 +140,51 @@ int MApplication::IMITACIYA_UKP(int VKL, QString BV)
 
 int MApplication::ZADAT_DANNYE_IMIT_UKP(QString MASSIV, QString BV, QVariantList NOM1_ZNACH1)
 {
+	if (ukp_serv)
+		return ukp_obj->ZADAT_DANNYE_IMIT_UKP(MASSIV, BV, NOM1_ZNACH1);
+
 	QMap<QString, int>::iterator itr = ukp_map.find(MASSIV);
 	if (itr == ukp_map.end())
 		LOG_AND_RETURN("Передано имя несуществующего массива", ARGUMENT_ERROR);
 	ukp_imitator->add_data(itr.value(), get_bv_seconds(BV), NOM1_ZNACH1);
 	return SUCCESS;
+	
 }
 
 int MApplication::ZADAT_DANNYE_IMIT_UKP_FAJL(QString FAJL)
 {
+	if (ukp_serv)
+		return ukp_obj->ZADAT_DANNYE_IMIT_UKP_FAJL(FAJL);
 	ukp_imitator->add_data(FAJL);
 	return SUCCESS;
+	
 }
 
 int MApplication::OPROS_IMIT_UKP(int& SOST)
 {
-	if(ukp_imitator != boost::shared_ptr<UKP_Imitator>())
+	if (ukp_serv)
+		return ukp_obj->OPROS_IMIT_UKP(SOST);
+	if (ukp_imitator != boost::shared_ptr<UKP_Imitator>())
 	{
-	SOST = ukp_imitator->Sost_imit_ukp();
-	return SUCCESS;
+		SOST = ukp_imitator->Sost_imit_ukp();
+		return SUCCESS;
 	}
 	return LOGIC_ERROR;
-
+	
 }
 
 int MApplication::IGNOR_VREMYA_UKP()
 {
-	if(ukp_imitator != boost::shared_ptr<UKP_Imitator>())
+	if (ukp_serv)
+		return ukp_obj->IGNOR_VREMYA_UKP();
+
+	if (ukp_imitator != boost::shared_ptr<UKP_Imitator>())
 	{
 		ukp_imitator->set_time_ignore();
 		return SUCCESS;
 	}
 	return LOGIC_ERROR;
-
+	
 
 }
 

@@ -513,6 +513,7 @@ int comapp1_Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["getStatus()"] = &comapp1_Socket_RPC_SLOT_Object::getStatus;
 		operators_map["connect_to_monitor()"] = &comapp1_Socket_RPC_SLOT_Object::connect_to_monitor;
 		operators_map["connect_mbk07()"] = &comapp1_Socket_RPC_SLOT_Object::connect_mbk07;
+		operators_map["connect_ukp()"] = &comapp1_Socket_RPC_SLOT_Object::connect_ukp;
 		operators_map["dataFromFrameSlot(QVariantList)"] = &comapp1_Socket_RPC_SLOT_Object::dataFromFrameSlot;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
@@ -10657,6 +10658,25 @@ int comapp1_Socket_RPC_SIGNAL_Object::call_number = 0;
 		try
 		{
 			bool res = app->connect_mbk07();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant comapp1_Socket_RPC_SLOT_Object::connect_ukp(QVariantList& _values)
+	{
+		try
+		{
+			bool res = app->connect_ukp();
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}
