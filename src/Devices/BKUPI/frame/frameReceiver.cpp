@@ -209,17 +209,14 @@ bool FrameTcpSender::getMT_TKS(QByteArray &ba)
 		numberIntoBA(send_msg, sp_getCRC32((unsigned char*)tmp.data(), dataSize - 4), msgHeaderLen + crc_body_ind);//CRC32
 
 		sendSocket->write(send_msg);
-		/*if(!sendSocket->isOpen() && !connectToMKI())
-		return false;*/
 
-
-			/*if(!sendSocket->isOpen() && !connectToMKI())
-			return false;*/
-
-			
-				ba = sendSocket->readAll();
-				
-		bool res = checkKRP(ba, 0);
+		QByteArray received_ba;
+		if (!sendSocket->waitForReadyRead(5000) || !sendSocket->bytesAvailable())
+			return false;
+		else
+			received_ba = sendSocket->readAll();
+		
+		bool res = checkKRP(received_ba, 0);
 		return res;
 			
 	}
