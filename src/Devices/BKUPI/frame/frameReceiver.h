@@ -183,6 +183,11 @@ public:
 	*/
 	bool setMKU_RU(RU_MODES mode);
 	/**
+	*	\brief установка МТ_ТКС
+	* 
+	*/
+	bool getMT_TKS(QByteArray &ba);
+	/**
 	*	\brief установка МТ_УА
 	* \param ip_list - список адресов
 	*/

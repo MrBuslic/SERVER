@@ -14,7 +14,7 @@ FrameTcpBasic::FrameTcpBasic() : MsgRegN(0), msgHeaderLen(96),
 	header_msg_reg_n_ind(16),	 header_sec_time_ind(20),	 header_usec_time_ind(24),  
 	header_krp_timeout_ind(28),	 header_kro_timeout_ind(32), header_err_stat_ind(40), 
 	header_LinkID_ind(48),		 header_linkStat_ind(52),	 header_datasize_ind(56),
-	header_crc_header_ind(92),	 remoteHost("192.168.1.52")
+	header_crc_header_ind(92),	 remoteHost("10.44.4.13")
 {
 		err_map.insert(ERR_RCV_MSG,			"Код общей ошибки - неуспешного приема сообщения");
 		err_map.insert(ERR_PROC_MSG,		"Код общей ошибки – неуспешной обработки сообщения");
@@ -122,7 +122,7 @@ bool FrameTcpSender::checkKRP(const QByteArray& krp, const int& send_command)
 
 
 FrameTcpSender::FrameTcpSender(QObject* parent) : QObject(parent),
-FrameTcpBasic(), sendSocket(0), port(50224), KROReceiveEvent(CreateEvent(NULL, TRUE, FALSE, NULL)),
+FrameTcpBasic(), sendSocket(0), port(33333), KROReceiveEvent(CreateEvent(NULL, TRUE, FALSE, NULL)),
 	cur_frame_mode(VYKL)
 {
 
@@ -180,9 +180,59 @@ bool FrameTcpSender::setMKU_RU(FrameTcpSender::RU_MODES mode)
 	numberIntoBA(ba, int(mode), 0);
 	if(!execEasyByteCommand(ru_command, ba, false))
 		return execEasyByteCommand(ru_command, ba);
-	
+	 
 	return true;
 }
+
+bool FrameTcpSender::getMT_TKS(QByteArray &ba)
+{
+	toProtocol("Передача команды запроса массива МТ_ТКС");
+	try
+	{
+		if (!connectToMKI())
+			return false;
+
+		if (!sendSocket)
+		{
+			emit toProtocol("Нет подключения к МКИ");
+			return false;
+		}
+		QByteArray body;
+		int dataSize = body.count() + 4, crc_body_ind = body.count();
+		QByteArray send_msg = createCommandHeader(0 , dataSize/*, port*/); /*0 - команда на запрос массива МТ-ТКС*/
+		send_msg.resize(msgHeaderLen + dataSize);
+
+		std::copy(body.begin(), body.end(), send_msg.begin() + msgHeaderLen);
+		///body for CRC32
+		QByteArray tmp;
+		std::copy(send_msg.begin() + msgHeaderLen, send_msg.end(), std::back_inserter(tmp));
+		numberIntoBA(send_msg, sp_getCRC32((unsigned char*)tmp.data(), dataSize - 4), msgHeaderLen + crc_body_ind);//CRC32
+
+		sendSocket->write(send_msg);
+		/*if(!sendSocket->isOpen() && !connectToMKI())
+		return false;*/
+
+
+			/*if(!sendSocket->isOpen() && !connectToMKI())
+			return false;*/
+
+			
+				ba = sendSocket->readAll();
+				
+		bool res = checkKRP(ba, 0);
+		return res;
+			
+	}
+
+	catch (...)
+	{
+		toProtocol("Отладочная информация: неизвестное исключение в FrameTcpSender::execEasyByteCommand");
+		return false;
+	}
+	return false;
+
+}
+
 
 bool FrameTcpSender::setMT_UA(const QList<int>& ip_list)
 {
@@ -220,7 +270,7 @@ bool FrameTcpSender::setMKU_RR(FrameTcpSender::RR_MODES mode)
 bool FrameTcpSender::setMZ_MVI(const QList<int>& addr_list, const int& I_TYPE)
 {
 	toProtocol("Передача команды MVI");
-	const int mvi_command = 10110, dataSize = 248, type_arr_ind = 4, type_prd_ind = 84,  addr_start_ind = 164;
+	const int mvi_command = 10107, dataSize = 248, type_arr_ind = 4, type_prd_ind = 84,  addr_start_ind = 164;
 	QByteArray ba; 
 	ba.resize(dataSize);
 	ba.fill(0, dataSize);

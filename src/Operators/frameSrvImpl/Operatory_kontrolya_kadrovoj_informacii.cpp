@@ -11,6 +11,7 @@
 #include <omp.h>
 #include <QSet>
 
+
 void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& N)
 {
 	if(receive < N)
@@ -1606,6 +1607,11 @@ int MApplication::PODKLYUCHIT_MKI()
 	
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
+
+	QByteArray mas_mt_tks;
+
+	frameSender.getMT_TKS(mas_mt_tks); //ПИНГ ДЛЯ ТИМА ПРИ ПОДКЛЮЧЕНИИ!!!
+	
 
 	toProtocol("Установка режима ЦУ");
 	if(!frameSender.setMKU_RU(FrameTcpSender::TSU))
