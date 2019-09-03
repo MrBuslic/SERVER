@@ -146,7 +146,14 @@ public:
 	const int header_LinkID_ind;
 	const int header_linkStat_ind;
 	const int header_err_stat_ind;
-	const int header_datasize_ind; 
+	const int header_datasize_ind;
+	const int header_reserve_ru;
+	const int header_reserve_rr;
+	const int header_reserve_ab_mtua;
+	const int header_reserve_ab_mvi;
+	const int header_reserve_rezh_pku;
+	const int header_reserve_rezh_inf;
+	const int header_reserve_ind_ka;
 	const int header_crc_header_ind;
 	const int msgHeaderLen;
 	const QString remoteHost;
@@ -186,7 +193,7 @@ public:
 	*	\brief установка МТ_ТКС
 	* 
 	*/
-	bool getMT_TKS(QByteArray &ba);
+	bool getMT_TKS(QByteArray &received_ba);
 	/**
 	*	\brief установка МТ_УА
 	* \param ip_list - список адресов

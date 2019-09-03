@@ -9,12 +9,15 @@
 #include <qdir.h>
 #include "instruments.h"
 
+
 FrameTcpBasic::FrameTcpBasic() : MsgRegN(0), msgHeaderLen(96),
 	header_addr_receiver_ind(4), header_addr_sender_ind(8),  header_MsgTypeC_ind(12),	
 	header_msg_reg_n_ind(16),	 header_sec_time_ind(20),	 header_usec_time_ind(24),  
 	header_krp_timeout_ind(28),	 header_kro_timeout_ind(32), header_err_stat_ind(40), 
 	header_LinkID_ind(48),		 header_linkStat_ind(52),	 header_datasize_ind(56),
-	header_crc_header_ind(92),	 remoteHost("10.44.4.13")
+	header_reserve_ru(60), header_reserve_rr(64), header_reserve_ab_mtua(68),
+	header_reserve_ab_mvi(72), header_reserve_rezh_pku(76), header_reserve_rezh_inf(80), header_reserve_ind_ka(84),
+	header_crc_header_ind(92),	 remoteHost(instr::GetIpFromSettings("MKI"))
 {
 		err_map.insert(ERR_RCV_MSG,			"Код общей ошибки - неуспешного приема сообщения");
 		err_map.insert(ERR_PROC_MSG,		"Код общей ошибки – неуспешной обработки сообщения");
@@ -184,7 +187,7 @@ bool FrameTcpSender::setMKU_RU(FrameTcpSender::RU_MODES mode)
 	return true;
 }
 
-bool FrameTcpSender::getMT_TKS(QByteArray &ba)
+bool FrameTcpSender::getMT_TKS(QByteArray &received_ba)
 {
 	toProtocol("Передача команды запроса массива МТ_ТКС");
 	try
@@ -198,7 +201,7 @@ bool FrameTcpSender::getMT_TKS(QByteArray &ba)
 			return false;
 		}
 		QByteArray body;
-		int dataSize = body.count() + 4, crc_body_ind = body.count();
+		int dataSize = body.count(), crc_body_ind = body.count();
 		QByteArray send_msg = createCommandHeader(0 , dataSize/*, port*/); /*0 - команда на запрос массива МТ-ТКС*/
 		send_msg.resize(msgHeaderLen + dataSize);
 
@@ -206,16 +209,18 @@ bool FrameTcpSender::getMT_TKS(QByteArray &ba)
 		///body for CRC32
 		QByteArray tmp;
 		std::copy(send_msg.begin() + msgHeaderLen, send_msg.end(), std::back_inserter(tmp));
-		numberIntoBA(send_msg, sp_getCRC32((unsigned char*)tmp.data(), dataSize - 4), msgHeaderLen + crc_body_ind);//CRC32
+		numberIntoBA(send_msg, sp_getCRC32((unsigned char*)tmp.data(), 0), msgHeaderLen + crc_body_ind);//CRC32
 
 		sendSocket->write(send_msg);
 
-		QByteArray received_ba;
+
 		if (!sendSocket->waitForReadyRead(5000) || !sendSocket->bytesAvailable())
 			return false;
 		else
 			received_ba = sendSocket->readAll();
 		
+		unsigned int ru = numberFromBA<unsigned int>(received_ba, header_reserve_ru);
+		qDebug() << received_ba.toHex();
 		bool res = checkKRP(received_ba, 0);
 		return res;
 			
@@ -475,7 +480,9 @@ bool FrameTcpReceiver::startListen()
 			return true;
 
 		pfi.clearData();
-		serv_adr = QHostAddress("192.168.1.101");
+
+
+		serv_adr = QHostAddress(instr::GetIpFromSettings("comapp1_server_ip")/*"192.168.1.101"*/);
 		if(listenServer->listen(/*QHostAddress::Any*/serv_adr, port))
 			connect(listenServer, SIGNAL(newConnection()), this, SLOT(receiveSlot())/*, Qt::QueuedConnectionction*/);
 		else
@@ -1063,7 +1070,7 @@ void FrameTcpReceiver::run()
 		delete listenServer;
 	listenServer = new QTcpServer();
 	
-	serv_adr = QHostAddress("192.168.1.13");
+	serv_adr = QHostAddress(instr::GetIpFromSettings("comappFrame_server_ip")/*"192.168.1.13"*/);
 	if(listenServer->listen(/*QHostAddress::Any*/serv_adr, port))
 		connect(listenServer, SIGNAL(newConnection()), this, SLOT(receiveSlot()), Qt::DirectConnection);
 	else

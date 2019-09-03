@@ -1611,7 +1611,10 @@ int MApplication::PODKLYUCHIT_MKI()
 	QByteArray mas_mt_tks;
 
 	frameSender.getMT_TKS(mas_mt_tks); //ПИНГ ДЛЯ ТИМА ПРИ ПОДКЛЮЧЕНИИ!!!
+	unsigned int ru = frameSender.numberFromBA<unsigned int>(mas_mt_tks, frameSender.header_reserve_ru);
 	
+	if (ru == 1)
+	{
 
 	toProtocol("Установка режима ЦУ");
 	if(!frameSender.setMKU_RU(FrameTcpSender::TSU))
@@ -1631,7 +1634,11 @@ int MApplication::PODKLYUCHIT_MKI()
 	toProtocol("Установка МВИ");
 	if(!frameSender.setMZ_MVI(ip_list, i_type))
 		throw std::logic_error("Ошибка установки МВИ");
-	
+	}
+
+	else
+		toProtocol("Шкаф МКИ уже подключен. Режим управления - ЦУ");
+
 	return res;
 }
 
@@ -1643,17 +1650,29 @@ int MApplication::OTKLYUCHIT_MKI()
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
 
-	toProtocol("Сброс режима кадра");
-	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
-	
-	toProtocol("Установка режима МУ");
-	if(!frameSender.setMKU_RU(FrameTcpSender::MU))
-		throw std::logic_error("Ошибка установки режима МУ МКИ");
+	QByteArray mas_mt_tks;
 
-	//mki_dev->stopMKI();
+	frameSender.getMT_TKS(mas_mt_tks); 
+	unsigned int ru = frameSender.numberFromBA<unsigned int>(mas_mt_tks, frameSender.header_reserve_ru);
 
-	toProtocol("Для возобновления работы со шкафом МКИ необходимо выключить режим МУ");
-	
+	if (ru == 2)
+	{
+
+		toProtocol("Сброс режима кадра");
+		frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
+
+		toProtocol("Установка режима МУ");
+		if (!frameSender.setMKU_RU(FrameTcpSender::MU))
+			throw std::logic_error("Ошибка установки режима МУ МКИ");
+
+		//mki_dev->stopMKI();
+
+		toProtocol("Для возобновления работы со шкафом МКИ необходимо выключить режим МУ");
+	}
+	else
+	{
+		toProtocol("МКИ в режиме МУ. Для возобновления работы со шкафом МКИ необходимо выключить режим МУ");
+	}
 	return res;
 }
 
@@ -1682,27 +1701,41 @@ int MApplication::UST_REZH_KADR_MKI(QString REZHIM)
 
 	/*int tmp_res = 0;
 	emitRemoteCall("РЕЖИМ_ПРИЕМА_МЦА", QVariantList() << cur_mode_for_srv1, tmp_res);*/
+	QByteArray mas_mt_tks;
+	frameSender.getMT_TKS(mas_mt_tks);
+	unsigned int ru = frameSender.numberFromBA<unsigned int>(mas_mt_tks, frameSender.header_reserve_ru);
 
-	int imit_res = 0;
-	toProtocol("Проверка на включенный имитатор информации...");
-	emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), imit_res);	
-	bool imitator = !imit_res;
-	toProtocol(QString("Имитатор информации %1").arg(imitator ?  "включен!": "выключен!"));
-
-	mki_dev->getFrameReceiver().setFrameHatSize(mki_dev->getFrameMKIHat());
-	mki_dev->getFrameReceiver().setSaveImitInfCBK(imitator);
-	toProtocol("Сброс режима кадра");
-	frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
-	mki_dev->setMode(REZHIM);
-	//Очистка блока 
-	Sleep(2000);
-	ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
-	pfi.clearData();
-	toProtocol("Установка режима кадра "+REZHIM);
-	if(!frameSender.setMKU_RPIK(mode))
-		throw std::logic_error(QString("Ошибка установки режима " + REZHIM)\
-		.toUtf8().data());
+	if (ru == 2)
+	{
+		unsigned int rezh_inf = frameSender.numberFromBA<unsigned int>(mas_mt_tks, frameSender.header_reserve_rezh_inf);
 		
+		if(rezh_inf == mode)
+		{ 
+			int imit_res = 0;
+			toProtocol("Проверка на включенный имитатор информации...");
+			emitRemoteCall("СОСТОЯНИЕ_ИМИТ_КАДР", QVariantList(), imit_res);
+			bool imitator = !imit_res;
+			toProtocol(QString("Имитатор информации %1").arg(imitator ? "включен!" : "выключен!"));
+
+			mki_dev->getFrameReceiver().setFrameHatSize(mki_dev->getFrameMKIHat());
+			mki_dev->getFrameReceiver().setSaveImitInfCBK(imitator);
+			toProtocol("Сброс режима кадра");
+			frameSender.setMKU_RPIK(FrameTcpSender::VYKL);
+			mki_dev->setMode(REZHIM);
+			//Очистка блока 
+			Sleep(2000);
+			ProcessFrameInf& pfi = mki_dev->getCBKInfDescriptor();
+			pfi.clearData();
+			toProtocol("Установка режима кадра " + REZHIM);
+			if (!frameSender.setMKU_RPIK(mode))
+				throw std::logic_error(QString("Ошибка установки режима " + REZHIM)\
+					.toUtf8().data());
+		}
+		else
+		{
+			toProtocol("Режима кадра " + REZHIM + " уже установлен");
+		}
+	}
 	return res;
 }
 
@@ -1715,10 +1748,29 @@ int MApplication::SNYAT_REZH_KADR_MKI()
 
 	MKIModuleDevice* mki_dev = *getModuleReference<MKIModule>();
 	FrameTcpSender& frameSender = mki_dev->getFrameSender();
-	toProtocol("Сброс режима кадра");
-	if(!frameSender.setMKU_RPIK(FrameTcpSender::VYKL))
-		throw std::logic_error("Ошибка снятия режима");
+	
+	
+	QByteArray mas_mt_tks;
+	frameSender.getMT_TKS(mas_mt_tks);
+	unsigned int ru = frameSender.numberFromBA<unsigned int>(mas_mt_tks, frameSender.header_reserve_ru);
 
+	if (ru == 2)
+	{
+		unsigned int rezh_inf = frameSender.numberFromBA<unsigned int>(mas_mt_tks, frameSender.header_reserve_rezh_inf);
+
+		if (rezh_inf != 0)
+		{
+
+
+			toProtocol("Сброс режима кадра");
+			if (!frameSender.setMKU_RPIK(FrameTcpSender::VYKL))
+				throw std::logic_error("Ошибка снятия режима");
+		}
+		else
+		{
+			toProtocol("Режим кадра был сброшен");
+		}
+	}
 	return res;
 }
 
