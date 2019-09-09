@@ -4,7 +4,7 @@
 void MCA_TM_Db_Writer::run()
 {
 	SettingsManager sett("Cometa", "СПО МКПА МЦА");
-	mca_ctrl = std::make_unique<MongoMCADBController_v3>();
+	mca_ctrl = std::make_unique<MongoTMDBController_v3>("tm_mca_bd", "ТМ МЦА");
 	QString conn = sett.GetString("MCA_bd", "127.0.0.1:27018");
 	mca_tm_connected = mca_ctrl->tryConnect("", conn, false);
 	log_timer = new QTimer;
@@ -14,7 +14,7 @@ void MCA_TM_Db_Writer::run()
 	exec();
 }
 
-void MCA_TM_Db_Writer::add_message_list_db(std::vector<MsgFromMCADB>& msg_list)
+void MCA_TM_Db_Writer::add_message_list_db(std::vector<MsgFromTMDB>& msg_list)
 {
 	QMutexLocker lock(&msgs_mutex);
 	if (msg_list.empty())
@@ -22,7 +22,7 @@ void MCA_TM_Db_Writer::add_message_list_db(std::vector<MsgFromMCADB>& msg_list)
 	std::copy(msg_list.begin(), msg_list.end(), std::back_inserter(msgs));
 }
 
-void MCA_TM_Db_Writer::add_message_db(MsgFromMCADB& msg)
+void MCA_TM_Db_Writer::add_message_db(MsgFromTMDB& msg)
 {
 	QMutexLocker lock(&msgs_mutex);
 	msgs.push_back(msg);
@@ -30,7 +30,7 @@ void MCA_TM_Db_Writer::add_message_db(MsgFromMCADB& msg)
 
 void MCA_TM_Db_Writer::timer_timeout()
 {
-	std::vector<MsgFromMCADB> tmp_msgs;
+	std::vector<MsgFromTMDB> tmp_msgs;
 	{
 		QMutexLocker lock(&msgs_mutex);
 		if (msgs.empty())

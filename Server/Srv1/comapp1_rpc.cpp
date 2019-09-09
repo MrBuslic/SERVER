@@ -6107,6 +6107,16 @@ bool RPC_comapp1_SLOT_Object::connect_mbk07()
 	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished connect_mbk07 %1").arg(tmp_ret_params));
 	return res.toBool();
 }
+bool RPC_comapp1_SLOT_Object::connect_ukp()
+{
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call connect_ukp %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("connect_ukp()", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished connect_ukp %1").arg(tmp_ret_params));
+	return res.toBool();
+}
 void RPC_comapp1_SLOT_Object::dataFromFrameSlot(QVariantList frame_data)
 {
 	QVariantList tmp_list;

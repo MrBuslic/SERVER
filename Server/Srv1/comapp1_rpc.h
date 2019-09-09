@@ -447,6 +447,7 @@ public slots:
 	void getStatus();
 	bool connect_to_monitor();
 	bool connect_mbk07();
+	bool connect_ukp();
 	void dataFromFrameSlot(QVariantList frame_data);
 	////////////////////////////////////
 	QVariantList Modules();

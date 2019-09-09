@@ -113,7 +113,7 @@ signals:
 	void toProtocol(QString msg);
 	void toLog(QString msg);
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);
-	void resistChanged_db(std::vector<MsgFromMCADB>& msg_list);
+	void resistChanged_db(std::vector<MsgFromTMDB>& msg_list);
 	void resistMeasureErr();
 	void measuring(bool flag);
 };

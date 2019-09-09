@@ -39,8 +39,8 @@ void MN8Thread::run()
 						ignor_next_pack--;
 					else
 					{
-						std::vector<MsgFromMCADB> tmp_msgs;
-						MsgFromMCADB tmp_single_msg;
+						std::vector<MsgFromTMDB> tmp_msgs;
+						MsgFromTMDB tmp_single_msg;
 						for (int i = 0; i < mn8_dev->sample_count; i++)
 						{
 							tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());

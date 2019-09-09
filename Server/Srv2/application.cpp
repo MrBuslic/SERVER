@@ -693,8 +693,8 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 		toLog(QString("Контроль сопротивлений утечки: Сопротивление R+ равно %1кОм %2").arg(Rplus / 1000, 0, 'g', 6).arg((Rplus > et_plus) ? "НОРМА" : "НЕ НОРМА"));
 		toLog(QString("Контроль сопротивлений утечки: Сопротивление R- равно %1кОм %2").arg(Rmin / 1000, 0, 'g', 6).arg((Rmin > et_minus) ? "НОРМА" : "НЕ НОРМА"));
 
-		std::vector<MsgFromMCADB> tmp_msgs;
-		MsgFromMCADB tmp_single_msg;
+		std::vector<MsgFromTMDB> tmp_msgs;
+		MsgFromTMDB tmp_single_msg;
 		tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
 		tmp_single_msg.tm_code = 2;
 		tmp_single_msg.value = Rplus;

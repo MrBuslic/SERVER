@@ -2,7 +2,7 @@
 #define MCATMDBREADER_H
 
 //#include <QThread>
-#include "MCADBController.hpp"
+#include "TMDBController.hpp"
 
 //Чтение сообщений в БД ТМ МЦА 
 class MCA_TM_Db_Reader : public QObject
@@ -39,7 +39,7 @@ public:
 	bool isErr();
 	QString getErrText();
 private:
-	std::unique_ptr<MCADBController> mca_ctrl;
+	std::unique_ptr<TMDBController> mca_ctrl;
 	bool err;
 	QString errText;
 	QString getQueryStr(int tm_code, QString DATA_NACHALA, QString DATA_OKONCHANIYA);

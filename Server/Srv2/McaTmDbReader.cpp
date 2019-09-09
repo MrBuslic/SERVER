@@ -5,9 +5,9 @@ MCA_TM_Db_Reader::MCA_TM_Db_Reader(QObject *parent) : QObject(parent)
 {
 	err = false;
 	errText = "";
-	mca_ctrl = std::make_unique<MongoMCADBController_v3>();
+	mca_ctrl = std::make_unique<MongoTMDBController_v3>("tm_mca_bd", "ТМ МЦА");
 	connect(this, &MCA_TM_Db_Reader::error, this, &MCA_TM_Db_Reader::errorIn);
-	connect(mca_ctrl.get(), &MongoMCADBController_v3::error, this, &MCA_TM_Db_Reader::errorIn);
+	connect(mca_ctrl.get(), &MongoTMDBController_v3::error, this, &MCA_TM_Db_Reader::errorIn);
 
 	SettingsManager sett("Cometa", "СПО МКПА МЦА");
 	QString conn = sett.GetString("MCA_bd", "127.0.0.1:27018");
