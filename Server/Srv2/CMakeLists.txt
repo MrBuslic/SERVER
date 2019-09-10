@@ -7,7 +7,6 @@ enable_language(CXX)
 add_definitions(-DSECOND_SERVER)
 add_definitions(-D__WIN32__)
 
-add_definitions(-DSTATIC_LIBMONGOCLIENT)
 add_definitions(-DNOMINMAX)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
@@ -43,6 +42,14 @@ fullyremove_impl(frame mchi_descriptor.hpp)
 fullyremove_impl(frame frameSettings.hpp)
 fullyremove_impl(BKOIOLS BKOIReceiver.h)
 fullyremove_impl(BKOIOLS BKOIReceiver.cpp)
+
+###
+#if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
+#endif()
+find_package(libmongocxx REQUIRED)
+include_directories(${LIBMONGOCXX_INCLUDE_DIRS})
+###
 
 include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include 
 ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/mongo_ctrl ${PROJECT_SOURCE_DIR}/../../../lib/mongo_ctrl_v3 ${PROJECT_SOURCE_DIR}/../../../lib/db_ctrl)
@@ -96,7 +103,7 @@ target_link_libraries (comapp2 ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc
                                              unkp50_32.lib unmosc5_32.lib unvvk4.lib unis4.lib
                                              unols_32.lib unmbase_32.lib unmn8i_32.lib unmn3i_32.lib
                                              unmfsk24_32.lib Vtvm6068_32.lib unads128_32.lib
-                                             VISA32.lib Winmm.lib unrbstd_32.lib rsnrpz.lib test1003.lib mongo_controller db_ctrl)
+                                             VISA32.lib Winmm.lib unrbstd_32.lib rsnrpz.lib test1003.lib mongo_controller db_ctrl ${LIBMONGOCXX_LIBRARIES})
 
 
 set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
