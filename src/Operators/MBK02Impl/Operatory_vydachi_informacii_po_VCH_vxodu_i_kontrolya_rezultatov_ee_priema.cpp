@@ -1,63 +1,101 @@
 #include "application.h"
 
-int MApplication::CHTENIE_PARAMETROV_SINXR(QString IMYA)
+int MApplication::CHTENIE_PARAMETROV_SINXR(QVariantList& IMYA)
 {
-	return NOT_IMPLEMENTED;
+	auto &kprd_handler = getModuleReference<KPRDModule>();
+	IMYA.clear();
+	IMYA << kprd_handler.get_nkl();
+	IMYA << kprd_handler.get_nkp();
+	IMYA << kprd_handler.get_nvs();
+	toProtocol(QString("НКЛ = %1").arg(kprd_handler.get_nkl()));
+	toProtocol(QString("НКП = %1").arg(kprd_handler.get_nkp()));
+	toProtocol(QString("НВС = %1").arg(kprd_handler.get_nvs()));
+	return SUCCESS;
 }
 
-int MApplication::CHTENIE_NK(QString IMYA)
+int MApplication::CHTENIE_NK(int& IMYA)
 {
-	return NOT_IMPLEMENTED;
+	auto &kprd_handler = getModuleReference<KPRDModule>();
+	IMYA = kprd_handler.get_nk();
+	toProtocol(QString("НК = %1").arg(kprd_handler.get_nk()));
+	return SUCCESS;
 }
 
-int MApplication::CHTENIE_PARAMETROV_KPI(QString IMYA)
+int MApplication::CHTENIE_PARAMETROV_KPI(QVariantList& IMYA)
 {
-	return NOT_IMPLEMENTED;
+	auto &kprd_handler = getModuleReference<KPRDModule>();
+	IMYA.clear();
+	IMYA << kprd_handler.get_speed();
+	IMYA << kprd_handler.get_len();
+	IMYA << kprd_handler.get_nr();
+	toProtocol(QString("Скорость = %1").arg(kprd_handler.get_speed()));
+	toProtocol(QString("Длина = %1").arg(kprd_handler.get_len()));
+	if (kprd_handler.get_nr() == 0xFF)
+		toProtocol("Без искажений");
+	else
+		toProtocol(QString("Искажаемый разряд = %1").arg(kprd_handler.get_nr()));
+	return SUCCESS;
 }
 
 int MApplication::VYDAT_KPRD(QString znach)
 {
-	try
-	{
-		if (znach == "0")
-			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
-		if (znach == "1")
-			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
-		if (znach == "П")
-			(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	if (znach == "НОЛЬ")
+		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_0);
+	if (znach == "ОДИН")
+		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_1);
+	if (znach == "ПАУЗА")
+		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_P);
+	if (znach == "ВЫКЛ")
+		(*getModuleReference<KPRDModule>())->vydat_kprd(KPI_R);
+
+
 	return SUCCESS;
 }
 
 int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
 {
-	try
-	{
-		BYTE* tmp = new BYTE[16];
-		BYTE* tmp_p1 = (BYTE*)&p1;
-		BYTE* tmp_p2 = (BYTE*)&p2;
-		BYTE* tmp_p3 = (BYTE*)&p3;
-		BYTE* tmp_p4 = (BYTE*)&p4;
-		std::copy(tmp_p1, tmp_p1+4, tmp);
-		std::copy(tmp_p2, tmp_p2+4, tmp+4);
-		std::copy(tmp_p3, tmp_p3+4, tmp+8);
-		std::copy(tmp_p4, tmp_p4+4, tmp+12);
-		(*getModuleReference<KPRDModule>())->vch_message(tmp);
-		delete tmp;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	boost::shared_ptr<BYTE> tmp(new BYTE[16]);
+	BYTE* tmp_p1 = (BYTE*)&p1;
+	BYTE* tmp_p2 = (BYTE*)&p2;
+	BYTE* tmp_p3 = (BYTE*)&p3;
+	BYTE* tmp_p4 = (BYTE*)&p4;
+	std::copy(tmp_p1, tmp_p1+4, tmp.get());
+	std::copy(tmp_p2, tmp_p2+4, tmp.get()+4);
+	std::copy(tmp_p3, tmp_p3+4, tmp.get()+8);
+	std::copy(tmp_p4, tmp_p4+4, tmp.get()+12);
+	(*getModuleReference<KPRDModule>())->vch_message(tmp.get());
+
 	return SUCCESS;
 }
 
+int MApplication::VYDAT_KPI_NEPRER(int S1, int Tv)
+{
+	boost::shared_ptr<BYTE> tmp(new BYTE[16]);
+	std::fill_n(tmp.get(), 16, (BYTE)S1);
+	/*
+	BYTE* tmp_s1 = (BYTE*)&S1;
+	std::copy(tmp_s1, tmp_s1+4, tmp.get());
+	std::copy(tmp_s1, tmp_s1+4, tmp.get()+4);
+	std::copy(tmp_s1, tmp_s1+4, tmp.get()+8);
+	std::copy(tmp_s1, tmp_s1+4, tmp.get()+12);
+	*/
+	(*getModuleReference<KPRDModule>())->vch_message_timer(tmp.get(), Tv);
+
+	return SUCCESS;
+}
+
+
+int MApplication::VYDAT_KPI_TEXN(int CHISLO, int Tz, QString SIMV, int Tv)
+{
+	(*getModuleReference<KPRDModule>())->vch_message_tech(CHISLO, Tz, SIMV, Tv);
+	return SUCCESS;
+}
+
+int MApplication::KONFIG_KPI_PAUZA(int CHISLO)
+{
+	getModuleReference<KPRDModule>().set_pause_cycles(CHISLO);
+	return SUCCESS;
+}
 /**
  * \brief Оператор установки скорости передачи КПИ по ВЧ
 
@@ -67,15 +105,8 @@ int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
  */
 int MApplication::USTANOVIT_SKOROST_KPI(QString SK)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_kpi_freq(SK);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_kpi_freq(SK);
+
 	return SUCCESS;
 }
 /**
@@ -87,15 +118,7 @@ int MApplication::USTANOVIT_SKOROST_KPI(QString SK)
  */
 int MApplication::USTANOVIT_DLINA_KPI(QString D)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_kpi_length(D);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_kpi_length(D);
 	return SUCCESS;
 }
 /**
@@ -107,16 +130,8 @@ int MApplication::USTANOVIT_DLINA_KPI(QString D)
  */
 int MApplication::USTANOVIT_ISKAZHENIE_KPI(int NR)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nr(static_cast<unsigned char>(NR));
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nr(static_cast<unsigned char>(NR));
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки нормальных параметров передачи КПИ
@@ -137,16 +152,8 @@ int MApplication::USTANOVIT_NORMA_KPI()
  */
 int MApplication::USTANOVIT_NKL_SINXR(int NKL)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nkl(static_cast<unsigned char>(NKL));
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nkl(static_cast<unsigned char>(NKL));
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки НКП синхропосылки КПИ
@@ -157,16 +164,8 @@ int MApplication::USTANOVIT_NKL_SINXR(int NKL)
  */
 int MApplication::USTANOVIT_NKP_SINXR(int NKP)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nkp(static_cast<unsigned char>(NKP));
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nkp(static_cast<unsigned char>(NKP));
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки НВС синхропосылки КПИ
@@ -177,40 +176,24 @@ int MApplication::USTANOVIT_NKP_SINXR(int NKP)
  */
 int MApplication::USTANOVIT_NVS_SINXR(int NVS)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nvs(static_cast<unsigned char>(NVS));
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nvs(static_cast<unsigned char>(NVS));
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки СЧЗК для синхропосылок
 
  *
-\param С1 - шестнадцатиразрядное слово 
-\param С2 - шестнадцатиразрядное слово 
-\param С3 - шестнадцатиразрядное слово 
-\param С4 - шестнадцатиразрядное слово 
-\param С5 - шестнадцатиразрядное слово 
+\param S1 - шестнадцатиразрядное слово 
+\param S2 - шестнадцатиразрядное слово 
+\param S3 - шестнадцатиразрядное слово 
+\param S4 - шестнадцатиразрядное слово 
+\param S5 - шестнадцатиразрядное слово 
 
  */
 int MApplication::USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_schzk(S1,S2,S3,S4,S5);
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_schzk(S1,S2,S3,S4,S5);
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки НК для КПИ
@@ -221,31 +204,14 @@ int MApplication::USTANOVIT_SCHZK_SINXR(int S1, int S2, int S3, int S4, int S5)
  */
 int MApplication::USTANOVIT_NK_KPI(int NK)
 {
-	try
-	{
-		getModuleReference<KPRDModule>().set_nk(NK);
-		return SUCCESS;
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().set_nk(NK);
+	return SUCCESS;
 }
 
 int MApplication::AVTO_SINXR(QString PK, int K)
 {
-	bool res = false;
-	try
-	{
-		res = getModuleReference<KPRDModule>().vch_autosync(PK,K);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-	return res?SUCCESS:LOGIC_ERROR;
+	bool res = getModuleReference<KPRDModule>().vch_autosync(PK, K);
+	return res ? SUCCESS : LOGIC_ERROR;
 }
 /**
  * \brief Оператор установки режима командного канала ПК1
@@ -278,18 +244,8 @@ int MApplication::USTANOVIT_PK2(int K)
 int MApplication::PEREDAT_PK1()
 {
 	bool res = false;
-	try
-	{
-		getModuleReference<KPRDModule>().vch_sync("ПК1");
-		res = (SKPRDModule::Instance().getPUPS() == 1);
-		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-	return res?SUCCESS:LOGIC_ERROR;
+	getModuleReference<KPRDModule>().vch_sync("ПК1");
+	return SUCCESS;
 }
 /**
  * \brief Оператор установки режима ПК -  2
@@ -300,18 +256,8 @@ int MApplication::PEREDAT_PK1()
 int MApplication::PEREDAT_PK2()
 {
 	bool res = false;
-	try
-	{
-		getModuleReference<KPRDModule>().vch_sync("ПК2");
-		res = (SKPRDModule::Instance().getPUPS() == 2);
-		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
-	return res?SUCCESS:LOGIC_ERROR;
+	getModuleReference<KPRDModule>().vch_sync("ПК2");
+	return SUCCESS;
 }
 /**
  * \brief Оператор контроля КПИ1
@@ -323,20 +269,16 @@ int MApplication::PEREDAT_PK2()
 int MApplication::KONTROL_KPI1(int KPI, int SI)
 {
 	bool res = false;
-	try
-	{
-		auto& kprd_handler=getModuleReference<KPRDModule>();
-		kprd_handler.vch_kpi1(KPI, SI == 1);
- 		int pups_code = (1-SI)*3+SI*0xB;///////формула указана в прил 1
-		res = (kprd_handler.getPUPS() == pups_code);
-		toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	auto& kprd_handler=getModuleReference<KPRDModule>();
+	//kprd_handler.vch_kpi1(KPI, SI == 1);!!!!!!!!!!FIX!!!!!!!!!!
+	/*
+	int pups_code = (1-SI)*3+SI*0xB;///////формула указана в прил 1
+	res = (kprd_handler.getPUPS() == pups_code);
+	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
+
 	return res?SUCCESS:LOGIC_ERROR;
+	*/
+	return SUCCESS;
 }
 /**
  * \brief Контроль КПИ2
@@ -349,22 +291,19 @@ int MApplication::KONTROL_KPI1(int KPI, int SI)
 int MApplication::KONTROL_KPI2(QString VS, int SLOVO)
 {
 	bool res = false;
-	try
-	{
-		auto& kprd_handler=getModuleReference<KPRDModule>();
-		kprd_handler.vch_kpi2(SLOVO, (VS=="КС")?1:0);
-		int pups_code = (VS=="КС")?4:0xF;
-		res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
-		toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
-		if (!kprd_handler.getKPI().isEmpty())
-			toProtocols(QString("Получено КПИ %1").arg(kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	auto& kprd_handler=getModuleReference<KPRDModule>();
+	kprd_handler.vch_kpi2(SLOVO, (VS=="КС")?1:0);
+	/*
+	int pups_code = (VS=="КС")?4:0xF;
+	res = ((kprd_handler.getPUPS() == pups_code)&&((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)) == SLOVO));
+	toProtocols(QString("Получен ПУПС %1").arg(kprd_handler.getPUPS()));
+	if (!kprd_handler.getKPI().isEmpty())
+		toProtocols(QString("Получено КПИ 0x%1").arg((kprd_handler.getKPI()[0].toInt() + (kprd_handler.getKPI()[1].toInt() << 16)), 4, 16, QChar('0')));
+
 	return res?SUCCESS:LOGIC_ERROR;
+	*/
+
+	return SUCCESS;
 }
 
 /**
@@ -379,13 +318,24 @@ int MApplication::KONTROL_NET_SCHZK(QString PR, QString SOB)
 	bool res = false;
 	try
 	{
-		getModuleReference<KPRDModule>().vch_sync(PR);
-		res = (getModuleReference<KPRDModule>().getPUPS() == getModuleReference<KPRDModule>().getKPI_SYNC_code(SOB));
+		int test_pups = getModuleReference<KPRDModule>().getKPI_SYNC_code(SOB);
+		if(SOB != "ОТС")
+		{
+			getModuleReference<KPRDModule>().vch_sync(PR);
+			int res_pups = getModuleReference<KPRDModule>().getPUPS();
+			toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(test_pups));
+			res = (res_pups == test_pups);
+		}
+		else
+		{
+			getModuleReference<KPRDModule>().vch_sync_without_KPI(PR);
+			res = true;
+		}
 	}
 	catch(std::exception& err)
 	{
-		if ((SOB == "ОТС") && ( !strcmp(err.what(), "ПУПС не получен")))
-			return SUCCESS;
+		if ((SOB == "ОТС") && (!strcmp(err.what(), "ПУПС не получен")))
+			LOG_AND_RETURN("ПУПС не получен", SUCCESS);
 		toProtocol(QString(typeid(err).name()) + ". " + err.what());
 		return DRIVER_ERROR;
 	}
@@ -402,19 +352,15 @@ int MApplication::KONTROL_NET_SCHZK(QString PR, QString SOB)
 int MApplication::KONTROL_NET_KPI(QString KPI, QString SOB)
 {
 	bool res = false;
-	try
-	{
-		if (KPI == "КПИ1")
-			getModuleReference<KPRDModule>().vch_kpi1(0x12344321, 0/*без искажений*/);
-		else
-			getModuleReference<KPRDModule>().vch_kpi2(0x12344321, 1/*КС*/);
-		res = (getModuleReference<KPRDModule>().getPUPS() == getModuleReference<KPRDModule>().getKPI_kpi_code(SOB));
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	//int test_pups = getModuleReference<KPRDModule>().getKPI_kpi_code(SOB);
+	//if (KPI == "КПИ1")
+	//	getModuleReference<KPRDModule>().vch_kpi1(0x12344321, 0);
+	//else
+	//	getModuleReference<KPRDModule>().vch_kpi2(0x12344321, 1, SOB == "НПР");
+	//int res_pups = getModuleReference<KPRDModule>().getPUPS();
+	//toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(test_pups));
+	//res = (res_pups == test_pups);
+
 	return res?SUCCESS:LOGIC_ERROR;
 }
 /**
@@ -429,20 +375,16 @@ int MApplication::KONTROL_NET_KPI(QString KPI, QString SOB)
 int MApplication::KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO)
 {
 	bool res = false;
-	try
-	{
-		getModuleReference<KPRDModule>().vch_kpi2_din(NAPR=="увеличение", SLOVO, (VS=="КС")?1:0);
-		int pups_code = (VS=="КС")?4:0xF;
-		int res_pups = getModuleReference<KPRDModule>().getPUPS();
-		toProtocol(QString("Получен ПУПС: ").arg(res_pups));
-		res = (res_pups == pups_code);
-	}
-	catch(std::exception& err)
-	{
-		toProtocol(QString(typeid(err).name()) + ". " + err.what());
-		return DRIVER_ERROR;
-	}
+	getModuleReference<KPRDModule>().vch_kpi2_din(NAPR=="уменьшение", SLOVO, (VS=="КС")?1:0);
+	int pups_code = (VS=="КС")?4:0xF;
+	/*
+	int res_pups = getModuleReference<KPRDModule>().getPUPS();
+	toProtocol(QString("Получен ПУПС %1 (ожидался %2)").arg(res_pups).arg(pups_code));
+	res = (res_pups == pups_code);
+
 	return res?SUCCESS:LOGIC_ERROR;
+	*/
+	return SUCCESS;
 }
 /**
  * \brief Оператор контроля разовых команд непосредственного исполнения
@@ -455,6 +397,7 @@ int MApplication::KONTROL_KPI2_DINAMIKA(QString NAPR, QString VS, int SLOVO)
 int MApplication::KONTROL_RKN(QString IMYA, QString PR)
 {
 	return NOT_IMPLEMENTED;
+
 }
 /**
  * \brief Оператор выдачи РКН по входу 1

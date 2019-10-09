@@ -23,7 +23,6 @@ include(../ComponentModify.txt)
 ADD_KPA_COMPONENTS(PUOP Operators mbk04Impl OLS MFSK24 MBK04 MBASE Settings Tools)
 
 
-
 #TODO - Возможно нужно потом убрать:
 #include(ComponentModify.txt)
 

@@ -29,9 +29,9 @@ int main(int argc, char **argv)
 	MApplication appobject;
 
 
-	//appobject.PREOBRAZ_KADR_V_KU10("d:/films/IK/fkpch_fail", "d:/films/IK/fkpch_fail/q10");
-	//appobject.CIKLOGRAMMA_VCH_KONTROL("d:/films/IK/shv_vch.xml", "9");
-	//appobject.CHTENIE_FAJLOV_KADRA("ВТФ", "d:/films/IK/m10_new", 0);
-	Sleep(20000);
+	//appobject.PREOBRAZ_KADR_V_KU10("d:/films/IK/FKPCH/A4", "d:/films/IK/FKPCH/A4/q10");
+	//qDebug() << appobject.CIKLOGRAMMA_VCH_KONTROL("d:/films/IK/CHKD/chkd.xml", "7");
+	//qDebug() << appobject.CHTENIE_FAJLOV_KADRA("ПИ15", "d:/films/IK/CHKD", 0);
+	//Sleep(200000);
 	return app.exec();
 }

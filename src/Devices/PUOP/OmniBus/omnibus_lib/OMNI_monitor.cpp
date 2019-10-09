@@ -125,7 +125,7 @@ ULONG SEQ_Handler::read_avaliable_data()
 	return BTICard_SeqCommRd(seqbuf, BUF_SIZE, cur_core);
 #else
 	ULONG blkcnt;
-	return BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core)
+	return BTICard_SeqBlkRd(seqbuf, BUF_SIZE, &blkcnt, cur_core);
 #endif
 }
 

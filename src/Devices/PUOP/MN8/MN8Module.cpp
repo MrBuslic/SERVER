@@ -12,7 +12,7 @@
 #pragma warning (pop)
 
 #include <boost/format.hpp>
-
+#ifndef MBK02_SERVER
 void MN8Thread::set_logging(bool _logging)
 {
 	QMutexLocker lock(&logging_mtx);
@@ -77,7 +77,7 @@ void MN8Thread::run()
 	}
 
 }
-
+#endif
 MN8Module::MN8Module()
 {
 	RenewDevices();
@@ -258,6 +258,16 @@ double MN8ModuleDevice::get_chan_val(int ch_num)
 	if (frames_read != 1)
 		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.",1);
 	return received_data[ch_num];
+}
+
+
+boost::shared_array<ViReal64> MN8ModuleDevice::get_chan_val()
+{
+	ViUInt32 frames_read;
+	int stat = unmn8i_read_packet(handler, 1, 1, received_data.get(), &frames_read);
+	if (frames_read != 1)
+		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.", 1);
+	return received_data;
 }
 
 class mn8_chan_indexes

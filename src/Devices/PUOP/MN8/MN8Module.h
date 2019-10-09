@@ -1,8 +1,9 @@
 #pragma once
 #include "hwmodule.h"
 #include <QTimer>
+#ifndef MBK02_SERVER
 #include "TMDBController.hpp"
-
+#endif
 /**
 *	\class MN8_Err
 *	\brief Класс описывающий ошибки МН8И
@@ -126,6 +127,8 @@ public:
 	*	\return Значение напряжения
 	*/
 	double get_chan_val(int ch_num);
+
+	boost::shared_array<ViReal64> get_chan_val();
 	/**
 	*	\brief Получение списка ошибок
 	*	\return Список ошибок
@@ -206,7 +209,7 @@ private:
 
 };
 
-
+#ifndef MBK02_SERVER
 class MN8Thread : public QThread
 {
 	Q_OBJECT
@@ -232,6 +235,7 @@ signals:
 	void u_utechki_current(double v, double u_et);
 	void u_utechki_current_db(std::vector<MsgFromTMDB>& msg_list);
 };
+#endif
 
 /**
 *	\class MN8Module
