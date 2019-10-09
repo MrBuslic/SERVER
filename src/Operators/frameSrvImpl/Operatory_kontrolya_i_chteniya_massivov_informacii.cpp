@@ -54,7 +54,7 @@ int MApplication::KONTROL_MCHI(QString BV, QString REZHIM, QVariantList NOM_PAR1
 	return SUCCESS;
 }
 
-int MApplication::KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI)
+int MApplication::KONTROL_MASSIVA_VCH(QString BV_NACH, QString BV_KON, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI)
 {
 	int res = SUCCESS;
 	IMYA_MASSIVA.replace("М", "M");//заменяем русскую на англ, если что
@@ -85,16 +85,23 @@ int MApplication::KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariant
 	}
 	
 	ProcessFrameInf& pfi = *get_current_processframeinf();
-	int int_bv = 0;
-	if((BV.toUpper() == "ТБВ") || (BV.toUpper() == "СЕЙЧАС"))
-		int_bv = int(signalObj->get_Monitor()->TBV()) / 4;
+	int int_bv_nach = 0;
+	int int_bv_kon = 0;
+	if((BV_NACH.toUpper() == "ТБВ") || (BV_NACH.toUpper() == "СЕЙЧАС"))
+		int_bv_nach = int(signalObj->get_Monitor()->TBV()) / 4;
 	else 
-		int_bv = decode_bv_to_tick(BV);
+		int_bv_nach = decode_bv_to_tick(BV_NACH);
+
+	if ((BV_KON.toUpper() == "ТБВ") || (BV_KON.toUpper() == "СЕЙЧАС"))
+		int_bv_kon = int(signalObj->get_Monitor()->TBV()) / 4;
+	else
+		int_bv_kon = decode_bv_to_tick(BV_KON);
+
 
 	QList<int> m_num_list = QList<int>() << m_ind;
 	QStringList str_list, bv_list;
 	FrameInf::M_ARR_DATA vals;
-	if(!pfi.getFullMArrayBeforeBV(0, int_bv, m_num_list, vals, bv_list, str_list))
+	if(!pfi.getFullMArrayBeforeBV(int_bv_nach, int_bv_kon, m_num_list, vals, bv_list, str_list))
 		res = LOGIC_ERROR;
 	
 	if(!vals.count())
