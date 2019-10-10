@@ -1,0 +1,319 @@
+#pragma once
+#include "hwmodule.h"
+
+typedef unsigned long long VERY_LONG;
+
+struct form_sost
+{
+	ViUInt32 data[2];
+	ViUInt32 mask[2];
+};
+
+enum OLS_PARTS
+{
+	REGISTER  = 1,
+	GENERATOR = 2
+};
+
+enum MODES
+{
+	NONE,
+	KPRD,
+	KPRM,
+	GSCH,
+	MBK
+};
+
+/**
+*	\class OLS_Err
+*	\brief Класс описывающий ошибки ОЛС
+*/
+class OLS_Err : public std::exception
+{
+public:
+	/**
+	*	\brief Конструктор класса OLS_Err
+	*	\param msg - текст сообщения
+	*	\param err_code - код ошибки
+	*/
+	OLS_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	///Код ошибки
+	int code;
+};
+
+/**
+*	\class Chan_group
+*	\brief Класс, позволяющий работать с группой каналов ОЛС
+*	Класс позволяет задавать значения отдельных каналов или маски каналов, учитывая положительную/отрицательную логику.
+*	Возвращает массивы данных и масок в формате дрйвера ОЛС
+*/
+class Chan_group : boost::noncopyable
+{
+public:
+	/**
+	*	\brief Конструктор класса Chan_group
+	*	\param _start_chan - номер первого канала в группе
+	*	\param _start_chan - номер последнего канала в группе
+	*	\param _pos - признак положительно/отрицательной логики
+	*/
+	Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos);
+	/*!
+	*	\brief Устанавливает значения каналов для заданного такта, стирая при этом содержимое. Получает на вход список каналов
+	*	\param chan_list - список каналов для установки
+	*	\param n - номер такта
+	*/
+	void set_channels(const QList<int>& chan_list, int n = 0);
+	/*!
+	*	\brief Устанавливает значения каналов для заданного такта, стирая при этом содержимое. Получает на вход номер канала
+	*	\param _chan - код каналов для установки
+	*	\param n - номер такта
+	*/
+	void set_channels(int _chan, int n =0);
+	/*!
+	*	\brief Устанавливает значения каналов для заданного такта, стирая при этом содержимое. Получает на вход маску каналов
+	*	\param chans - маска каналов
+	*	\param n - номер такта
+	*/
+	void set_channels_mask(VERY_LONG chans, int n = 0);
+	/*!
+	*	\brief Устанавливает значения каналов для заданного такта, не удаляя уже установленные. Получает на вход маску каналов
+	*	\param chans - маска каналов
+	*	\param n - номер такта
+	*/
+	void add_channels_mask(VERY_LONG chans, int n = 0);
+	///Очищает массив каналов по тактам
+	void clear_channels()
+	{
+		std::fill(chan_data.get(), chan_data.get()+max_periods, pos?0:mask);
+	}
+	/*!
+	*	\brief Получает текущее значение тактов
+	*	\return текущее значение тактов
+	*/
+	int get_periods() const
+	{
+		return cur_periods;
+	}
+	/*!
+	*	\brief Устанавливает число тактов
+	*	\param _periods устанавливаемое число тактов
+	*/
+	void set_periods(int _periods)
+	{
+		cur_periods = _periods;
+	}
+	/*!
+	*	\brief Получает массив данных
+	*	\return массив данных
+	*/
+	VERY_LONG* get_data() const
+	{
+		return chan_data.get();
+	}
+	/*!
+	*	\brief Получает массив масок
+	*	\return массив масок
+	*/
+	VERY_LONG* get_mask() const
+	{
+		return chan_mask.get();
+	}
+
+	/*!
+	*	\brief Установка маски каналов для данной группы и такта. Если номер такта = -1, то для всех тактов
+	*	\param mask - маска каналов
+	*	\n - номер такта
+	*/
+	void set_mask(VERY_LONG mask, int n=-1);
+
+	/*!
+	*	\brief Формирование маски каналов по номерам первого и последнего каналов
+	*	\param start_chan - номер первого канала
+	*	\param end_chan - номер последнего канала
+	*	\return полученное значение маски
+	*/
+	static VERY_LONG form_mask(int start_chan, int end_chan);
+
+private:
+	///Массив масок
+	boost::shared_array<VERY_LONG> chan_mask;
+	///Массив данных
+	boost::shared_array<VERY_LONG> chan_data;
+	///Номер первого канала
+	int start_chan;
+	///Номер последнего канала
+	int end_chan;
+
+	///Признак положительной/отрицательной логики
+	bool pos;
+
+	///Рассчитанное по номерам каналов значение маски
+	VERY_LONG mask;
+
+	///Максимальное число тактов
+	int max_periods;
+	///Текущее число тактов
+	int cur_periods;
+};
+
+/**
+*	\class OLSModuleDevice
+*	\brief Класс устройств ОЛС
+*/
+class OLSModuleDevice : public HWDevice
+{
+public:
+	/**
+	*	\brief Конструктор класса OLSModuleDevice
+	*	\param _addr - логический адрес устройства на шине VXI
+	*/
+	OLSModuleDevice(ViRsrc _addr);
+	///Деструктор класса OLSModuleDevice
+	~OLSModuleDevice();
+	///Инициализация устройства
+	void init();
+	///Деинициализация устройства
+	void deinit();
+	/**
+	*	\brief Чтение данных с запуском
+	*	\param count - число периодов
+	*	\param tmp_arr - массив данных для приема
+	*/
+	void read_channels(int count, VERY_LONG* tmp_arr);
+	/**
+	*	\brief Чтение данных без запуска
+	*	\param count - число периодов
+	*	\return Массив принятых данных
+	*/
+	int get_count();
+	void read_data(int& count, DWORD* arr);
+	void read_data_long(int& count, VERY_LONG* arr);
+	/**
+	*	\brief Выдача данных через ОЛС
+	*	\param Chan_group - структура содержащая как массив данных, так и массив масок
+	*	\param mask_flag - признак использования общей маски для всех каналов, или указанной в Chan_group
+	*/	
+	void set_channels(const Chan_group& chan_group, bool mask_flag=false, int _cycles=1);
+	/**
+	*	\brief Установка сигнала на одном канале
+	*	\param _chan - номер канала
+	*	\param _value - состояние для установки
+	*/
+	void set_channel(int _chan, int _value);
+	/**
+	*	\brief Инициализация ОЛС для устройства КПРД
+	*	\param _freq - частота выдачи данных через ОЛС
+	*/
+	void kprd_init(float _freq);
+	/**
+	*	\brief Инициализация ОЛС для устройства КПРМ
+	*	\param _freq - частота выдачи данных через ОЛС
+	*/
+	void kprm_init(float _freq);
+	/**
+	*	\brief Инициализация ОЛС для устройства ГСЧ
+	*/
+	void gsch_init();
+	/**
+	*	\brief Инициализация ОЛС для устройства МБК02
+	*	\param _freq - частота выдачи данных через ОЛС
+	*/
+	void mbk02_init(float _freq);
+	/**
+	*	\brief Установка частоты выдачи данных через ОЛС
+	*	\param _freq - частота выдачи данных через ОЛС
+	*	\return Реально установленная частота
+	*/
+	float set_ols_freq(float _freq);
+	/**
+	*	\brief Получение частоты выдачи данных через ОЛС
+	*	\return Частота выдачи данных через ОЛС
+	*/
+	float get_ols_freq();
+	/**
+	*	\brief Установка общей маски каналов
+	*	\param _mask - общая маска каналов
+	*/
+	void set_mask(VERY_LONG _mask)
+	{
+		mask = _mask;
+	}
+	///Признак успешного окончания передачи данных
+	static bool sent;
+	///Признак успешного окончания приема данных
+	static bool received;
+	void start_register(double _mbk_speed);
+	void stop_register(VERY_LONG* arr, int periods);
+	void stop_reg();
+private:
+	///Ожидание готовности устройства ОЛС к выдаче или приему данных
+	void wait_ready();
+	void wait_ready_reg();
+	///Ожидание окончания передачи данных
+	void wait_sended(int _cycles = 1);
+	///Ожидание окончания приема данных
+	void wait_received(int count);
+	///Общая маска каналов
+	VERY_LONG mask;
+	///Частота выдачи
+	float freq;
+	///Текущий режим работы
+	MODES mode;
+	/**
+	 *  \brief Выдача сообщения об ошибке
+	 *  
+	 *  Получение текстового сообщения об ошибке по коду ошибки err_code и присоединение его
+	 * к исходному сообщению msg
+	 *  
+	 *  \param msg - исходное сообщение
+	 *  \param err_code - код ошибки
+	 */
+	void format_message(const char* msg, int err_code) const;
+	/**
+	*	\brief Обертка обработчика 
+	*	\param stat - статус последней операции с драйвером
+	*/
+	void throw_error(int stat);
+	friend class OLSModule;
+	///Размер строки для самотестирования
+	static const int max_buf_size = 256;
+#ifdef TEST_ENV
+public:
+	static ViReal64 pulse_period;
+	static bool gen_normal_vals;
+	static const int normal_vals_count = 4096;
+	static BYTE normal_vals[normal_vals_count];
+#endif
+
+};
+
+/**
+*	\class OLSModule
+*	\brief Класс модуля устройств ОЛС
+*/
+class OLSModule : public Dereferencer<OLSModuleDevice>
+{
+private:
+	///Конструктор класса OLSModule
+	OLSModule();
+	friend struct Loki::CreateUsingNew<OLSModule>;
+public:
+	/**
+	*	\brief Самотестирование
+	*  
+	*	\param device - имя устройства
+	*/
+	bool selfTest(const QString& device);
+	///Обновление списка устройств
+	void RenewDevices();
+	/**
+	*	\brief Возвращает текстовое имя модуля для его идентификации
+	*	\return Имя модуля
+	*/
+	static QString getNamePrefix()
+	{
+		return "ОЛС";
+	}
+
+};
+SINGLETON_DEF(OLSModule);
