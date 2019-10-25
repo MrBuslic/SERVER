@@ -1511,6 +1511,18 @@ int RPC_comapp2_SLOT_Object::VKL_KONTROL_NAPR_UTECHKI()
 	SRPCSignalClass::Instance().toLog(QString("comapp2 dynamic_call finished VKL_KONTROL_NAPR_UTECHKI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_comapp2_SLOT_Object::UST_KONTROL_NAPR_UTECHKI(double NAPR)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(NAPR);
+	SRPCSignalClass::Instance().toLog(QString("comapp2 dynamic_call UST_KONTROL_NAPR_UTECHKI %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("UST_KONTROL_NAPR_UTECHKI(double)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp2 dynamic_call finished UST_KONTROL_NAPR_UTECHKI %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comapp2_SLOT_Object::OTKL_KONTROL_NAPR_UTECHKI()
 {
 	if(!connected) return 1;

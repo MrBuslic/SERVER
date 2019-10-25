@@ -148,6 +148,7 @@ int comapp2_Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["OTKL_KONTROL_SOPR_UTECHKI()"] = &comapp2_Socket_RPC_SLOT_Object::OTKL_KONTROL_SOPR_UTECHKI;
 		operators_map["RAZRESH_KONTROL_SOPR_UTECHKI(bool)"] = &comapp2_Socket_RPC_SLOT_Object::RAZRESH_KONTROL_SOPR_UTECHKI;
 		operators_map["VKL_KONTROL_NAPR_UTECHKI()"] = &comapp2_Socket_RPC_SLOT_Object::VKL_KONTROL_NAPR_UTECHKI;
+		operators_map["UST_KONTROL_NAPR_UTECHKI(double)"] = &comapp2_Socket_RPC_SLOT_Object::UST_KONTROL_NAPR_UTECHKI;
 		operators_map["OTKL_KONTROL_NAPR_UTECHKI()"] = &comapp2_Socket_RPC_SLOT_Object::OTKL_KONTROL_NAPR_UTECHKI;
 		operators_map["RAZRESH_KONTROL_NAPR_UTECHKI(bool)"] = &comapp2_Socket_RPC_SLOT_Object::RAZRESH_KONTROL_NAPR_UTECHKI;
 		operators_map["SOXR_SOPR_UTECHKI_PUOP(int, int)"] = &comapp2_Socket_RPC_SLOT_Object::SOXR_SOPR_UTECHKI_PUOP;
@@ -2450,6 +2451,27 @@ int comapp2_Socket_RPC_SIGNAL_Object::call_number = 0;
 		try
 		{
 			int res = app->VKL_KONTROL_NAPR_UTECHKI();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comapp2_Socket_RPC_SLOT_Object::UST_KONTROL_NAPR_UTECHKI(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			double NAPR = _values.at(0).value<double>();
+			int res = app->UST_KONTROL_NAPR_UTECHKI(NAPR);
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

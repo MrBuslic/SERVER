@@ -214,12 +214,10 @@ class MN8Thread : public QThread
 {
 	Q_OBJECT
 public:
-	MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), leak_voltage(8), logging(true), ignor_next_pack(0)
-	{
-
-	}
+	MN8Thread(MN8ModuleDevice* _dev);
 	void run();
 	void stop() { work = false; }
+	void set_leak_voltage(double _leak_voltage) { leak_voltage = _leak_voltage; }
 public slots:
 	void set_logging(bool _logging);
 

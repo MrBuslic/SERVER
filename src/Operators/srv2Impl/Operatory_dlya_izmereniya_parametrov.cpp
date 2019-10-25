@@ -1495,6 +1495,15 @@ int MApplication::VKL_KONTROL_NAPR_UTECHKI()
 		mn8_thread->start();
 	return SUCCESS;
 }
+
+int MApplication::UST_KONTROL_NAPR_UTECHKI(double NAPR)
+{
+	m_config.SetFloat("leak_voltage", NAPR);
+	mn8_thread->set_leak_voltage(NAPR);
+	return SUCCESS;
+}
+
+
 int MApplication::OTKL_KONTROL_NAPR_UTECHKI()
 {
 	if (mn8_thread->isRunning())

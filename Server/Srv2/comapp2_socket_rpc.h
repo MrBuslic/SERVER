@@ -185,6 +185,7 @@ public:
 	QVariant OTKL_KONTROL_SOPR_UTECHKI(QVariantList& _values);
 	QVariant RAZRESH_KONTROL_SOPR_UTECHKI(QVariantList& _values);
 	QVariant VKL_KONTROL_NAPR_UTECHKI(QVariantList& _values);
+	QVariant UST_KONTROL_NAPR_UTECHKI(QVariantList& _values);
 	QVariant OTKL_KONTROL_NAPR_UTECHKI(QVariantList& _values);
 	QVariant RAZRESH_KONTROL_NAPR_UTECHKI(QVariantList& _values);
 	QVariant SOXR_SOPR_UTECHKI_PUOP(QVariantList& _values);
