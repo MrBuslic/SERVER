@@ -66,7 +66,10 @@ void N9010AModuleDevice::deinit()
 void N9010AModuleDevice::init()
 {
 
-	
+	start();
+	if (!wait_connected())
+		throw std::exception(QString("N9010A %1: ошибка соединения").arg(get_rsrc_addr()).toUtf8());
+
 		
 }
 
