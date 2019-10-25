@@ -37,12 +37,7 @@ bool N9010AModule::selfTest(const QString& device)
 
 bool N9010AModuleDevice::selfTest()
 {
-	rs_socket.readAll();
-	rs_socket.write("*TST?\r\n");
-	rs_socket.waitForBytesWritten(3000);
-	Sleep(100);
-	rs_socket.waitForReadyRead(3000);
-	QString tmp = rs_socket.readAll();
+	QString tmp = queryCommand("*TST?");
 	bool tmp_ok;
 	if ((tmp.toInt(&tmp_ok) != 0)||!tmp_ok)
 		throw N9010A_Err(tmp.toStdString().c_str(), 1);
@@ -58,22 +53,20 @@ N9010AModule::N9010AModule()
 
 void N9010AModule::RenewDevices()
 {
-	AddDevice<N9010AModuleDevice>("N9010A", "*");
+	SettingsManager config("Cometa", "СПО МКПА МЦА");
+	QString an_addr = config.GetString("an_addr", "192.168.1.218");
+	AddDevice<N9010AModuleDevice>("N9010A", QString("%1:%2:").arg(an_addr).arg(5025).toLocal8Bit().data());
 }
 
 
 void N9010AModuleDevice::deinit()
 {
-	rs_socket.close();
 }
 
 void N9010AModuleDevice::init()
 {
-	SettingsManager config("Cometa", "СПО МКПА МЦА");
+
 	
-	rs_socket.connectToHost(config.GetString("an_addr", "192.168.1.218"),5025); //FIXME: Oleg: hardcoded addr?
-	if (!rs_socket.waitForConnected(5000))
-		throw N9010A_Err(QString("N9010A: ошибка соединения %1").arg(rs_socket.error()).toUtf8(), rs_socket.error());
 		
 }
 
@@ -82,7 +75,7 @@ N9010AModuleDevice::~N9010AModuleDevice()
 	deinit();
 }
 
-N9010AModuleDevice::N9010AModuleDevice(ViRsrc _addr) : HWDevice(_addr)
+N9010AModuleDevice::N9010AModuleDevice(ViRsrc _addr) : SCPIDevice(_addr)
 {
 	init();
 	convert_map.insert("Гц", "Hz");
@@ -92,10 +85,7 @@ N9010AModuleDevice::N9010AModuleDevice(ViRsrc _addr) : HWDevice(_addr)
 
 void N9010AModuleDevice::mode_preset()
 {
-	rs_socket.write(QString(":SYST:PRES\r\n").toLatin1());
-	if (!rs_socket.waitForBytesWritten(3000))
-		throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
-		" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+	sendCommand(":SYST:PRES");
 }
 
 void N9010AModuleDevice::set_freq(int level, double znach, QString ed_izm)
@@ -103,17 +93,11 @@ void N9010AModuleDevice::set_freq(int level, double znach, QString ed_izm)
 	//QString ed = convert_map.contains(ed_izm) ? convert_map[ed_izm] : "MHz";
 	if (level == 0)
 	{
-		rs_socket.write(QString("FREQ:START %1 %2\r\n").arg(znach).arg(ed_izm/*ed*/).toLatin1());
-		if (!rs_socket.waitForBytesWritten(3000))
-			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
-			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		sendCommand(QString("FREQ:START %1 %2").arg(znach).arg(ed_izm/*ed*/));
 	}
 	if (level == 1)
 	{
-		rs_socket.write(QString("FREQ:STOP %1 %2\r\n").arg(znach).arg(ed_izm/*ed*/).toLatin1());
-		if (!rs_socket.waitForBytesWritten(3000))
-			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
-			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+		sendCommand(QString("FREQ:STOP %1 %2").arg(znach).arg(ed_izm/*ed*/));
 	}
 }
 
@@ -121,28 +105,19 @@ void N9010AModuleDevice::res_bw(double znach, QString ed_izm)
 {
 	//QString ed;
 	//ed = convert_map.value(ed_izm, "kHz");
-	rs_socket.write(QString("BAND %1 %2\r\n").arg(znach).arg(ed_izm).toLatin1());
-		if (!rs_socket.waitForBytesWritten(3000))
-			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
-			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+	sendCommand(QString("BAND %1 %2").arg(znach).arg(ed_izm));
 }
 
 void N9010AModuleDevice::set_trace_max(int way)
 {
-	rs_socket.write(QString("TRAC%1:TYPE MAXH\r\n").arg(way).toLatin1());
-		if (!rs_socket.waitForBytesWritten(3000))
-			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
-			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+	sendCommand(QString("TRAC%1:TYPE MAXH").arg(way));
 }
 
 void N9010AModuleDevice::set_ed_izm(QString ed_izm)
 {
 //	QString ed;
 //	ed = convert_map.value(ed_izm, "kHz");
-	rs_socket.write(QString("UNIT:POW %1\r\n").arg(ed_izm).toLatin1());
-		if (!rs_socket.waitForBytesWritten(3000))
-			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
-			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
+	sendCommand(QString("UNIT:POW %1").arg(ed_izm));
 }
 
 
@@ -166,38 +141,26 @@ void N9010AModuleDevice::copy_save(QString fname)
 
 	qpath = dir.toNativeSeparators(qpath);
 	QString in_path = QString("%1\\%2.png").arg(qpath).arg(fname+"_"+tmptimes);
-	QString out_path = QString("\\\\192.168.1.218\\fromhere\\%1.png").arg(fname+"_"+tmptimes);
-	Sleep(5000);
-	rs_socket.write(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"\r\n").arg(fname+"_"+tmptimes).toLatin1()); 
-		if (!rs_socket.waitForBytesWritten(3000))
-			throw N9010A_Err(QString("N9010A: Ошибка передачи данных при"
-			" сбросе настроек %1 %2").arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
-	 static QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	 in_path = dir.toNativeSeparators(in_path);
-	 in_path.toStdString();
-	 in_path = codec->fromUnicode(in_path);
-	 out_path = dir.toNativeSeparators(out_path);
-	 out_path.toStdString();
-	 out_path = codec->fromUnicode(out_path);
-	 Sleep(2000);
-     QFile::copy(out_path,in_path);
-//	 QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
+	SettingsManager config("Cometa", "СПО МКПА МЦА");
+	QString an_addr = config.GetString("an_addr", "192.168.1.218");
+	QString out_path = QString("\\\\%1\\fromhere\\%2.png").arg(an_addr).arg(fname+"_"+tmptimes);
+	//Sleep(5000);
+	sendCommand(QString(":MMEM:STOR:SCR \"D:/Fromhere/%1.png\"").arg(fname+"_"+tmptimes)); 
+	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
+	in_path = dir.toNativeSeparators(in_path);
+	in_path.toStdString();
+	in_path = codec->fromUnicode(in_path);
+	out_path = dir.toNativeSeparators(out_path);
+	out_path.toStdString();
+	out_path = codec->fromUnicode(out_path);
+	Sleep(2000);
+    QFile::copy(out_path,in_path);
+//	QTextCodec::setCodecForCStrings(QTextCodec::codecForName("UTF-8"));
 }
 
 double N9010AModuleDevice::pick_search()
 {
-	rs_socket.write(QString("CALC:MARK1:MAX\r\n").toLatin1());
-	if(!rs_socket.waitForBytesWritten(3000))
-		throw N9010A_Err(QString("Ошибка передачи данных %1 %2").
-		arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
-
-	rs_socket.write(QString("CALC:MARK1:Y?\r\n").toLatin1());
-	if(!rs_socket.waitForBytesWritten(3000))
-		throw N9010A_Err(QString("Ошибка передачи данных %1 %2").
-		arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
-	Sleep(500);
-	if(!rs_socket.waitForReadyRead(3000) || !rs_socket.bytesAvailable())
-		throw N9010A_Err(QString("Ошибка приема данных %1 %2").
-		arg(rs_socket.error()).arg(rs_socket.errorString()).toLocal8Bit(), 1);
-	return QString(rs_socket.readAll()).toDouble();
+	sendCommand(QString("CALC:MARK1:MAX"));
+	QString resp = queryCommand(QString("CALC:MARK1:Y?"));
+	return resp.toDouble();
 }
