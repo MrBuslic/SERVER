@@ -945,6 +945,19 @@ int RPC_mbk02_SLOT_Object::KONFIG_KPI_PAUZA(int CHISLO)
 	SRPCSignalClass::Instance().toLog(QString("mbk02 dynamic_call finished KONFIG_KPI_PAUZA %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_mbk02_SLOT_Object::MOSHHNOST_KPRD_DINAMIKA(QString NAPR, QString SIMVOL)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(NAPR);
+	tmp_list << QVariant(SIMVOL);
+	SRPCSignalClass::Instance().toLog(QString("mbk02 dynamic_call MOSHHNOST_KPRD_DINAMIKA %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("MOSHHNOST_KPRD_DINAMIKA(QString, QString)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("mbk02 dynamic_call finished MOSHHNOST_KPRD_DINAMIKA %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_mbk02_SLOT_Object::CHTENIE_PARAMETROV_KPI(QVariantList& IMYA)
 {
 	if(!connected) return 1;

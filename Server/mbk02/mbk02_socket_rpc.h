@@ -148,6 +148,7 @@ public:
 	QVariant VYDAT_KPI(QVariantList& _values);
 	QVariant VYDAT_KPI_TEXN(QVariantList& _values);
 	QVariant KONFIG_KPI_PAUZA(QVariantList& _values);
+	QVariant MOSHHNOST_KPRD_DINAMIKA(QVariantList& _values);
 	QVariant CHTENIE_PARAMETROV_KPI(QVariantList& _values);
 	QVariant CHTENIE_PARAMETROV_SINXR(QVariantList& _values);
 	QVariant CHTENIE_NK(QVariantList& _values);

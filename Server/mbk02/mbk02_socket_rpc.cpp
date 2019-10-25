@@ -117,6 +117,7 @@ int mbk02_Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["VYDAT_KPI(int, int, int, int)"] = &mbk02_Socket_RPC_SLOT_Object::VYDAT_KPI;
 		operators_map["VYDAT_KPI_TEXN(int, int, QString, int)"] = &mbk02_Socket_RPC_SLOT_Object::VYDAT_KPI_TEXN;
 		operators_map["KONFIG_KPI_PAUZA(int)"] = &mbk02_Socket_RPC_SLOT_Object::KONFIG_KPI_PAUZA;
+		operators_map["MOSHHNOST_KPRD_DINAMIKA(QString, QString)"] = &mbk02_Socket_RPC_SLOT_Object::MOSHHNOST_KPRD_DINAMIKA;
 		operators_map["CHTENIE_PARAMETROV_KPI(QVariantList&)"] = &mbk02_Socket_RPC_SLOT_Object::CHTENIE_PARAMETROV_KPI;
 		operators_map["CHTENIE_PARAMETROV_SINXR(QVariantList&)"] = &mbk02_Socket_RPC_SLOT_Object::CHTENIE_PARAMETROV_SINXR;
 		operators_map["CHTENIE_NK(int&)"] = &mbk02_Socket_RPC_SLOT_Object::CHTENIE_NK;
@@ -1468,6 +1469,26 @@ int mbk02_Socket_RPC_SIGNAL_Object::call_number = 0;
 			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
 			int CHISLO = _values.at(0).value<int>();
 			int res = app->KONFIG_KPI_PAUZA(CHISLO);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &)
+		{
+			return 1;
+		}
+		catch(...)
+		{
+			return 1;
+		}
+	}
+	QVariant mbk02_Socket_RPC_SLOT_Object::MOSHHNOST_KPRD_DINAMIKA(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString NAPR = _values.at(0).value<QString>();
+			QString SIMVOL = _values.at(1).value<QString>();
+			int res = app->MOSHHNOST_KPRD_DINAMIKA(NAPR, SIMVOL);
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

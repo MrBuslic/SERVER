@@ -51,6 +51,7 @@ public slots:
 	int VYDAT_KPI(int p1, int p2, int p3, int p4);
 	int VYDAT_KPI_TEXN(int CHISLO, int Tz, QString SIMV, int Tv);
 	int KONFIG_KPI_PAUZA(int CHISLO);
+	int MOSHHNOST_KPRD_DINAMIKA(QString NAPR, QString SIMVOL);
 	int CHTENIE_PARAMETROV_KPI(QVariantList& IMYA);
 	int CHTENIE_PARAMETROV_SINXR(QVariantList& IMYA);
 	int CHTENIE_NK(int& IMYA);
