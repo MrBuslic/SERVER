@@ -447,7 +447,7 @@ int MApplication::MKPA_UDAL_AB(int ADR, int NOM)//+
 	
 	OMNI_Abonent* ab = tmp_handler->getAbonent(CHANNELS(NOM), ADR);
 
-	if (ukp_imitator->is_ab_on())
+	if (ukp_imitator.get() && ukp_imitator->is_ab_on())
 	{
 		int i = 0;
 		for (;i<5;i++)
