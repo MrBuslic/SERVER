@@ -261,7 +261,8 @@ void TMS_Listener::Commit(const OMNI_msg::SPtr& mko_msg)
 	unsigned short id = ((mko_msg->addr << 8) | mko_msg->saddr);
 	if(!id_list.contains(id))
 		return;
-
+	if (mko_msg->words.isEmpty())
+		return;
 	/*if(!mko_msg->words.isEmpty())
 	{
 		QString tmp_words_str = "";
