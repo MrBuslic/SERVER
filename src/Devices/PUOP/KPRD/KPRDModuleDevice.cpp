@@ -16,7 +16,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	
 										freq_group	 (FREQ_P_CLOCK,	    FREQ_1_ENABLE,	54,   true),
 										kpi_group	 (KPI_P,			KPI_R,			2500,  false),
-										kpi_din_group(KPI_P,			ATTEN_2_32,		2500, true),
+										kpi_din_group(KPI_P,			ATTEN_2_32,		5001, true),
 										kpi_tech_group(KPI_P,			KPI_R,		    2500, true)
 {
 	// FIXME: Oleg: use boost::assign
@@ -132,6 +132,7 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	CHAN_LIST chan_list;
 	kpi_group.clear_channels();
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+	kpi_din_group.set_periods(2500);
 	// FIXME: Oleg: magic -> static const 
 	for (int k = 0; k < 2500; k++)//циклограмма мощности
 	{
@@ -140,14 +141,14 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 			chan_list.clear();
 			cur_kprd_power += power_step;
 			CHAN_LIST chan_list;
-			int first_atten = 60;
+			int first_atten = 45;
 			int second_atten=0;
-			if (cur_kprd_power<60)
+			if (cur_kprd_power<45)
 			{
 				first_atten = cur_kprd_power;
 			}else
 			{
-				second_atten = cur_kprd_power - 60;
+				second_atten = cur_kprd_power - 45;
 			}
 			form_list_one_num(first_atten, ATTEN_1_1, ATTEN_1_32, chan_list);
 			form_list_one_num(second_atten, ATTEN_2_1, ATTEN_2_32, chan_list);
@@ -411,6 +412,70 @@ void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 	CreateZKPI((BYTE*)&_word, 3, 0, mkpi2, kpi.nk, kpi.sync);
 	kpi.nk++;
 	form_kpi_din_channels(kpi.sync, cur_kprd_power, _incr);
+	set_channels(kpi_din_group);
+	kpi_group.set_channels(KPI_P);
+}
+
+
+void KPRDModuleDevice::vch_kpi_din(bool _incr, int _kprd)
+{
+	// FIXME: Oleg: magic -> static const 
+	if (_incr && (cur_kprd_power > 40))
+		throw std::exception("Недостаточный запас до границы диапазона");
+
+	// FIXME: Oleg: magic -> static const 
+	if ((!_incr) && (cur_kprd_power < 50))
+		throw std::exception("Недостаточный запас до границы диапазона");
+
+
+	int start_power = cur_kprd_power;
+
+	int power_step = _incr ? 1 : -1;
+
+	CHAN_LIST chan_list;
+	kpi_group.clear_channels();
+	kpi_group.set_channels(CHAN_LIST() << KPI_P);
+	kpi_din_group.set_periods(5001);
+	// FIXME: Oleg: magic -> static const 
+	for (int k = 0; k < 5001; k++)//циклограмма мощности
+	{
+		kpi_group.clear_channels();
+
+		if (!(k % 100))//на каждом 100-м такте
+		{
+			chan_list.clear();
+			cur_kprd_power += power_step;
+			CHAN_LIST chan_list;
+
+			if (k == 5000)
+				cur_kprd_power = start_power;
+
+			int first_atten = 45;
+			int second_atten = 0;
+			if (cur_kprd_power<45)
+			{
+				first_atten = cur_kprd_power;
+			}
+			else
+			{
+				second_atten = cur_kprd_power - 45;
+			}
+			form_list_one_num(first_atten, ATTEN_1_1, ATTEN_1_32, chan_list);
+			form_list_one_num(second_atten, ATTEN_2_1, ATTEN_2_32, chan_list);
+		}
+		
+		if ((k%2) == 0)
+			kpi_group.set_channels(CHAN_LIST() << KPI_P);
+		else
+			kpi_group.set_channels(CHAN_LIST() << ((_kprd==1) ? KPI_1 : KPI_0));
+
+
+
+		kpi_din_group.set_channels(chan_list, k);
+		kpi_din_group.add_channels_mask(ant_group.get_data()[0] & ant_group.get_mask()[0], k);
+		kpi_din_group.add_channels_mask(kpi_group.get_data()[0] & kpi_group.get_mask()[0], k);
+	}
+
 	set_channels(kpi_din_group);
 	kpi_group.set_channels(KPI_P);
 }

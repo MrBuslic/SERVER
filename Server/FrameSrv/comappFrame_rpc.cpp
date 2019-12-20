@@ -1372,19 +1372,20 @@ int RPC_comappFrame_SLOT_Object::KONTROL_MCHI(QString BV, QString REZHIM, QVaria
 	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished KONTROL_MCHI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
-int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_VCH(QString BV, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI)
+int RPC_comappFrame_SLOT_Object::KONTROL_MASSIVA_VCH(QString BV_NACH, QString BV_KON, QString IMYA_MASSIVA, QVariantList NOM1_ZNACH1, int& TIP_OSHIBKI)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
 	QString tmp_ret_params;
-	tmp_list << QVariant(BV);
+	tmp_list << QVariant(BV_NACH);
+	tmp_list << QVariant(BV_KON);
 	tmp_list << QVariant(IMYA_MASSIVA);
 	tmp_list << QVariant(NOM1_ZNACH1);
 	tmp_list << QVariant(TIP_OSHIBKI);
 	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call KONTROL_MASSIVA_VCH %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
-	dynamic_call("KONTROL_MASSIVA_VCH(QString, QString, QVariantList, int&)", tmp_list);
-	TIP_OSHIBKI = tmp_list.at(3).toInt();
-	tmp_ret_params += " TIP_OSHIBKI="+RPCSignalClass::QVariantToString(tmp_list.at(3));
+	dynamic_call("KONTROL_MASSIVA_VCH(QString, QString, QString, QVariantList, int&)", tmp_list);
+	TIP_OSHIBKI = tmp_list.at(4).toInt();
+	tmp_ret_params += " TIP_OSHIBKI="+RPCSignalClass::QVariantToString(tmp_list.at(4));
 	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
 	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished KONTROL_MASSIVA_VCH %1").arg(tmp_ret_params));
 	return res.toInt();

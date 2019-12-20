@@ -214,6 +214,8 @@ public:
 	*	\return  Признак успешности операции
 	*/
 	bool vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
+
+	void vch_kpi_din(bool _incr, int _kprd);
 	/**
 	*	\brief Получение ПУПС
 	*	\return ПУПС последней операции через КПРД

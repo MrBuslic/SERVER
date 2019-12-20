@@ -388,7 +388,7 @@ int MApplication::SBROS_IMIT_BKOI()
 int MApplication::OPROS_IMIT_BKOI(int& SOST)
 {
 	SOST = SBKOIOLSModule::Instance().opr_sost();
-		
+	toProtocol(QString("Состояние имитации ЦВС: %1").arg(SOST));
 	return SUCCESS;
 
 

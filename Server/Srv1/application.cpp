@@ -185,11 +185,11 @@ MApplication::MApplication(QObject *parent)
 	//////////////////////////////////////////
 	//for breakpad debugging
 
-	//int* a = 0;
-	//*a = 5;
-	//////////////////////////////////////////
-		
-	////////////////////////////////////////////////////////////////////////////////
+	////int* a = 0;
+	////*a = 5;
+	////////////////////////////////////////////
+	//	
+	//////////////////////////////////////////////////////////////////////////////////
 	
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 	ustr_kpi = "КПРД";
@@ -257,10 +257,13 @@ MApplication::MApplication(QObject *parent)
 		bu_imitator = boost::shared_ptr<BU_Imitator>(new BU_Imitator);
 		bu_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
 		OMNIBUSModuleBU* tmp_omni_bu = addModule<OMNIBUSModuleBU>(false);
-		ukp_imitator = boost::shared_ptr<UKP_Imitator>(new UKP_Imitator);
-		ukp_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
-		ukp_imitator->start();
-
+		ukp_serv = m_config.GetBool("ukp_serv", false);
+		if (!ukp_serv)
+		{
+			ukp_imitator = boost::shared_ptr<UKP_Imitator>(new UKP_Imitator);
+			ukp_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+			ukp_imitator->start();
+		}
 		tmp_omni_bu->setInterrupter(&getModuleReference<FOIModule>());
 		tmp_omni_bu->setDevice(*getModuleReference<OMNIBUSModule>());
 
@@ -362,6 +365,26 @@ bool MApplication::mbk07_connect(const QString& _addr, int _slot_port, int _sign
 		mbk07_signal_thr.start();
 	}
 	if (!mbk07_signal_thr.wait_connected(3))
+		return false;
+
+	return true;
+} 
+
+bool MApplication::ukp_con(const QString& _addr, int _slot_port, int _signal_port)
+{
+	if (!ukp_slot_thr.isRunning())
+	{
+		ukp_slot_thr.set_connection_params(_addr, _slot_port);
+		ukp_slot_thr.start();
+	}
+	if (!ukp_slot_thr.wait_connected(3))
+		return false;
+	if (!ukp_signal_thr.isRunning())
+	{
+		ukp_signal_thr.set_connection_params(_addr, _signal_port);
+		ukp_signal_thr.start();
+	}
+	if (!ukp_signal_thr.wait_connected(3))
 		return false;
 
 	return true;
@@ -470,14 +493,16 @@ bool MApplication::connect_to_monitor()
 			QObject::connect(mon_signal.get(), SIGNAL(keepClientAlive(int&)), this, SLOT(keepClientAlive(int&)));
 				
 			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), &omni, SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
-			
-			if (ukp_imitator)
-			{
-				ukp_imitator->setMonitorSignal(mon_signal);
-				ukp_imitator->setMonitorSlot(signalObj->get_Slot_obj());
-				QObject::connect(mon_signal.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
-				QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
-			}
+			if (ukp_serv)
+				connect_ukp();
+			else
+				if (ukp_imitator)
+				{
+					ukp_imitator->setMonitorSignal(mon_signal);
+					ukp_imitator->setMonitorSlot(signalObj->get_Slot_obj());
+					QObject::connect(mon_signal.get(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+					QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
+				}
 
 			// слот перехвата ПУПСов, КПИ и СЧБК на МКО1
 			QObject::connect(mon_signal.get(), SIGNAL(KSFound(int, int, QVariantList, int)), this, SLOT(slotWaitMsg(int, int, QVariantList, int)), Qt::DirectConnection);
@@ -492,6 +517,48 @@ bool MApplication::connect_to_monitor()
 	
 		return true;
 	}
+}
+
+bool MApplication::connect_ukp()
+{ 
+
+	QString ip_str;
+	int slot_port;
+	int signal_port;
+	ip_str = m_config.GetString("IP_UKP", "192.168.1.13");//?????
+	slot_port = m_config.GetInt("Slot_UKP", 20009);//????
+	signal_port = m_config.GetInt("Signal_UKP", 20010);//???
+	int ask_code = CON_SUCCESS;
+	changeStatusFunc("УКП/Соединение", "разорвано");
+	while (!ukp_con(ip_str, slot_port, signal_port))
+	{
+		ask_code = CON_NEXT;
+		emit emitAskReconnect("УКП", ask_code);
+
+		if (ask_code == CON_CANCEL)//кнопка "отмена"
+			return false;
+
+		if (ask_code == CON_NEXT)//кнопка "продолжить"
+		{
+			toLog("Ошибка при соединении с службой УКП");
+			break;
+		}
+	}
+
+	if (ask_code == CON_SUCCESS)
+	{
+		ukp_obj = ukp_slot_thr.get_UKP_obj();
+		QObject::connect(ukp_signal_thr.get_obj().get(), SIGNAL(toLog(QString, int)), signalObj, SIGNAL(toLogs(QString, int)));
+		QObject::connect(ukp_signal_thr.get_obj().get(), SIGNAL(toProtocol(QString)), signalObj, SIGNAL(toProtocols(QString)));
+		//if (ukp_obj->)
+		//{
+		changeStatusFunc("УКП/Соединение", "установлено");
+		//}
+		//else
+		//toLog("Ошибка при соединении с РМ МБК07");
+	}
+	return true;
+		
 }
 
 void MApplication::keepClientAlive(int& _code)

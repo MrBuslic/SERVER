@@ -82,6 +82,7 @@ public slots:
 	int OTKL_KONTROL_SOPR_UTECHKI();
 	int RAZRESH_KONTROL_SOPR_UTECHKI(bool RAZRESH);
 	int VKL_KONTROL_NAPR_UTECHKI();
+	int UST_KONTROL_NAPR_UTECHKI(double NAPR);
 	int OTKL_KONTROL_NAPR_UTECHKI();
 	int RAZRESH_KONTROL_NAPR_UTECHKI(bool RAZRESH);
 	int SOXR_SOPR_UTECHKI_PUOP(int SOPR_MINUS, int SOPR_PLYUS);
@@ -98,6 +99,8 @@ public slots:
 	int OSCIL_STOP_PUSK(QString SOSTOYANIE);
 	int OSCIL_NASTR_PO_UMOLCH();
 	int OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(int ZNACHENIE);
+	int SCHITAT_MIN_ZNACH_SOPR_UTECHKI(QVariantList& SOPR_PLUS, QVariantList& SOPR_MINUS, QString DATA_NACHALA, QString DATA_OKONCHANIYA);
+	int SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(QVariantList& NAPR_UTECHKI, QString DATA_NACHALA, QString DATA_OKONCHANIYA);
 	int VKLYUCHIT_STANDART();
 	int VYKLYUCHIT_STANDART();
 	int KONTROL_Rvx_RM_MBK07(double& IMYA_PEREM);
@@ -164,7 +167,7 @@ protected:
 signals:
 	void connect_signal(QString signal_name, bool _connect);
 	void u_utechki_fail(double v);
-	void u_utechki_current(double v);
+	void u_utechki_current(double v, double u_et);
 	void resistMeasureErr();
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);

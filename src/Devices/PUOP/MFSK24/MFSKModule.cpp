@@ -180,7 +180,7 @@ void MFSKModuleDevice::PulseChannelsAsync(int channelMask, int time) //кана�
 		if (channelMask & (1<<(i+1)))
 		{
 			channelBuf[i] = 1;
-			stat = unmfsk24_set_cmd_time (handler, i+1, time/1000.0); 
+			stat = unmfsk24_set_cmd_time (handler, i+1, ((double)time)/1000.0); 
 			if(stat)
 				format_message("Мезонин МФСК24: Ошибка установки длительности замыкания %i (%s)", stat);
 		}

@@ -395,7 +395,7 @@ bool ArrayDescriptionsHolder::CheckShort(const QString &refVal, QString &message
 	return true;
 }
 
-bool ArrayDescriptionsHolder::CheckFloat(const QString &refVal, QString &message, 
+bool ArrayDescriptionsHolder::CheckFloat(const QString &refVal, QString &message,
 	const QVariantList &vals, int wordNum, const ArrayElementDescription& descr)
 {
 	bool transformOk;
@@ -406,14 +406,14 @@ bool ArrayDescriptionsHolder::CheckFloat(const QString &refVal, QString &message
 		return false;
 	}
 
-	BU_Data::BUFloat buFlt(vals.at(wordNum).toUInt(), vals.at(wordNum+1).toUInt());
-	float actualVal = buFlt.value();
+	BU_Data::BUFloat buFlt(vals.at(wordNum).toUInt(), vals.at(wordNum + 1).toUInt());
+	double actualVal = static_cast<double>(buFlt.value());
 
-	float errVal = std::get<2>(descr).toFloat();
-	if (fabs(actualVal - refFltVal) > errVal) 
+	double errVal = std::get<2>(descr).toDouble();
+	if (fabs(actualVal - refFltVal) >= errVal)
 	{
 		message = QString("выход за пределы допуска: эталон = %1, допуск = %2, значение = %3")\
-			.arg(refFltVal).arg(errVal).arg(actualVal);
+			.arg(refFltVal, 0, 'e', 9).arg(errVal, 0, 'e', 9).arg(actualVal);
 		return false;
 	}
 
@@ -439,7 +439,7 @@ bool ArrayDescriptionsHolder::CheckDouble(const QString &refVal, QString &messag
 	if (fabs(actualVal - reDblVal) > errVal) 
 	{
 		message = QString("выход за пределы допуска: эталон = %1, допуск = %2, значение = %3")\
-			.arg(reDblVal).arg(errVal).arg(actualVal);
+			.arg(reDblVal, 0, 'e', 9).arg(errVal, 0, 'e', 9).arg(actualVal);
 		return false;
 	}
 

@@ -115,6 +115,8 @@ add_custom_target ( clean_hash_files
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\KPA_MCH2\\kpa_mch2.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\TEST1003srv\\test1003srv.hash"
 										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\mbk04\\mbk04.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\pk_sep\\pk_sep.hash"
+										COMMAND ${CMAKE_COMMAND} -E remove -f "${PROJECT_SOURCE_DIR}\\Server\\UKP\\UKP.hash"
 
 										COMMENT "Cleaning RPC hash done")
 set_target_properties ( clean_hash_files PROPERTIES
@@ -135,6 +137,8 @@ add_subdirectory(COMMonitor)
 add_subdirectory(MBK07)
 add_subdirectory(Server/Srv1)
 add_subdirectory(Server/Srv2)
+add_subdirectory(Server/UKP)
+add_subdirectory(Server/mbk02)
 add_subdirectory(Server/mbk04)
 add_subdirectory(Server/KsoiBkoi1)
 add_subdirectory(Server/KsoiBkoi2)
@@ -145,6 +149,7 @@ add_subdirectory(Server/KPA_MCH1)
 add_subdirectory(Server/KPA_MCH2)
 add_subdirectory(Server/TEST1003srv)
 add_subdirectory(Server/mkpd)
+add_subdirectory(Server/PK_SEP)
 #add_subdirectory(mbk02)
 add_subdirectory(CBK/CBK)
 
@@ -156,7 +161,7 @@ add_dependencies(rpc_parser  socket_rpc)
 add_dependencies(COMMon   BTICARD BTI1553 rpc_parser)
 add_dependencies(MBK07    qtservice fast_connect)
 add_dependencies(mbk04    qtservice fast_connect)
-add_dependencies(comapp1  COMMon MBK07 CBKTPO-VK cbk_pkodll CBKFlash)
+add_dependencies(comapp1  COMMon MBK07 CBKTPO-VK cbk_pkodll CBKFlash UKP)
 add_dependencies(comapp2  COMMon)
 add_dependencies(comappFrame COMMon)
 add_dependencies(comappFrame frame_converter)
@@ -185,7 +190,8 @@ SET_PROPERTY(TARGET bkoisrv1 PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET bkoisrv2 PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET bkoisrv3 PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET test1003srv PROPERTY FOLDER "Servers")
-
+SET_PROPERTY(TARGET UKP PROPERTY FOLDER "Servers")
+SET_PROPERTY(TARGET pk_sep PROPERTY FOLDER "Servers")
 SET_PROPERTY(TARGET BTI1553  PROPERTY FOLDER	 "Stubs")
 SET_PROPERTY(TARGET BTICARD  PROPERTY FOLDER	 "Stubs")
 SET_PROPERTY(TARGET hpe1472_32  PROPERTY FOLDER  "Stubs")

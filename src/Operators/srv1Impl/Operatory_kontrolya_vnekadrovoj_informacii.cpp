@@ -1969,7 +1969,7 @@ int MApplication::KONTROL_TM_14R732(QVariantList IMYA1_ZNACHENIE1)
 		{
 			res = LOGIC_ERROR;
 			toProtocol(QString("ТМ 14Р732 %1 НЕ НОРМА: полученное значение - %2,"
-				" ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
+				" ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan-1)).arg(chanState));
 		}
 	}
 
@@ -1994,7 +1994,7 @@ int MApplication::KONTROL_TM_14R733(QVariantList IMYA1_ZNACHENIE1)
 		{
 			res = LOGIC_ERROR;
 			toProtocol(QString("ТМ 14Р733 %1 НЕ НОРМА: полученное значение - %2,"
-				"ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan)).arg(chanState));
+				"ожидаемое зачение - %3").arg(chanName).arg(tele.test(chan-1)).arg(chanState));
 		}
 	}
 

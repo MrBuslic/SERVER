@@ -17,7 +17,7 @@ Pksep::Pksep(const QString &ip, quint16 port, QObject *parent) :
 		qDebug() << "Директория файлов журнала ПК-СЭП найдена";
 	else
 	{
-		qDebug() << "Директория ПИ8 не найдена";
+		qDebug() << "Директория ПК-СЭП не найдена";
 		if (QDir().mkdir(QCoreApplication::applicationDirPath() + "/ПК-СЭП_журнал"))
 		{
 			qDebug() << "Директория журнала ПК-СЭП создана";

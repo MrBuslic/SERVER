@@ -94,7 +94,8 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comapp1_socket_rpc.h
                     ${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.cpp
 					${PROJECT_SOURCE_DIR}/../../MBK07/mbk07_rpc.h
                     ${PROJECT_SOURCE_DIR}/../../MBK07/mbk07_rpc.cpp
-
+					${PROJECT_SOURCE_DIR}/../../Server/UKP/ukp_rpc.h
+					${PROJECT_SOURCE_DIR}/../../Server/UKP/ukp_rpc.cpp
 )
 
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})

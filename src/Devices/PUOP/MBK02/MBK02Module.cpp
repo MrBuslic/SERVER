@@ -23,12 +23,3 @@ HWModule& MBK02Module::CreateDep(QString dep_name, QString dev_name, boost::shar
 	}
 	return *this;
 }
-
-bool MBK02Module::switch_on()
-{
-	return false;
-}
-bool MBK02Module::switch_off()
-{
-	return false;
-}

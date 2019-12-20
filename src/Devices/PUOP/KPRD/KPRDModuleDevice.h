@@ -294,7 +294,8 @@ public:
 	*/
 	void vch_kpi2_din_new(bool _incr, unsigned int _word, int mkpi2);
 
-	
+	void vch_kpi_din(bool _incr, int _kprd);
+
 	/**
 	*	\brief Добавление остальных групп каналов к заданной. (Для сохранения выставленных значений)
 	*	\param _group - заданная группа

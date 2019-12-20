@@ -24,7 +24,7 @@ public:
 *	\class NRPZModuleDevice
 *	\brief Класс устройств NRP-Z
 */
-class N9010AModuleDevice : public HWDevice
+class N9010AModuleDevice : public SCPIDevice
 {
 public:
 	/**
@@ -32,10 +32,6 @@ public:
 	*	\param _addr - логический адрес устройства на шине VXI
 	*/
 	N9010AModuleDevice(ViRsrc _addr);
-	ViStatus rssmf_init2(ViRsrc  resourceName,
-    ViBoolean   idQuery,
-    ViBoolean   resetDevice,
-    ViSession*  instrSession);
 	///Деструктор класса N9010AModuleDevice
 	~N9010AModuleDevice();
 	/**
@@ -64,8 +60,7 @@ private:
 	double power;
 	///Размер строки для самотестирования
 	static const int max_buf_size = 256;
-	///Сокет связи с устройством
-	QTcpSocket rs_socket;
+
 	QMap<QString, QString> convert_map;
 public:
 	void mode_preset();

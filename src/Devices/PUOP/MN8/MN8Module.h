@@ -1,8 +1,9 @@
 #pragma once
 #include "hwmodule.h"
 #include <QTimer>
-#include "MCADBController.hpp"
-
+#ifndef MBK02_SERVER
+#include "TMDBController.hpp"
+#endif
 /**
 *	\class MN8_Err
 *	\brief Класс описывающий ошибки МН8И
@@ -126,6 +127,8 @@ public:
 	*	\return Значение напряжения
 	*/
 	double get_chan_val(int ch_num);
+
+	boost::shared_array<ViReal64> get_chan_val();
 	/**
 	*	\brief Получение списка ошибок
 	*	\return Список ошибок
@@ -206,17 +209,15 @@ private:
 
 };
 
-
+#ifndef MBK02_SERVER
 class MN8Thread : public QThread
 {
 	Q_OBJECT
 public:
-	MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), leak_voltage(8), logging(true), ignor_next_pack(0)
-	{
-
-	}
+	MN8Thread(MN8ModuleDevice* _dev);
 	void run();
 	void stop() { work = false; }
+	void set_leak_voltage(double _leak_voltage) { leak_voltage = _leak_voltage; }
 public slots:
 	void set_logging(bool _logging);
 
@@ -229,9 +230,10 @@ private:
 	QMutex logging_mtx;
 signals:
 	void u_utechki_fail(double v);
-	void u_utechki_current(double v);
-	void u_utechki_current_db(std::vector<MsgFromMCADB>& msg_list);
+	void u_utechki_current(double v, double u_et);
+	void u_utechki_current_db(std::vector<MsgFromTMDB>& msg_list);
 };
+#endif
 
 /**
 *	\class MN8Module

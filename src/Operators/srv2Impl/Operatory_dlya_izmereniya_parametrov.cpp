@@ -1495,6 +1495,15 @@ int MApplication::VKL_KONTROL_NAPR_UTECHKI()
 		mn8_thread->start();
 	return SUCCESS;
 }
+
+int MApplication::UST_KONTROL_NAPR_UTECHKI(double NAPR)
+{
+	m_config.SetFloat("leak_voltage", NAPR);
+	mn8_thread->set_leak_voltage(NAPR);
+	return SUCCESS;
+}
+
+
 int MApplication::OTKL_KONTROL_NAPR_UTECHKI()
 {
 	if (mn8_thread->isRunning())
@@ -1609,4 +1618,83 @@ int MApplication::OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(int ZNACHENIE)
 	DPO4054BModuleDevice* DPO = (*getModuleReference<DPO4054BModule>());
 	DPO->singleSeqPause(ZNACHENIE);
 	return SUCCESS;
+}
+
+int MApplication::SCHITAT_MIN_ZNACH_SOPR_UTECHKI(QVariantList& SOPR_PLUS, QVariantList& SOPR_MINUS, QString DATA_NACHALA, QString DATA_OKONCHANIYA)
+{
+	SOPR_PLUS.clear();
+	SOPR_MINUS.clear();
+	int res = SUCCESS;
+
+	MCA_TM_Db_Reader reader;
+	int tm_code = 2;
+
+	QVariantMap res_map_R_PLUS = reader.GetMapByTMCode(tm_code, DATA_NACHALA, DATA_OKONCHANIYA, "value", "value", 1);
+	if (reader.isErr())
+		LOG_AND_RETURN(reader.getErrText(), LOGIC_ERROR);
+	double res_val_R_PLUS = res_map_R_PLUS["value"].toDouble();
+
+	qint64 tmp_long = res_map_R_PLUS["dt"].toLongLong();
+	if (tmp_long == 0)
+	{
+		toProtocol("На данном временном интервале значения напряжения Rplus отсутствуют.");
+		res = LOGIC_ERROR;
+	}
+	else
+	{
+		QString time_R_PLUS = QDateTime::fromMSecsSinceEpoch(tmp_long).toString("dd.MM.yyyy hh:mm:ss.zzz");
+
+		tm_code = 3;
+		QVariant res_val_R_MINUS = reader.GetValueByTMCode(tm_code, time_R_PLUS, time_R_PLUS, "value", "value", 0);
+		if (reader.isErr())
+			LOG_AND_RETURN(reader.getErrText(), LOGIC_ERROR);
+
+		SOPR_PLUS << time_R_PLUS << res_val_R_PLUS << res_val_R_MINUS.toDouble();
+		toProtocol(QString("Минимальное значение Rplus = %1 в %2. Rminus = %3").arg(res_val_R_PLUS).arg(time_R_PLUS).arg(res_val_R_MINUS.toDouble()));
+	}
+	tm_code = 3;
+	QVariantMap res_map_R_MINUS = reader.GetMapByTMCode(tm_code, DATA_NACHALA, DATA_OKONCHANIYA, "value", "value", 1);
+	if (reader.isErr())
+		LOG_AND_RETURN(reader.getErrText(), LOGIC_ERROR);
+	double res_val_R_MINUS = res_map_R_MINUS["value"].toDouble();
+
+	tmp_long = res_map_R_MINUS["dt"].toLongLong();
+	if (tmp_long == 0)
+	{
+		toProtocol("На данном временном интервале значения напряжения Rminus отсутствуют.");
+		res = LOGIC_ERROR;
+	}
+	else
+	{
+		QString time_R_MINUS = QDateTime::fromMSecsSinceEpoch(tmp_long).toString("dd.MM.yyyy hh:mm:ss.zzz");
+
+		tm_code = 2;
+		QVariant res_val_R_PLUS2 = reader.GetValueByTMCode(tm_code, time_R_MINUS, time_R_MINUS, "value", "value", 0);
+		if (reader.isErr())
+			LOG_AND_RETURN(reader.getErrText(), LOGIC_ERROR);
+
+		SOPR_MINUS << time_R_MINUS << res_val_R_PLUS2.toDouble() << res_val_R_MINUS;
+		toProtocol(QString("Минимальное значение Rminus = %1 в %2. Rplus = %3").arg(res_val_R_MINUS).arg(time_R_MINUS).arg(res_val_R_PLUS2.toDouble()));
+	}
+	return res;
+}
+
+int MApplication::SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(QVariantList& NAPR_UTECHKI, QString DATA_NACHALA, QString DATA_OKONCHANIYA)
+{
+	NAPR_UTECHKI.clear();
+	MCA_TM_Db_Reader reader;
+	int tm_code = 1;
+
+	QVariantMap res = reader.GetMapByTMCode(tm_code, DATA_NACHALA, DATA_OKONCHANIYA, "value", "value", -1);
+	if (reader.isErr())
+		LOG_AND_RETURN(reader.getErrText(), LOGIC_ERROR);
+	double resVAlue = res["value"].toDouble();
+	
+	qint64 tmp_long = res["dt"].toLongLong();
+	if (tmp_long == 0)
+		LOG_AND_RETURN("На данном временном интервале значения напряжения отсутствуют.", LOGIC_ERROR);
+	QString tmp_time_str = QDateTime::fromMSecsSinceEpoch(tmp_long).toString("dd.MM.yyyy hh:mm:ss.zzz");
+
+	NAPR_UTECHKI << tmp_time_str << resVAlue;
+	LOG_AND_RETURN(QString("Значение симметрии напряжения %1 зарегестированно в %2").arg(QString::number(resVAlue)).arg(tmp_time_str), SUCCESS);
 }

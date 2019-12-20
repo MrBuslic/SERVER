@@ -28,7 +28,7 @@ signals:
 	void send_signal(QByteArray* _arr);
 public slots:
 	void u_utechki_fail(double v);
-	void u_utechki_current(double v);
+	void u_utechki_current(double v, double u_et);
 	void resistMeasureErr();
 	void resistChanged(double Rp, double Rm, double et_p, double et_m);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
@@ -185,6 +185,7 @@ public:
 	QVariant OTKL_KONTROL_SOPR_UTECHKI(QVariantList& _values);
 	QVariant RAZRESH_KONTROL_SOPR_UTECHKI(QVariantList& _values);
 	QVariant VKL_KONTROL_NAPR_UTECHKI(QVariantList& _values);
+	QVariant UST_KONTROL_NAPR_UTECHKI(QVariantList& _values);
 	QVariant OTKL_KONTROL_NAPR_UTECHKI(QVariantList& _values);
 	QVariant RAZRESH_KONTROL_NAPR_UTECHKI(QVariantList& _values);
 	QVariant SOXR_SOPR_UTECHKI_PUOP(QVariantList& _values);
@@ -201,6 +202,8 @@ public:
 	QVariant OSCIL_STOP_PUSK(QVariantList& _values);
 	QVariant OSCIL_NASTR_PO_UMOLCH(QVariantList& _values);
 	QVariant OSCIL_ODINOCHNYJ_ZAPUSK_ZADERZHKA(QVariantList& _values);
+	QVariant SCHITAT_MIN_ZNACH_SOPR_UTECHKI(QVariantList& _values);
+	QVariant SCHITAT_MAKS_ZNACH_NAPR_UTECHKI(QVariantList& _values);
 	QVariant VKLYUCHIT_STANDART(QVariantList& _values);
 	QVariant VYKLYUCHIT_STANDART(QVariantList& _values);
 	QVariant KONTROL_Rvx_RM_MBK07(QVariantList& _values);

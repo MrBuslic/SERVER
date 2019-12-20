@@ -8,11 +8,12 @@
 
 #include <unmn8i.h>
 
+#include "Settings.h"
 
 #pragma warning (pop)
 
 #include <boost/format.hpp>
-
+#ifndef MBK02_SERVER
 void MN8Thread::set_logging(bool _logging)
 {
 	QMutexLocker lock(&logging_mtx);
@@ -39,8 +40,8 @@ void MN8Thread::run()
 						ignor_next_pack--;
 					else
 					{
-						std::vector<MsgFromMCADB> tmp_msgs;
-						MsgFromMCADB tmp_single_msg;
+						std::vector<MsgFromTMDB> tmp_msgs;
+						MsgFromTMDB tmp_single_msg;
 						for (int i = 0; i < mn8_dev->sample_count; i++)
 						{
 							tmp_single_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
@@ -53,11 +54,11 @@ void MN8Thread::run()
 
 							//SRPCSignalClass::Instance().toLog(QString("========================== mn8 voltage %1 =================").arg(tmp_volt));
 							if (i == 0)
-								emit u_utechki_current(tmp_volt);
+								emit u_utechki_current(tmp_volt, leak_voltage);
 							if (tmp_volt > leak_voltage)
 							{
 								SSignalClass::Instance().toProtocol(QString("Обнаружена утечка на корпус: %1В").arg(tmp_volt));
-								emit u_utechki_fail(tmp_volt);
+								emit u_utechki_current(tmp_volt, leak_voltage);
 							}
 						}
 						emit u_utechki_current_db(tmp_msgs);
@@ -77,7 +78,7 @@ void MN8Thread::run()
 	}
 
 }
-
+#endif
 MN8Module::MN8Module()
 {
 	RenewDevices();
@@ -258,6 +259,16 @@ double MN8ModuleDevice::get_chan_val(int ch_num)
 	if (frames_read != 1)
 		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.",1);
 	return received_data[ch_num];
+}
+
+
+boost::shared_array<ViReal64> MN8ModuleDevice::get_chan_val()
+{
+	ViUInt32 frames_read;
+	int stat = unmn8i_read_packet(handler, 1, 1, received_data.get(), &frames_read);
+	if (frames_read != 1)
+		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.", 1);
+	return received_data;
 }
 
 class mn8_chan_indexes
@@ -455,4 +466,11 @@ void MN8ModuleDevice::timer_timeout()
 		time_ended = true;
 		stop_measuring();
 	}
+}
+
+
+MN8Thread::MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), logging(true), ignor_next_pack(0)
+{
+	SettingsManager config("Cometa", "СПО МКПА МЦА");
+	leak_voltage = config.GetFloat("leak_voltage", 8.0f);
 }
