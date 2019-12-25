@@ -474,6 +474,30 @@ int MApplication::KOM_MFSK24E(QVariantList MASKA, int line, int T)
 	return SUCCESS;
 }
 
+
+int MApplication::KOMUT_MFSK24E(QVariantList MASKA, int line, bool _state)
+{
+	int channelMask = QVariantListToMask(MASKA);
+
+	if (_state)
+	{
+		if (line & 1)
+			first_mfsk->SetChannels(channelMask);
+		if (line & 2)
+			second_mfsk->SetChannels(channelMask);
+
+	}
+	else
+	{
+		if (line & 1)
+			first_mfsk->UnsetChannels(channelMask);
+		if (line & 2)
+			second_mfsk->UnsetChannels(channelMask);
+	}
+
+	return SUCCESS;
+}
+
 void TestThread::run()
 {
 	app->TestAllModules();
