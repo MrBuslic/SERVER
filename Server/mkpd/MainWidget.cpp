@@ -181,12 +181,30 @@ void MainWidget::begin1()
 				List_extradition4->addItem(item);
 			}
 		}
+
+		QVariantList out_list;
+		for (int i = 0; i < List_extradition3->count(); ++i)
+			out_list << List_extradition3->item(i)->text().remove(0, 3).toInt();
+		for (int i = 0; i < List_extradition4->count(); ++i)
+			out_list << List_extradition4->item(i)->text().remove(0, 3).toInt() + 12;
+
+		app->KOMUT_MFSK24E(out_list, 3, true);
+
 	}
 	else
 	{
 		subrem_button->setText("Подать");
 		swi = true;
 		int i = 0;
+
+		QVariantList out_list;
+		for (int i = 0; i < List_extradition3->count(); ++i)
+			out_list << List_extradition3->item(i)->text().remove(0, 3).toInt();
+		for (int i = 0; i < List_extradition4->count(); ++i)
+			out_list << List_extradition4->item(i)->text().remove(0, 3).toInt() + 12;
+
+		app->KOMUT_MFSK24E(out_list, 3, false);
+
 		while (i<List_extradition3->count())
 		{
 			if (QListWidgetItem* item = List_extradition3->takeItem(i))
