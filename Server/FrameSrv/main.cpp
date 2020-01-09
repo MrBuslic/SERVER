@@ -19,7 +19,7 @@ int main(int argc, char **argv)
 #endif
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 	QApplication app(argc, argv);
-
+	SMongoSingleton_v3::Instance();
 	fftw::Threading::init();
 	fftw::Threading::use_nthreads(std::thread::hardware_concurrency());
 

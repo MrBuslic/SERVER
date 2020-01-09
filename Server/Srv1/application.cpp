@@ -22,6 +22,15 @@ using namespace google_breakpad;
 
 HMODULE MApplication::MCA_LIB = NULL;
 
+QString MApplication::getXML()
+{
+	QFile file(QCoreApplication::applicationDirPath() + "/comapp1_directives.xml");
+
+	if (file.open(QFile::ReadOnly | QFile::Text))
+		return file.readAll();
+	else
+		return "";
+}
 
 int MApplication::get_num_by_name(QString com_name)
 {

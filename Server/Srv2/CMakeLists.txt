@@ -122,3 +122,11 @@ IF(DEFINED SPO_TEST)
     add_subdirectory(tests_srv2)
     add_dependencies(test_srv2 comapp2)
 ENDIF()
+
+qt5_use_modules(comapp2 Core Widgets Gui Network Sql SerialPort)
+
+set (COMAPP2_plugin_SOURCES comapp2_plugin.h comapp2_plugin.cpp ${PROJECT_SOURCE_DIR}/comapp2_rpc.h ${PROJECT_SOURCE_DIR}/comapp2_rpc.cpp)
+
+add_library(comapp2_plugin SHARED ${COMAPP2_plugin_SOURCES} )
+target_link_libraries(comapp2_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller_v3 socket_rpc)
+qt5_use_modules(comapp2_plugin Core Widgets)

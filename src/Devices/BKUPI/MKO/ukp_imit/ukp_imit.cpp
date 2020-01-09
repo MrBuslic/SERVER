@@ -426,6 +426,7 @@ void UKP_Imitator::KSFound(int _KS, int chan, QVariantList _data, int os)
 			if ((_data[1].toInt() & 0x10) != 0)
 			{
 				ab->reset_list(INF_SUBADR);
+				SRPCSignalClass::Instance().toLog("inf list reset");
 			}
 		}
 

@@ -468,9 +468,10 @@ void MN8ModuleDevice::timer_timeout()
 	}
 }
 
-
+#ifndef MBK02_SERVER
 MN8Thread::MN8Thread(MN8ModuleDevice* _dev) : QThread(), mn8_dev(_dev), logging(true), ignor_next_pack(0)
 {
 	SettingsManager config("Cometa", "СПО МКПА МЦА");
 	leak_voltage = config.GetFloat("leak_voltage", 8.0f);
 }
+#endif

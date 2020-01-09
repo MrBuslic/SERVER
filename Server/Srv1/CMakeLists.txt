@@ -157,3 +157,9 @@ ADD_CUSTOM_COMMAND(TARGET comapp1
 )
 
 qt5_use_modules(comapp1 Core Widgets Gui Network Sql SerialPort)
+
+set (COMAPP1_plugin_SOURCES comapp1_plugin.h comapp1_plugin.cpp ${PROJECT_SOURCE_DIR}/comapp1_rpc.h ${PROJECT_SOURCE_DIR}/comapp1_rpc.cpp)
+
+add_library(comapp1_plugin SHARED ${COMAPP1_plugin_SOURCES} )
+target_link_libraries(comapp1_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller_v3 socket_rpc)
+qt5_use_modules(comapp1_plugin Core Widgets)

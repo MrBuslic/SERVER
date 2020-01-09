@@ -393,6 +393,7 @@ public slots:
 	 *	\see #FireTestEvent
 	 */
 	void TestAllModules();
+	QString getXML();
 public slots:
 
 

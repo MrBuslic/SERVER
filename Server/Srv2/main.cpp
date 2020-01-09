@@ -22,6 +22,7 @@ int main(int argc, char **argv)
 	QApplication app(argc, argv);
 	LogWidget log_widget;
 	log_widget.show();
+	SMongoSingleton_v3::Instance();
 	//QMessageBox::critical(0, "crab", "Y<_^___^_>Y");
 	MApplication appobject;
 	return app.exec();

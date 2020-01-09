@@ -58,7 +58,6 @@ enum ERROR_CODES
 #include "OMNIBUSModuleBU.h"
 #include "STUFFModule.h"
 #include "BKOIReceiver.h"
-
 #include "MonitorThread.h"
 
 #include "Settings.h"
@@ -393,7 +392,6 @@ public slots:
 	int KONTROL_SP_TEST_BKOI_FAJL(QString IMYA_DIR, QString REZHIM, int STR_NACH, int STR_KON, int CHBN, QString IMYA_FAJLA, int TAKT);
 	int KONTROL_STR_GAS(QString IMYA_DIR, QString ETALON);
 
-	int REZHIM_PRIYOM_BKOI(QString REZHIM);
 	int REZHIM_PRIYOM_BKOI(QString REZHIM);
 	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);
 	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);

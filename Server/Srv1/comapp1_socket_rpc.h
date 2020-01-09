@@ -130,6 +130,7 @@ public:
 	QVariant ReconfigModules(QVariantList& _values);
 	QVariant TestAllModules(QVariantList& _values);
 	QVariant BV_OnboardTimeSlot(QVariantList& _values);
+	QVariant getXML(QVariantList& _values);
 	QVariant VYDAT_KOMANDU_V_MBK07(QVariantList& _values);
 	QVariant USTANOVIT_RM_MBK07_PI8(QVariantList& _values);
 	QVariant USTANOVIT_RM_MBK07_VTF(QVariantList& _values);

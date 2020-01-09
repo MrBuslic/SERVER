@@ -126,6 +126,7 @@ public:
 	QVariant SetDepModules(QVariantList& _values);
 	QVariant ReconfigModules(QVariantList& _values);
 	QVariant TestAllModules(QVariantList& _values);
+	QVariant getXML(QVariantList& _values);
 	QVariant VREMYA_TEST1003(QVariantList& _values);
 	QVariant SAMOKONTROL_TEST1003(QVariantList& _values);
 	QVariant SBROS_TEST1003(QVariantList& _values);
