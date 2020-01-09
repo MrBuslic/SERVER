@@ -199,7 +199,13 @@ public:
 	*	\return Код ошибки
 	*/
 	int KOM_MFSK24E(QVariantList MASKA, int line, int T);
-
+	/**
+	*	\brief Коммутация каналов
+	*	\param MASKA Массив каналов
+	*	\param T Время
+	*	\return Код ошибки
+	*/
+	int KOMUT_MFSK24E(QVariantList MASKA, int line, bool _state);
 private:
 	/**
 	 *	\brief Вызов теста модуля и сообщение клиентам о результате выполнения теста

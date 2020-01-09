@@ -125,7 +125,7 @@ bool FrameTcpSender::checkKRP(const QByteArray& krp, const int& send_command)
 
 
 FrameTcpSender::FrameTcpSender(QObject* parent) : QObject(parent),
-FrameTcpBasic(), sendSocket(0), port(33333), KROReceiveEvent(CreateEvent(NULL, TRUE, FALSE, NULL)),
+FrameTcpBasic(), sendSocket(0), port(50224), KROReceiveEvent(CreateEvent(NULL, TRUE, FALSE, NULL)),
 	cur_frame_mode(VYKL)
 {
 
@@ -272,7 +272,7 @@ bool FrameTcpSender::setMKU_RR(FrameTcpSender::RR_MODES mode)
 bool FrameTcpSender::setMZ_MVI(const QList<int>& addr_list, const int& I_TYPE)
 {
 	toProtocol("Передача команды MVI");
-	const int mvi_command = 10107, dataSize = 248, type_arr_ind = 4, type_prd_ind = 84,  addr_start_ind = 164;
+	const int mvi_command = 10110/*10107*/, dataSize = 248, type_arr_ind = 4, type_prd_ind = 84,  addr_start_ind = 164;
 	QByteArray ba; 
 	ba.resize(dataSize);
 	ba.fill(0, dataSize);
