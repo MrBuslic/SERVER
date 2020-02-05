@@ -291,18 +291,26 @@ void TMS_Listener::Commit(const OMNI_msg::SPtr& mko_msg)
 	//file.write(QDateTime::currentDateTime().toString("hh:mm:ss dd.MM.yyyy ").toUtf8());
 
 	QVariantList _tm_list;
+
+	std::vector<MsgFromTMDB> _msg_list;
 	for(auto itr(panel_list.begin()), end(panel_list.end()); itr != end; ++itr)
 	{
 		//file.write(QString("\t%1: ").arg((*itr)->getNum()).toUtf8());
 		(*itr)->updateTM(id, mko_msg->words);
 		//tm_list.push_back((*itr)->getAverageTM(&file));
-		_tm_list.push_back((*itr)->getAverageTM(nullptr));
+		double tmp_t = (*itr)->getAverageTM(nullptr);
+		_tm_list.push_back(tmp_t);
+		MsgFromTMDB tmp_msg;
+		tmp_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
+		tmp_msg.tm_code = 100 + (*itr)->getNum();
+		tmp_msg.value = tmp_t;
 	}
 	//file.write("\n");
 
 	//file.flush();
 	QMutexLocker lock(&tm_mutex);
 	tm_list = _tm_list;
+	msg_list = _msg_list;
 	//emit tmChanged(tm_list);
 
 }

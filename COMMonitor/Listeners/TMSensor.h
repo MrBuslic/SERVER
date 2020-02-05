@@ -5,6 +5,7 @@
 #include <QStringList>
 #include <qfile.h>
 #include <qmutex.h>
+#include "McaTmDbWriter.h"
 
 class SKUData
 {
@@ -147,6 +148,8 @@ private:
 
 	QMutex tm_mutex;
 	QVariantList tm_list;
+
+	std::vector<MsgFromTMDB> msg_list;
 signals:
 	void tmChanged(QVariantList tm_list);
 	void toProtocolList(QVariantList message_list);

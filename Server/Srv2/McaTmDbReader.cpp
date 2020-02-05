@@ -5,15 +5,15 @@ MCA_TM_Db_Reader::MCA_TM_Db_Reader(QObject *parent) : QObject(parent)
 {
 	err = false;
 	errText = "";
-	mca_ctrl = std::make_unique<MongoTMDBController_v3>("tm_mca_bd", "ТМ МЦА");
+	mca_ctrl = std::make_unique<MongoTMDBController_v3>("tm_mca_db", "ТМ МЦА");
 	connect(this, &MCA_TM_Db_Reader::error, this, &MCA_TM_Db_Reader::errorIn);
 	connect(mca_ctrl.get(), &MongoTMDBController_v3::error, this, &MCA_TM_Db_Reader::errorIn);
 
 	SettingsManager sett("Cometa", "СПО МКПА МЦА");
-	QString conn = sett.GetString("MCA_bd", "127.0.0.1:27018");
+	QString conn = sett.GetString("MCA_db", "127.0.0.1:27018");
 	
 	if (!mca_ctrl->tryConnect("", conn, false))
-		emit error("Ошибка подключения к БД MCA_bd");
+		emit error("Ошибка подключения к БД MCA_db");
 }
 
 QVariant MCA_TM_Db_Reader::GetValueByTMCode(int tm_code, QString DATA_NACHALA, QString DATA_OKONCHANIYA, QString field, QString orderBy, int sort)
