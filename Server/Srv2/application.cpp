@@ -708,7 +708,7 @@ void ResistUIKsoi_thread::measure(double& U1, double& U2, double& Rplus, double&
 	}
 	catch(std::exception& err)
 	{
-		toProtocol("Срыв измерения.");
+		toProtocol(QString("Срыв измерения. %1").arg(err.what()));
 		emit resistMeasureErr();
 	}
 
