@@ -573,6 +573,8 @@ public slots:
 
 	void BV_OnboardTimeSlot(int bv, QDateTime UTC);
 
+	QString getXML();
+
 public slots:
 
 	//int KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMYA1, double& IMYA2); // FIXME - 2nd server

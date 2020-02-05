@@ -14,122 +14,89 @@ void RPC_kpa_mch2_SIGNAL_Thread::run()
 	exec();
 }
 
-void RPC_kpa_mch2_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
-{
-	QByteArray tmp_arr2;
-	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-	if (_connect) tmp_stream2 << QString("connect"); else tmp_stream2 << QString("disconnect");
-	tmp_stream2 << signal_name;
-	QByteArray tmp_arr3;
-	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-	tmp_stream3 << tmp_arr2.size();
-	_sock->write(tmp_arr3 + tmp_arr2);
-	_sock->waitForBytesWritten(3000);
-}
-
 void RPC_kpa_mch2_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::timeStamp)) {
-		SRPCSignalClass::Instance().toLog("timeStamp connected");
-		emit connect_signal("timeStamp(QString&)", true);
+		connect_signal("timeStamp(QString&)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::QueryOption)) {
-		SRPCSignalClass::Instance().toLog("QueryOption connected");
-		emit connect_signal("QueryOption(QString, int&)", true);
+		connect_signal("QueryOption(QString, int&)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::toProtocols)) {
-		SRPCSignalClass::Instance().toLog("toProtocols connected");
-		emit connect_signal("toProtocols(QString)", true);
+		connect_signal("toProtocols(QString)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::toLogs)) {
-		SRPCSignalClass::Instance().toLog("toLogs connected");
-		emit connect_signal("toLogs(QString)", true);
+		connect_signal("toLogs(QString)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::toLogsList)) {
-		SRPCSignalClass::Instance().toLog("toLogsList connected");
-		emit connect_signal("toLogsList(QVariantList)", true);
+		connect_signal("toLogsList(QVariantList)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::changeStatus)) {
-		SRPCSignalClass::Instance().toLog("changeStatus connected");
-		emit connect_signal("changeStatus(QString, QString, QString)", true);
+		connect_signal("changeStatus(QString, QString, QString)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::emitAskReconnect)) {
-		SRPCSignalClass::Instance().toLog("emitAskReconnect connected");
-		emit connect_signal("emitAskReconnect(QString, int&)", true);
+		connect_signal("emitAskReconnect(QString, int&)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::emitRemoteCall)) {
-		SRPCSignalClass::Instance().toLog("emitRemoteCall connected");
-		emit connect_signal("emitRemoteCall(QString, QVariantList&, int&)", true);
+		connect_signal("emitRemoteCall(QString, QVariantList&, int&)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::keepAlive)) {
-		SRPCSignalClass::Instance().toLog("keepAlive connected");
-		emit connect_signal("keepAlive()", true);
+		connect_signal("keepAlive()", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::newPI8datas)) {
-		SRPCSignalClass::Instance().toLog("newPI8datas connected");
-		emit connect_signal("newPI8datas(QVariant)", true);
+		connect_signal("newPI8datas(QVariant)", true);
 	}
 }
 
 void RPC_kpa_mch2_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::timeStamp)) {
-		SRPCSignalClass::Instance().toLog("timeStamp disconnected");
-		//emit connect_signal("timeStamp(QString&)", false);
+		connect_signal("timeStamp(QString&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::QueryOption)) {
-		SRPCSignalClass::Instance().toLog("QueryOption disconnected");
-		//emit connect_signal("QueryOption(QString, int&)", false);
+		connect_signal("QueryOption(QString, int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::toProtocols)) {
-		SRPCSignalClass::Instance().toLog("toProtocols disconnected");
-		//emit connect_signal("toProtocols(QString)", false);
+		connect_signal("toProtocols(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::toLogs)) {
-		SRPCSignalClass::Instance().toLog("toLogs disconnected");
-		//emit connect_signal("toLogs(QString)", false);
+		connect_signal("toLogs(QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::toLogsList)) {
-		SRPCSignalClass::Instance().toLog("toLogsList disconnected");
-		//emit connect_signal("toLogsList(QVariantList)", false);
+		connect_signal("toLogsList(QVariantList)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::changeStatus)) {
-		SRPCSignalClass::Instance().toLog("changeStatus disconnected");
-		//emit connect_signal("changeStatus(QString, QString, QString)", false);
+		connect_signal("changeStatus(QString, QString, QString)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::emitAskReconnect)) {
-		SRPCSignalClass::Instance().toLog("emitAskReconnect disconnected");
-		//emit connect_signal("emitAskReconnect(QString, int&)", false);
+		connect_signal("emitAskReconnect(QString, int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::emitRemoteCall)) {
-		SRPCSignalClass::Instance().toLog("emitRemoteCall disconnected");
-		//emit connect_signal("emitRemoteCall(QString, QVariantList&, int&)", false);
+		connect_signal("emitRemoteCall(QString, QVariantList&, int&)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::keepAlive)) {
-		SRPCSignalClass::Instance().toLog("keepAlive disconnected");
-		//emit connect_signal("keepAlive()", false);
+		connect_signal("keepAlive()", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_kpa_mch2_SIGNAL_Object::newPI8datas)) {
-		SRPCSignalClass::Instance().toLog("newPI8datas disconnected");
-		//emit connect_signal("newPI8datas(QVariant)", false);
+		connect_signal("newPI8datas(QVariant)", false);
 	}
 }
 

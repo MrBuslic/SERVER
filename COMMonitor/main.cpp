@@ -42,6 +42,7 @@ int main(int argc, char **argv)
 
 	QTextCodec::setCodecForLocale(QTextCodec::codecForName("UTF-8"));
 
+	SMongoSingleton_v3::Instance();
 	std::wstring breakpad_command(L"crash_service.exe");
 
 	STARTUPINFOW         siStartupInfo;

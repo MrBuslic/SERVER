@@ -9,6 +9,16 @@ namespace bl = boost::lambda;
 
 QStringList MApplication::client_addresses = QStringList();
 
+QString MApplication::getXML()
+{
+	QFile file(QCoreApplication::applicationDirPath() + "/comapp2_directives.xml");
+
+	if (file.open(QFile::ReadOnly | QFile::Text))
+		return file.readAll();
+	else
+		return "";
+}
+
 int MApplication::get_num_by_name(QString com_name)
 {
 	bool int_flag;

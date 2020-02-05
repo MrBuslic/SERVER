@@ -94,6 +94,7 @@ int comapp1_Socket_RPC_SIGNAL_Object::call_number = 0;
 		operators_map["ReconfigModules(QVariantList)"] = &comapp1_Socket_RPC_SLOT_Object::ReconfigModules;
 		operators_map["TestAllModules()"] = &comapp1_Socket_RPC_SLOT_Object::TestAllModules;
 		operators_map["BV_OnboardTimeSlot(int, QDateTime)"] = &comapp1_Socket_RPC_SLOT_Object::BV_OnboardTimeSlot;
+		operators_map["getXML()"] = &comapp1_Socket_RPC_SLOT_Object::getXML;
 		operators_map["VYDAT_KOMANDU_V_MBK07(QString, QString, QString)"] = &comapp1_Socket_RPC_SLOT_Object::VYDAT_KOMANDU_V_MBK07;
 		operators_map["USTANOVIT_RM_MBK07_PI8(int, int)"] = &comapp1_Socket_RPC_SLOT_Object::USTANOVIT_RM_MBK07_PI8;
 		operators_map["USTANOVIT_RM_MBK07_VTF()"] = &comapp1_Socket_RPC_SLOT_Object::USTANOVIT_RM_MBK07_VTF;
@@ -1576,6 +1577,25 @@ int comapp1_Socket_RPC_SIGNAL_Object::call_number = 0;
 		{
 			app->toProtocols_send("Неизвестное исключение");
 			return 0;
+		}
+	}
+	QVariant comapp1_Socket_RPC_SLOT_Object::getXML(QVariantList& _values)
+	{
+		try
+		{
+			QString res = app->getXML();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return QString();
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return QString();
 		}
 	}
 	QVariant comapp1_Socket_RPC_SLOT_Object::VYDAT_KOMANDU_V_MBK07(QVariantList& _values)

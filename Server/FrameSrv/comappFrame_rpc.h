@@ -132,16 +132,13 @@ public:
 	RPC_comappFrame_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)
 	{
 		this->QObject::setObjectName("comappFrame_signal_obj");
-		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
 	}
 public slots:
 	void read_data();
-	void send_connect(QString signal_name, bool _connect);
 protected:
 	void connectNotify(const QMetaMethod & signal);
 	void disconnectNotify(const QMetaMethod & signal);
 signals:
-	void connect_signal(QString signal_name, bool _connect);
 	void toFrameLog(QString str);
 	void timeStamp(QString& tim_str);
 	void dataFromFrame(QVariantList frame_data);

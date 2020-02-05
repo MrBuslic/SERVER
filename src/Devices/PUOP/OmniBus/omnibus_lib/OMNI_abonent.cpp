@@ -73,7 +73,7 @@ void OMNI_Abonent::reset_list(int sub_addr)
 {
 	auto itr = addrCacheList.find(sub_addr);
 	if (itr != addrCacheList.end())
-		addrCacheList.erase(sub_addr);
+		addrCacheList.erase(itr);
 }
 
 bool OMNI_Abonent::send_data_packet_async(int sub_addr, int word_count, unsigned short* words)

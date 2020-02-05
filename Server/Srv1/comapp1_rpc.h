@@ -28,6 +28,7 @@ public slots:
 	void ReconfigModules(QVariantList modules);
 	void TestAllModules();
 	void BV_OnboardTimeSlot(int bv, QDateTime UTC);
+	QString getXML();
 	int VYDAT_KOMANDU_V_MBK07(QString BLOK, QString KOMANDA, QString REZHIM);
 	int USTANOVIT_RM_MBK07_PI8(int FM, int PSP);
 	int USTANOVIT_RM_MBK07_VTF();
@@ -480,16 +481,13 @@ public:
 	RPC_comapp1_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)
 	{
 		this->QObject::setObjectName("comapp1_signal_obj");
-		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
 	}
 public slots:
 	void read_data();
-	void send_connect(QString signal_name, bool _connect);
 protected:
 	void connectNotify(const QMetaMethod & signal);
 	void disconnectNotify(const QMetaMethod & signal);
 signals:
-	void connect_signal(QString signal_name, bool _connect);
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);
 	void stopSendFrameInf();
 	void changeIbepStatus(QString state_str);

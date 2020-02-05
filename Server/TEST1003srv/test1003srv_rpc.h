@@ -53,16 +53,13 @@ public:
 	RPC_test1003srv_SIGNAL_Object(QString _addr, int _port) : RPC_SIGNAL_Object(_addr, _port)
 	{
 		this->QObject::setObjectName("test1003srv_signal_obj");
-		connect(this, SIGNAL(connect_signal(QString, bool)), this, SLOT(send_connect(QString, bool)), Qt::BlockingQueuedConnection); 
 	}
 public slots:
 	void read_data();
-	void send_connect(QString signal_name, bool _connect);
 protected:
 	void connectNotify(const QMetaMethod & signal);
 	void disconnectNotify(const QMetaMethod & signal);
 signals:
-	void connect_signal(QString signal_name, bool _connect);
 	void timeStamp(QString& tim_str);
 	void SelfTestStart(QString msg);
 	void SelfTestComplete(QString msg);

@@ -17,6 +17,7 @@ set(LISTENERS
 						Listeners/TMSensor.cpp
 						Listeners/MKO_db.cpp
 						Listeners/Control_BAO.cpp
+						Listeners/McaTmDbWriter.cpp
 	)
 
 set(LISTENERS_HEADERS
@@ -33,6 +34,7 @@ set(LISTENERS_HEADERS
 						Listeners/TMSensor.h
 						Listeners/MKO_db.h
 						Listeners/Control_BAO.h
+						Listeners/McaTmDbWriter.h
 	)
 
 set(MON_CORE

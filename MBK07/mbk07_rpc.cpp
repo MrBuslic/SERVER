@@ -14,42 +14,25 @@ void RPC_mbk07_SIGNAL_Thread::run()
 	exec();
 }
 
-void RPC_mbk07_SIGNAL_Object::send_connect(QString signal_name, bool _connect)
-{
-	QByteArray tmp_arr2;
-	QDataStream tmp_stream2(&tmp_arr2, QIODevice::WriteOnly);
-	if (_connect) tmp_stream2 << QString("connect"); else tmp_stream2 << QString("disconnect");
-	tmp_stream2 << signal_name;
-	QByteArray tmp_arr3;
-	QDataStream tmp_stream3(&tmp_arr3, QIODevice::WriteOnly);
-	tmp_stream3 << tmp_arr2.size();
-	_sock->write(tmp_arr3 + tmp_arr2);
-	_sock->waitForBytesWritten(3000);
-}
-
 void RPC_mbk07_SIGNAL_Object::connectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toLog)) {
-		SRPCSignalClass::Instance().toLog("toLog connected");
-		emit connect_signal("toLog(QString, int)", true);
+		connect_signal("toLog(QString, int)", true);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toProtocol)) {
-		SRPCSignalClass::Instance().toLog("toProtocol connected");
-		emit connect_signal("toProtocol(QString)", true);
+		connect_signal("toProtocol(QString)", true);
 	}
 }
 
 void RPC_mbk07_SIGNAL_Object::disconnectNotify(const QMetaMethod & signal)
 {
 	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toLog)) {
-		SRPCSignalClass::Instance().toLog("toLog disconnected");
-		//emit connect_signal("toLog(QString, int)", false);
+		connect_signal("toLog(QString, int)", false);
 	}
 	else
 	if (signal == QMetaMethod::fromSignal(&RPC_mbk07_SIGNAL_Object::toProtocol)) {
-		SRPCSignalClass::Instance().toLog("toProtocol disconnected");
-		//emit connect_signal("toProtocol(QString)", false);
+		connect_signal("toProtocol(QString)", false);
 	}
 }
 

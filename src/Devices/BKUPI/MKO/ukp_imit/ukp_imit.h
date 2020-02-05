@@ -35,7 +35,7 @@ enum UKP_SIZES
 	ORIENT_SIZE = 32,
 	KORRMCA_SIZE = 32,
 	MCI_SIZE = 32,
-	UPR_SIZE = 3
+	UPR_SIZE = 31
 };
 
 
