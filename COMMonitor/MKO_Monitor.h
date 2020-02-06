@@ -259,6 +259,9 @@ private:
 	bool warm_BAO;
 	bool type_BAO;
 	QString work_bao;
+
+
+	std::unique_ptr<MCA_TM_Db_Writer> tm_writer;
 protected:
 	///Переопределение основной функции потока
 	void run() override;
@@ -287,6 +290,9 @@ signals:
 	void ForceCyclogramStop();
 
 	void ProcessMessages();
+
+
+	void newTemp(std::vector<MsgFromTMDB>& msg_list);
 
 public slots:
 	void onTimeTick(int newTime, QDateTime newUTC);

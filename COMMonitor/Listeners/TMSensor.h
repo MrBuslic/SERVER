@@ -135,6 +135,15 @@ public:
 			tm_list.clear();
 		return tmp_list; 
 	}
+
+	std::vector<MsgFromTMDB> getTempList(bool clear = true)
+	{
+		QMutexLocker lock(&tm_mutex);
+		std::vector<MsgFromTMDB> tmp_list = msg_list;
+		if (clear)
+			msg_list.clear();
+		return tmp_list;
+	}
 private:
 	SKUData sku_reserve;
 	SKUData sku_main;
@@ -150,6 +159,7 @@ private:
 	QVariantList tm_list;
 
 	std::vector<MsgFromTMDB> msg_list;
+
 signals:
 	void tmChanged(QVariantList tm_list);
 	void toProtocolList(QVariantList message_list);

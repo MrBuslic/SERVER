@@ -4,7 +4,7 @@ void MCA_TM_Db_Writer::run()
 {
 	QSettings sett("Cometa", "СПО МКПА МЦА");
 	mca_ctrl = std::make_unique<MongoTMDBController_v3>("tm_mca_db", "ТМ МЦА");
-	QString conn = sett.value("MCA_db", "127.0.0.1:27018").toString();
+	QString conn = sett.value("tm_MCA_db", "127.0.0.1:27018").toString();
 	mca_tm_connected = mca_ctrl->tryConnect("", conn, false);
 	log_timer = new QTimer;
 	log_timer->setInterval(500);

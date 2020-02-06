@@ -10,7 +10,7 @@ MCA_TM_Db_Reader::MCA_TM_Db_Reader(QObject *parent) : QObject(parent)
 	connect(mca_ctrl.get(), &MongoTMDBController_v3::error, this, &MCA_TM_Db_Reader::errorIn);
 
 	SettingsManager sett("Cometa", "СПО МКПА МЦА");
-	QString conn = sett.GetString("MCA_db", "127.0.0.1:27018");
+	QString conn = sett.GetString("tm_MCA_db", "127.0.0.1:27018");
 	
 	if (!mca_ctrl->tryConnect("", conn, false))
 		emit error("Ошибка подключения к БД MCA_db");

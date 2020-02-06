@@ -178,6 +178,10 @@ Mko_Monitor::Mko_Monitor(QObject* parent)
 	connect(this, &Mko_Monitor::bvDbData, db_writer.get(), &MKO_Db_Writer::add_message_bv);
 	db_writer->start();
 
+	tm_writer = std::make_unique<MCA_TM_Db_Writer>();
+	tm_writer->start();
+	connect(this, &Mko_Monitor::newTemp, tm_writer.get(), &MCA_TM_Db_Writer::add_message_list_db);
+
 	okStates = std::make_unique<BU_Data::MkoOKsStorage>();
 
 	pTpoWatcher = std::make_shared<TPOAnswerListener>();
@@ -346,6 +350,10 @@ void Mko_Monitor::timer_timeout()
 		QVariantList tm_list = pTMS_Listener->getTmList();
 		if (!tm_list.isEmpty())
 			emit tmChanged(tm_list);
+
+		std::vector<MsgFromTMDB> temp_list = pTMS_Listener->getTempList();
+		if (!temp_list.empty())
+			emit newTemp(temp_list);
 
 		if(!tmp_list.isEmpty())
 		{

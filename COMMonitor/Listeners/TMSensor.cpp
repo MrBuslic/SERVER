@@ -305,6 +305,7 @@ void TMS_Listener::Commit(const OMNI_msg::SPtr& mko_msg)
 		tmp_msg.dt = (long long)(QDateTime::currentMSecsSinceEpoch());
 		tmp_msg.tm_code = 100 + (*itr)->getNum();
 		tmp_msg.value = tmp_t;
+		_msg_list.push_back(tmp_msg);
 	}
 	//file.write("\n");
 
