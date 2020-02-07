@@ -6,7 +6,6 @@ enable_language(CXX)
 
 add_definitions(-DTHIRD_SERVER)
 add_definitions(-D__WIN32__)
-add_definitions(-DSTATIC_LIBMONGOCLIENT)
 add_definitions(-DNOMINMAX)
 
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
@@ -59,8 +58,16 @@ fullyremove_impl(frame syncframes.h)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include
 					${PROJECT_SOURCE_DIR}/../../../vendor/fftw/api ../../../lib/mongo_ctrl ../../../lib/mongo_ctrl_v3 ../../../lib/db_ctrl ../../../lib/common_functions)
-					include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
+				
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib)
+
+###
+#if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
+#endif()
+find_package(libmongocxx REQUIRED)
+include_directories(${LIBMONGOCXX_INCLUDE_DIRS})
+###
 
 SET(OPERATORS)
 SET(OPERATORS_GEN)
@@ -95,7 +102,7 @@ source_group(MOC FILES ${MOC_SOURCES})
 include_directories(fpo ifunc ifunc/comp4 ifunc/snprintf pk_ooi_o1 spo_soi spo_soi/test_app tpo upr_fpo upr_fpo/Random uvp)
 add_executable(comappFrame WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comappFrame.rc)
 target_link_libraries (comappFrame ${Boost_LIBRARIES} socket_rpc unmbase_32.lib unmbkupi_32.lib unmbkoi_32.lib
-											  VISA32.lib unmkprm_32.lib frame_converter fm_o1_dll.lib fftw3.lib mongo_controller db_ctrl common_functions)
+											  VISA32.lib unmkprm_32.lib frame_converter fm_o1_dll.lib fftw3.lib mongo_controller_v3 db_ctrl common_functions ${LIBMONGOCXX_LIBRARIES})
 
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SAFESEH:NO")
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} /SAFESEH:NO")

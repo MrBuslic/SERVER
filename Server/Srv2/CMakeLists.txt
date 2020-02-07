@@ -103,7 +103,7 @@ target_link_libraries (comapp2 ${QT_LIBRARIES} ${Boost_LIBRARIES} socket_rpc
                                              unkp50_32.lib unmosc5_32.lib unvvk4.lib unis4.lib
                                              unols_32.lib unmbase_32.lib unmn8i_32.lib unmn3i_32.lib
                                              unmfsk24_32.lib Vtvm6068_32.lib unads128_32.lib
-                                             VISA32.lib Winmm.lib unrbstd_32.lib rsnrpz.lib test1003.lib mongo_controller db_ctrl ${LIBMONGOCXX_LIBRARIES})
+                                             VISA32.lib Winmm.lib unrbstd_32.lib rsnrpz.lib test1003.lib mongo_controller_v3 db_ctrl ${LIBMONGOCXX_LIBRARIES})
 
 
 set_target_properties(comapp2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
