@@ -86,7 +86,16 @@ SET (INTERFACES_DIR ${PROJECT_SOURCE_DIR}/../../src/Operators/Interfaces)
 #				)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter)
-link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
+link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${PROJECT_SOURCE_DIR}/../../../lib/common_functions ${PROJECT_SOURCE_DIR}/../../../lib/common_widgets ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
+
+###
+#if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Werror")
+#endif()
+find_package(libmongocxx REQUIRED)
+include_directories(${LIBMONGOCXX_INCLUDE_DIRS})
+###
+
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comapp1_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/comapp1_socket_rpc.cpp
@@ -140,7 +149,7 @@ target_link_libraries (comapp1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 											 BTICARD.lib BTI1553.lib VISA32.lib Winmm.lib unmkprm_32.lib unmbkoi_32.lib unmbkupi_32.lib
 											 cbk_pkodll.lib CBKFlash.lib rsnrpz.lib
 											 #LKALib.lib
-											 common.lib crash_generation_client.lib exception_handler.lib)
+											 common.lib crash_generation_client.lib exception_handler.lib db_ctrl mongo_controller_v3 common_widgets ${LIBMONGOCXX_LIBRARIES})
 
 set_target_properties(comapp1 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 

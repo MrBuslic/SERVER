@@ -72,8 +72,8 @@ enum ERROR_CODES
 #include "STUFFModule.h"
 #include "N9010AModule.h"
 #include "DPO4054BModule.h"
-#include "McaTmDbWriter.h"
-#include "McaTmDbReader.h"
+#include "TmDbWriter.h"
+#include "TmDbReader.h"
 
 #include "Settings.h"
 

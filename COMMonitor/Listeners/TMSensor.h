@@ -5,7 +5,7 @@
 #include <QStringList>
 #include <qfile.h>
 #include <qmutex.h>
-#include "McaTmDbWriter.h"
+#include "TmDbWriter.h"
 
 class SKUData
 {

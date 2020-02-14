@@ -57,7 +57,7 @@ fullyremove_impl(Generated_tables kiak_table.h)
 fullyremove_impl(frame syncframes.h)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include
-					${PROJECT_SOURCE_DIR}/../../../vendor/fftw/api ../../../lib/mongo_ctrl ../../../lib/mongo_ctrl_v3 ../../../lib/db_ctrl ../../../lib/common_functions)
+					${PROJECT_SOURCE_DIR}/../../../vendor/fftw/api ../../../lib/mongo_ctrl ../../../lib/mongo_ctrl_v3 ../../../lib/db_ctrl ../../../lib/common_functions ../../../lib/db_ctrl ../../../lib/common_widgets)
 				
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib)
 

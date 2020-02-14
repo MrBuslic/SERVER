@@ -17,7 +17,6 @@ set(LISTENERS
 						Listeners/TMSensor.cpp
 						Listeners/MKO_db.cpp
 						Listeners/Control_BAO.cpp
-						Listeners/McaTmDbWriter.cpp
 	)
 
 set(LISTENERS_HEADERS
@@ -34,7 +33,6 @@ set(LISTENERS_HEADERS
 						Listeners/TMSensor.h
 						Listeners/MKO_db.h
 						Listeners/Control_BAO.h
-						Listeners/McaTmDbWriter.h
 	)
 
 set(MON_CORE
@@ -129,7 +127,8 @@ set (CMAKE_AUTOMOC ON)
 
 #source_group(MOC FILES ${MOC_SOURCES})
 
-include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src ../../lib/mongo_ctrl ../../lib/mongo_ctrl_v3 ../../lib/db_ctrl)
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ../src/Devices/BKUPI/MKO/OKs/ ../src/Devices/BKUPI/MKO/bu_arrays/ ${PROJECT_SOURCE_DIR}/../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../vendor/breakpad/src ../../lib/mongo_ctrl ../../lib/mongo_ctrl_v3 ../../lib/db_ctrl
+${PROJECT_SOURCE_DIR}/../../lib/common_functions ${PROJECT_SOURCE_DIR}/../../lib/common_widgets)
 #include_directories($ENV{MONGO_HOME}/include/libmongoc-1.0 $ENV{MONGO_HOME}/include/libbson-1.0 $ENV{MONGO_HOME}/include/mongocxx/v_noabi $ENV{MONGO_HOME}/include/bsoncxx/v_noabi)
 
 ###
@@ -155,7 +154,7 @@ add_executable(COMMon WIN32 ${SOURCES} ${RPC_SOURCES}
 set_target_properties(COMMon PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 
 target_link_libraries (COMMon ${QT_LIBRARIES} ${Boost_LIBRARIES} BTI1553.LIB BTICARD.LIB  socket_rpc #logging.lib Winmm.lib
-							 common.lib crash_generation_client.lib exception_handler.lib  mongo_controller_v3 db_ctrl ${LIBMONGOCXX_LIBRARIES})
+							 common.lib crash_generation_client.lib exception_handler.lib  mongo_controller_v3 common_widgets db_ctrl ${LIBMONGOCXX_LIBRARIES})
 
 qt5_use_modules(COMMon Core Widgets Gui Network)
 
