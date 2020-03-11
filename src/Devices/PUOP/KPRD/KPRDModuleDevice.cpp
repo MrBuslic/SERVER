@@ -1,6 +1,8 @@
 #include "KPRDModuleDevice.h"
 #include "SCHWARZModule.h"
 
+#include "MBK02Module.h"
+
 #pragma warning (push, 0)
 extern "C"
 {
@@ -328,14 +330,44 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 		tmp_str += QString("%1").arg(msg_int[3-i],8,16,QChar('0'));
 
 	SSignalClass::Instance().toProtocol(tmp_str);
+	form_kpi_channels(msg);
+
+#ifdef MBK02_SERVER
+
+	MBK02ModuleDevice* mbk = (*SMBK02Module::Instance());
+
+	mbk->start_register();
+#endif
 	if (kpi_device_kprd)
 	{
-		form_kpi_channels(msg);
 		set_channels(kpi_group);
-		kpi_group.set_channels(KPI_P);
 	}
 	else
 		SSCHWARZModule::Instance().send_kpi(msg);
+#ifdef MBK02_SERVER
+	Sleep(12);
+
+	mbk->stop_register();
+#endif
+	kpi_group.set_channels(KPI_P);
+#ifdef MBK02_SERVER
+	int tmp_n = mbk->get_n();
+	if (tmp_n > 128)
+	{
+		SSignalClass::Instance().toProtocol("Приняты данные: " + mbk->get_word());
+		throw std::exception(QString("Лишние импульсы: %1").arg(tmp_n).toStdString().c_str());
+	}
+	if (tmp_n < 128)
+	{
+		SSignalClass::Instance().toProtocol("Приняты данные: " + mbk->get_word());
+		throw std::exception(QString("Нехватает импульсов: %1").arg(tmp_n).toStdString().c_str());
+	}
+	if (mbk->get_word().compare(tmp_str))
+	{
+		SSignalClass::Instance().toProtocol("Приняты данные: " + mbk->get_word());
+		throw std::exception("Принятые данные не совпали");
+	}
+#endif
 }
 
 void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)

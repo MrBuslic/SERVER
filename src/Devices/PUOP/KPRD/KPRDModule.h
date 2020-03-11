@@ -2,7 +2,6 @@
 #include "KPRDModuleDevice.h"
 
 #include "OmnibusKPI.h"
-
 /**
 *	\class KPRDModule
 *	\brief Класс модуля КПРД
@@ -22,11 +21,13 @@ private:
 	unsigned int schbk;
 public:
 	bool getRezh();
+#if _MSC_VER > 1800
 	/**
 	*	\brief Передача указателя на OMNIBUSModule
 	*	\param omni - указатель на OMNIBUSModule
 	*/
 	void setTransport(OMNIBUSModule* omni);
+#endif
 	/**
 	*	\brief Получение кода синхронизации по имени
 	*	\param SOM - имя кода синхронизации

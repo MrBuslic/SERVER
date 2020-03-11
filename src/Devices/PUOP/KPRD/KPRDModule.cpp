@@ -336,10 +336,12 @@ KPI_SYNC_CODE KPRDModule::getKPI_SYNC_code(const QString& SOM) const
 	return *itr;
 }
 
+#if _MSC_VER > 1800
 void KPRDModule::setTransport(OMNIBUSModule* omni)
 {
 	omnibusKPI = boost::shared_ptr<OmnibusKPI>(new OmnibusKPI(omni));
 }
+#endif
 
 bool KPRDModule::getRezh()
 {
@@ -349,6 +351,9 @@ bool KPRDModule::getRezh()
 KPRDModule::KPRDModule() : rezh(false)
 {
 	AddDevice<KPRDModuleDevice>("КПРД", "0");
+#if _MSC_VER == 1800
+	omnibusKPI = boost::shared_ptr<OmnibusKPI>(new OmnibusKPI());
+#endif
 }
 
 WORD SendMessageKPI
