@@ -80,6 +80,8 @@ MApplication::MApplication(QObject *parent)
 	std::shared_ptr<RPC_SLOT_Thread> slot_thr;
 	std::shared_ptr<RPC_SIGNAL_Thread> signal_thr;
 
+	//kia_fr_thread.start();
+
 	slot_thr = std::shared_ptr<RPC_SLOT_Thread>(new RPC_comapp1_SLOT_Thread());
 	signal_thr = std::shared_ptr<RPC_SIGNAL_Thread>(new RPC_comapp1_SIGNAL_Thread());
 

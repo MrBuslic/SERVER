@@ -17,7 +17,7 @@
 
 #include "Counters.hpp"
 #include "FrameReadThread.h"
-
+#include "FrameKIAThread.h"
 #include "../Srv1/comapp1_rpc.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
@@ -351,6 +351,7 @@ public slots:
 	int CIKLOGRAMMA_VCH_BLOK_OPROS(QString BLOK);
 private:
 	ReadFramesThread rf_th;
+	FrameKIAThread kia_fr_thread;
 	QList<CtrlVchClass*> ctrl_vch_list;
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
 	//#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
