@@ -4,23 +4,23 @@
 #include <QDialog>
 #pragma warning (pop)
 
-#include "client/windows/crash_generation/client_info.h"
-#include "client/windows/handler/exception_handler.h"
-
-#include "client/windows/common/ipc_protocol.h"
-#include "common/scoped_ptr.h"
-#include "google_breakpad/common/minidump_format.h"
-#include "client/windows/crash_generation/crash_generation_client.h"
+//#include "client/windows/crash_generation/client_info.h"
+//#include "client/windows/handler/exception_handler.h"
+//
+//#include "client/windows/common/ipc_protocol.h"
+//#include "common/scoped_ptr.h"
+//#include "google_breakpad/common/minidump_format.h"
+//#include "client/windows/crash_generation/crash_generation_client.h"
 
 #include "boost/lambda/lambda.hpp"
 #include "boost/lambda/bind.hpp"
 
-#include "common/windows/string_utils-inl.h"
-#include "common/windows/guid_string.h"
+//#include "common/windows/string_utils-inl.h"
+//#include "common/windows/guid_string.h"
 
 #include "mbk02_socket_rpc.h"
 
-
+namespace bl = boost::lambda;
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QHash<QString, QVariant>* m_map)
 {
@@ -108,6 +108,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		addModule<KPRDModule>(false);
 		addModule<MBK02Module>(false);
 		addModule<STUFFModule>(false);
+
 	}
 	catch (std::exception& err)
 	{

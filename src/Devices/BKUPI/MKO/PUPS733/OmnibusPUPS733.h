@@ -1,6 +1,7 @@
 #pragma once
-
+#if _MSC_VER > 1800
 #include "OMNIBUSModule.h"
+#endif
 #pragma warning (push, 0)
 #include <QVariant>
 #include <QList>

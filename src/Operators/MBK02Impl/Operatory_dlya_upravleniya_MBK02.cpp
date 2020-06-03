@@ -162,7 +162,7 @@ int MApplication::OZHIDANIE(int VREMYA)
 int MApplication::CHTENIE_ARU_MBK02(QVariantList& ARU)
 {
 	auto& dev = getModuleReference<MN8Module>();
-	(*dev)->start_measuring(true);
+	(*dev)->start_measuring(-1);
 	while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
 	{
 		Sleep(100);

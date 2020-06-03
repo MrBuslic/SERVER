@@ -4,9 +4,9 @@
 #include <QVariant>
 #include <QList>
 #pragma warning (pop)
-
+#if _MSC_VER > 1800
 #include "OMNIBUSModule.h"
-
+#endif
 /**
  * \brief Класс взаимодействия с 14Р732
  */
@@ -17,7 +17,11 @@ public:
 	 * \brief Инициализация объекта взаимодействия с 14Р732
 	 * \param omniModule - объект взаимодействия абонентами через МКО
 	 */
+#if _MSC_VER > 1800
 	OmnibusKPI(OMNIBUSModule* omniModule);
+#else
+	OmnibusKPI();
+#endif
 	/**
 	 * \brief Ожидание получения КПИ
 	 * \param timeout - время ожидания КПИ
@@ -94,5 +98,7 @@ private:
 	///Принятый ПУПС
 	int pups;
 	///Объект взаимодействия абонентами через МКО
+#if _MSC_VER > 1800
 	OMNIBUSModule* omnibus_handler;
+#endif
 };

@@ -1,5 +1,8 @@
 #include "FOIModule.h"
+
+#if _MSC_VER > 1800
 #include "OMNIBUSModule.h"
+#endif
 
 #pragma warning (push, 0) 
 #include <QApplication>
@@ -49,10 +52,14 @@ void FOIModule::run_interrupt(short n)
 bool FOIModuleDevice::check_interrupt(int n, int line, double u, double t)
 {
 	run_interrupt(InterruptChans[n], line, u, t);//выдача заданного прерывания
+#if _MSC_VER > 1800
 	bool tmp_flag = SOMNIBUSModule::Instance().waitIRQ(n);
 	SSignalClass::Instance().toProtocol(QString("Прерывание %1 линия %2 напряжение %3 время %4  %5")\
 		.arg(n).arg(line).arg(u).arg(t).arg(tmp_flag ? "НОРМА" : "НЕ НОРМА"));
 	return tmp_flag;
+#else
+	return true;
+#endif
 }
 
 bool FOIModule::kont_zapros(int n)
@@ -73,9 +80,11 @@ eInterruptChan FOIModuleDevice::InterruptChans[] =
 
 FOIModule::FOIModule() : default_duration(4.5e-6f)
 {
+#if _MSC_VER > 1800
 	RenewDevices();
 	uImpulse = boost::assign::list_of(3.5f)(4.0f)(5.0f);
 	tImpulse = boost::assign::list_of(4.0e-6f)(6.0e-6f);
+#endif
 }
 
 void FOIModule::RenewDevices()

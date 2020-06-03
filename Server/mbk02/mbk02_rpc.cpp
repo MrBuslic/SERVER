@@ -892,16 +892,16 @@ int RPC_mbk02_SLOT_Object::VYDAT_KPI_TEXN(int CHISLO, int Tz, QString SIMV, int 
 	SRPCSignalClass::Instance().toLog(QString("mbk02 dynamic_call finished VYDAT_KPI_TEXN %1").arg(tmp_ret_params));
 	return res.toInt();
 }
-int RPC_mbk02_SLOT_Object::KONFIG_KPI_PAUZA(int CHISLO)
+int RPC_mbk02_SLOT_Object::KONFIG_PAUZA_KPRD(int CHISLO)
 {
 	if(!connected) return 1;
 	QVariantList tmp_list;
 	QString tmp_ret_params;
 	tmp_list << QVariant(CHISLO);
-	SRPCSignalClass::Instance().toLog(QString("mbk02 dynamic_call KONFIG_KPI_PAUZA %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
-	dynamic_call("KONFIG_KPI_PAUZA(int)", tmp_list);
+	SRPCSignalClass::Instance().toLog(QString("mbk02 dynamic_call KONFIG_PAUZA_KPRD %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("KONFIG_PAUZA_KPRD(int)", tmp_list);
 	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
-	SRPCSignalClass::Instance().toLog(QString("mbk02 dynamic_call finished KONFIG_KPI_PAUZA %1").arg(tmp_ret_params));
+	SRPCSignalClass::Instance().toLog(QString("mbk02 dynamic_call finished KONFIG_PAUZA_KPRD %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_mbk02_SLOT_Object::MOSHHNOST_KPRD_DINAMIKA(QString NAPR, QString SIMVOL)

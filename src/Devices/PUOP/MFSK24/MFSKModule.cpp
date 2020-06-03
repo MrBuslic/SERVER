@@ -29,6 +29,11 @@ MFSKModule::MFSKModule()
 	add_dep("МФСК основной");
 	add_dep("МФСК резервный");
 #else
+
+#ifdef MBK02_SERVER
+	add_dep("КУ");
+#else
+
 	add_dep("РБШ");
 	add_dep("АИ,МВКУ,КУ и МКУ");
 	add_dep("ЦБК,ЛКА 14Р732,ЛКА 14Р733,НИ");
@@ -36,6 +41,8 @@ MFSKModule::MFSKModule()
 	add_dep("РК");
 	add_dep("МШМ");
 	add_dep("ПШМ");
+#endif
+
 #endif
 }
 

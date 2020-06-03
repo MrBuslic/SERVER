@@ -21,7 +21,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP Operators MBK02Impl MFSK24 SCHWARZ FOI MBK02 KP50 KPRD MBASE MN8 KPI PUPS733 OmniBus omnibus_lib MKO OKs kpi_lib CRC Generated_tables Settings ResMgr Tools)
+ADD_KPA_COMPONENTS(PUOP Operators MBK02Impl MFSK24 SCHWARZ FOI MBK02 KP50 KPRD MBASE MN8 CRC Generated_tables KPI kpi_lib Settings ResMgr Tools)
 
 
 
@@ -78,9 +78,9 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/mbk02_socket_rpc.h
 add_executable(mbk02 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${MBK02_SERV_SOURCES} ${MBK02_SERV_HEADERS} ${GEN_INTERFACES})
 target_link_libraries (mbk02 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 												qtservice.lib unols_32.lib unmbase_32.lib unmfsk24_32.lib VISA32.lib
-												unkp50_32.lib unmn8i_32.lib BTICARD.lib BTI1553.lib unfoi_32.lib rssmf.lib
+												unkp50_32.lib unmn8i_32.lib unfoi_32.lib rssmf.lib)
 											 #LKALib.lib
-											 common.lib crash_generation_client.lib exception_handler.lib)
+											 #common.lib crash_generation_client.lib exception_handler.lib)
 
 
 set_target_properties(mbk02 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )

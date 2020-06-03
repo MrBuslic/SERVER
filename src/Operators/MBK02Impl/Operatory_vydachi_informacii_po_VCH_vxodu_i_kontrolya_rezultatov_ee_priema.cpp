@@ -91,7 +91,7 @@ int MApplication::VYDAT_KPI_TEXN(int CHISLO, int Tz, QString SIMV, int Tv)
 	return SUCCESS;
 }
 
-int MApplication::KONFIG_KPI_PAUZA(int CHISLO)
+int MApplication::KONFIG_PAUZA_KPRD(int CHISLO)
 {
 	getModuleReference<KPRDModule>().set_pause_cycles(CHISLO);
 	return SUCCESS;

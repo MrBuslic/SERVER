@@ -325,11 +325,15 @@ void KPRDModuleDevice::vch_autosync(QString com_chan_mnem, int k)
 void KPRDModuleDevice::vch_message(unsigned char* msg)
 {
 	unsigned int* msg_int = (unsigned int*)msg;
-	QString tmp_str = "Данные для выдачи на ОЛС: 0x";
+	QString tmp_str = "0x";
 	for (int i = 3; i>= 0; --i)
-		tmp_str += QString("%1").arg(msg_int[3-i],8,16,QChar('0'));
+#ifdef MBK02_SERVER
+		tmp_str += QString("%1").arg(msg_int[i],8,16,QChar('0'));
+#else
+		tmp_str += QString("%1").arg(msg_int[3 - i], 8, 16, QChar('0'));
+#endif
 
-	SSignalClass::Instance().toProtocol(tmp_str);
+	SSignalClass::Instance().toProtocol("Данные для выдачи на ОЛС: " + tmp_str);
 	form_kpi_channels(msg);
 
 #ifdef MBK02_SERVER
@@ -373,13 +377,17 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
 {
 	unsigned int* msg_int = (unsigned int*)msg;
-	QString tmp_str = "Данные для выдачи на ОЛС: 0x";
+	QString tmp_str = "0x";
 	for (int i = 3; i>= 0; --i)
-		tmp_str += QString("%1").arg(msg_int[3-i],8,16,QChar('0'));
+#ifdef MBK02_SERVER
+		tmp_str += QString("%1").arg(msg_int[i], 8, 16, QChar('0'));
+#else
+		tmp_str += QString("%1").arg(msg_int[3 - i], 8, 16, QChar('0'));
+#endif
 
 	kpi.nvs++;
 
-	SSignalClass::Instance().toProtocol(tmp_str);
+	SSignalClass::Instance().toProtocol("Данные для выдачи на ОЛС: " + tmp_str);
 	form_kpi_channels(msg);
 	int tmp_cycles = ((double)timeout)/cur_ols_freq/256.0;
 	set_channels(kpi_group, tmp_cycles);

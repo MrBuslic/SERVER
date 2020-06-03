@@ -1,4 +1,6 @@
 #include "OmnibusKPI.h"
+#if _MSC_VER > 1800
+
 #include "BaseListeners.hpp"
 #include "KPIListeners.hpp"
 #include "MKPA_MKOSender.hpp"
@@ -10,8 +12,15 @@ OmnibusKPI::OmnibusKPI(OMNIBUSModule* omniModule) : got_schbk(false)
 	//пупс 2/17/15 10 слово 0xc08 + пупс
 	//счбк  запись 2/21/2
 }
+#else
+OmnibusKPI::OmnibusKPI()
+{
+}
+#endif
+
 void OmnibusKPI::clearMsgsKpi()
 {
+#if _MSC_VER > 1800
 	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
@@ -23,24 +32,27 @@ void OmnibusKPI::clearMsgsKpi()
 	abonent->setBlockingListener(OMNIBUSModule::R732_RESP, ver, ver->getTimeout());
 
 	abonent->reset_listeners();
+#endif
 }
 bool OmnibusKPI::waitKPI(int timeout)
 {
+#if _MSC_VER > 1800
 	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
 	omnibus_handler->Listen(abonent, boost::shared_ptr<BaseSaver>(new KPI_MKOReader(this)));
-
+#endif
 	return false;
 }
 
 void OmnibusKPI::setNoWaitListener(int timeout)
 {
+#if _MSC_VER > 1800
 	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
 
 	abonent->setBlockingListener(OMNIBUSModule::RESPONSE, boost::shared_ptr<Waiter>(new Waiter(timeout)), timeout);
-
+#endif
 }
