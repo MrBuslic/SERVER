@@ -279,7 +279,45 @@ MApplication::MApplication(QObject *parent)
 		addModule<KPRDModule>(false)->setTransport(&getModuleReference<OMNIBUSModule>());
 		addModule<KPRMModule>(false);
 		addModule<GSCHModule>(false);
-		
+
+		///////////////////////////////
+		QStringList ols_gsch_ist;
+		ols_gsch_ist << "ОЛС слот 2 л.а. VXI::1::INSTR крейт 1" << "ГСЧ";
+
+		QStringList ols_kprd_ist;
+		ols_kprd_ist << "ОЛС слот 8 л.а. VXI::40::INSTR крейт 1" << "КПРД";
+
+		QStringList ols_mpsh_ist;
+		ols_mpsh_ist << "ОЛС слот 9 л.а. VXI::50::INSTR крейт 1" << "МПШ МПР";
+		QVariantList ols_list;
+		ols_list << "ОЛС" << QVariant(QVariantList() << QVariant(ols_gsch_ist) << QVariant(ols_kprd_ist) << QVariant(ols_mpsh_ist));
+		/////
+
+		QStringList mds_cbk_ist;
+		mds_cbk_ist << "МДС32 слот 1 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "ОНА,ЛКА 14Р732";
+
+		QStringList mds_lka_ist;
+		mds_lka_ist << "МДС32 слот 2 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "ЦБК,ЛКА 14Р733";
+
+		QVariantList mds_list;
+		mds_list << "МДС32" << QVariant(QVariantList() << QVariant(mds_cbk_ist) << QVariant(mds_lka_ist));
+		/////
+		QStringList mfsk_rbsh_ist;
+		mfsk_rbsh_ist << "МФСК24 слот 1 носитель НМУ слот 3 л.а. VXI::5::INSTR крейт 1" << "РБШ";
+
+		QStringList mfsk_cbk_list;
+		mfsk_cbk_list << "МФСК24 слот 3 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "ЦБК,ЛКА 14Р732,ЛКА 14Р733,НИ";
+
+		QStringList mfsk_z_list;
+		mfsk_z_list << "МФСК24 слот 4 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "Z сигнал";
+
+			
+		QVariantList mfsk_list;
+		mfsk_list << "МФСК24" << QVariant(QVariantList() << QVariant(mfsk_rbsh_ist) << QVariant(mfsk_cbk_list) << QVariant(mfsk_z_list));
+		/////
+		SetDepModules(QVariantList() << QVariant(ols_list) << QVariant(mds_list) << QVariant(mfsk_list));
+		///////////////////////////////
+
 		connectToIbep();
 
 		BUP_E_9 = 0;
@@ -659,6 +697,7 @@ void MApplication::SetDepModules(QVariantList modules)
 	for (QVariantList::iterator mod_itr = modules.begin(); mod_itr != modules.end(); ++mod_itr)
 	{	
 		QString test_str = mod_itr->toList().at(0).toString();
+		SRPCSignalClass::Instance().toLog(QString("mod_name %1").arg(test_str));
 		MODULE_LIST::const_iterator itr = lst_modules.find(mod_itr->toList().at(0).toString().toStdString());//ищем модуль, в котором много одинаковых устройств
 		if (itr == lst_modules.end())
 			continue;
@@ -669,11 +708,13 @@ void MApplication::SetDepModules(QVariantList modules)
 
 		for(QVariantList::iterator dep_itr = mod_dep_list.begin(); dep_itr != mod_dep_list.end(); ++dep_itr)
 		{
+			SRPCSignalClass::Instance().toLog(QString("dep_itr %1.:.%2").arg(dep_itr->toStringList().at(0)).arg(dep_itr->toStringList().at(1)));
 			if (!itr->second->queryModules().contains(dep_itr->toStringList().at(0)))
 				continue;
 			HWModule::DEVICE_LIST::iterator dev_itr = itr->second->lst_device.find(dep_itr->toStringList().at(0));
 			if (dev_itr == itr->second->lst_device.end())
 				continue;
+			SRPCSignalClass::Instance().toLog("dev found");
 			boost::shared_ptr<HWDevice> tmp_dev = dev_itr.value(); 
 
 			QStringList option_items = dep_itr->toStringList().at(1).split(",", QString::SkipEmptyParts);//Список в строке, т.к. одно устройство крейта может быть присоединено к нескольким устройствам БКУПИ

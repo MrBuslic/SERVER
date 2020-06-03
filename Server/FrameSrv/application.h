@@ -251,6 +251,7 @@ public slots:
 
 	void BV_OnboardTimeSlot(int bv, QDateTime UTC);
 
+	QString getXML();
 public slots:
 	//////////////////////////////////////////////////////////////////////////
 	// Контроль массивов

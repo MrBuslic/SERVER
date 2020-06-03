@@ -391,6 +391,16 @@ void RPC_comappFrame_SLOT_Object::BV_OnboardTimeSlot(int bv, QDateTime UTC)
 	dynamic_call("BV_OnboardTimeSlot(int, QDateTime)", tmp_list);
 	SRPCSignalClass::Instance().toLog("comappFrame dynamic_call finished BV_OnboardTimeSlot");
 }
+QString RPC_comappFrame_SLOT_Object::getXML()
+{
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call getXML %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("getXML()", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished getXML %1").arg(tmp_ret_params));
+	return res.toString();
+}
 int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals)
 {
 	if(!connected) return 1;

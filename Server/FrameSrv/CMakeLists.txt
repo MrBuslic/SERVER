@@ -124,3 +124,10 @@ if (OPENMP_FOUND)
 else()
   message(FATAL_ERROR "OpenMP support not found")
 endif()
+
+
+set (FRAME_plugin_SOURCES frame_plugin.h frame_plugin.cpp ${PROJECT_SOURCE_DIR}/comappFrame_rpc.h ${PROJECT_SOURCE_DIR}/comappFrame_rpc.cpp)
+
+add_library(frameSrv_plugin SHARED ${FRAME_plugin_SOURCES} )
+target_link_libraries(frameSrv_plugin ${Qt5Core_LIBRARIES}  ${Qt5Widgets_LIBRARIES} common_functions db_ctrl mongo_controller_v3 socket_rpc)
+qt5_use_modules(frameSrv_plugin Core Widgets)

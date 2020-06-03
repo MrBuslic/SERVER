@@ -7,6 +7,8 @@ extern "C"
 #include "mkpa.h"
 }
 
+#include "rpc_loger.h"
+
 //------------------------------------------------------------------------------------------
 static void SleepAndProcessEvents(const unsigned long time_msec)
 {
@@ -48,6 +50,7 @@ HWModule& SHRModule::CreateDep(QString dep_name, QString dev_name, boost::shared
 {
 	switchDevice(dep_name);
 	(**this)->set_Adr(dev_name, _dev);
+	SRPCSignalClass::Instance().toLog(QString("SHR dep set %1 %2").arg(dep_name).arg(dev_name));
 	(**this)->init();
 	return *this;
 }

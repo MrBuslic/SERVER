@@ -178,6 +178,16 @@ MApplication::MApplication(QObject *parent)
 	modules_ready = true;
 }
 
+QString MApplication::getXML()
+{
+	QFile file(QCoreApplication::applicationDirPath() + "/frame_directives.xml");
+
+	if (file.open(QFile::ReadOnly | QFile::Text))
+		return file.readAll();
+	else
+		return "";
+}
+
 bool MApplication::connect_to_monitor()
 {
 	try

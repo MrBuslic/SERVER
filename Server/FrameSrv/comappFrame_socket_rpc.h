@@ -111,6 +111,7 @@ public:
 	QVariant ReconfigModules(QVariantList& _values);
 	QVariant TestAllModules(QVariantList& _values);
 	QVariant BV_OnboardTimeSlot(QVariantList& _values);
+	QVariant getXML(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_MKO(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_MKO_SD(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_VCH_SD(QVariantList& _values);

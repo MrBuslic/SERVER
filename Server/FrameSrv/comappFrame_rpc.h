@@ -18,6 +18,7 @@ public slots:
 	void ReconfigModules(QVariantList modules);
 	void TestAllModules();
 	void BV_OnboardTimeSlot(int bv, QDateTime UTC);
+	QString getXML();
 	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_VCH_SD(QString BV, QString M, QVariantList& vals);
