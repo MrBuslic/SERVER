@@ -1,7 +1,7 @@
 #include "KPRDModuleDevice.h"
 #include "SCHWARZModule.h"
 
-#include "MBK02Module.h"
+//#include "MBK02Module.h"
 
 #pragma warning (push, 0)
 extern "C"
