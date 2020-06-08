@@ -4,6 +4,7 @@
 #include "fftw_wrapper.hpp"
 #include "fft_classes.hpp"
 
+#include "cbk_inf_descriptor.h"
 #include "frameseries.h"
 #include <cadr_converter.h>
 #include <easy_frame_io.h>
@@ -22,9 +23,7 @@ void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& 
 	quint64 max_frames = maxFrames(cur_mode);
 	if ((receive - N) >= max_frames)
 		throw std::logic_error(
-			QString("Задано для обработки недопустимое число кадров %1 в памяти хранится не более %2 от последнего кадра %3")
-								.arg(N).arg(MAX_FRAMES_IN_MEMORY).arg(receive).toStdString().c_str()
-								);
+			QString("Задано для обработки недопустимое число кадров %1 в памяти хранится не более %2 от последнего кадра %3").arg(N).arg(MAX_FRAMES_IN_MEMORY).arg(receive).toStdString().c_str());
 
 	if (receive < max_frames)
 		return;
