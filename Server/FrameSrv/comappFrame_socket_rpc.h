@@ -112,6 +112,9 @@ public:
 	QVariant TestAllModules(QVariantList& _values);
 	QVariant BV_OnboardTimeSlot(QVariantList& _values);
 	QVariant getXML(QVariantList& _values);
+	QVariant RCVS_NACHAT_PRIYOM_CVS(QVariantList& _values);
+	QVariant RCVS_STOP_PRIYOM_CVS(QVariantList& _values);
+	QVariant RCVS_OPROS(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_MKO(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_MKO_SD(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_VCH_SD(QVariantList& _values);
@@ -221,10 +224,11 @@ public:
 	comappFrame_Socket_RPC_SLOT_Thread(MApplication* _app, int _socketDescriptor);
 	void run();
 	std::shared_ptr<comappFrame_Socket_RPC_SLOT_Object> get_obj(){ return rpc_obj; }
-	private:
+private:
 	std::shared_ptr<comappFrame_Socket_RPC_SLOT_Object> rpc_obj;
 	MApplication* app;
 	int socketDescriptor;
+	static int obj_num;
 };
 
 class comappFrame_Socket_RPC_SLOT_Server : public QTcpServer

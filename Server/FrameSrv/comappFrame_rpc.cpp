@@ -401,6 +401,44 @@ QString RPC_comappFrame_SLOT_Object::getXML()
 	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished getXML %1").arg(tmp_ret_params));
 	return res.toString();
 }
+int RPC_comappFrame_SLOT_Object::RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(PUT);
+	tmp_list << QVariant(CHIS_CVS);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call RCVS_NACHAT_PRIYOM_CVS %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("RCVS_NACHAT_PRIYOM_CVS(QString, int)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished RCVS_NACHAT_PRIYOM_CVS %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_comappFrame_SLOT_Object::RCVS_STOP_PRIYOM_CVS()
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call RCVS_STOP_PRIYOM_CVS %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("RCVS_STOP_PRIYOM_CVS()", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished RCVS_STOP_PRIYOM_CVS %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_comappFrame_SLOT_Object::RCVS_OPROS(int& REZ)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(REZ);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call RCVS_OPROS %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("RCVS_OPROS(int&)", tmp_list);
+	REZ = tmp_list.at(0).toInt();
+	tmp_ret_params += " REZ="+RPCSignalClass::QVariantToString(tmp_list.at(0));
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comappFrame dynamic_call finished RCVS_OPROS %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comappFrame_SLOT_Object::CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals)
 {
 	if(!connected) return 1;

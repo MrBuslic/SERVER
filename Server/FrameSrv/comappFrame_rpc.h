@@ -19,6 +19,9 @@ public slots:
 	void TestAllModules();
 	void BV_OnboardTimeSlot(int bv, QDateTime UTC);
 	QString getXML();
+	int RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS);
+	int RCVS_STOP_PRIYOM_CVS();
+	int RCVS_OPROS(int& REZ);
 	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_VCH_SD(QString BV, QString M, QVariantList& vals);

@@ -3973,3 +3973,51 @@ void MApplication::checkFrameReceive()
 	if (mki_dev->getFrameReceiver().getNeedReceiveFrames())
 		throw std::exception("Выполнение оператора запрещено: идет прием кадров.");
 }
+
+
+int MApplication::RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS)
+{
+	kia_fr_thread.read_write_frames(PUT, CHIS_CVS);
+	if (!kia_fr_thread.isRunning())
+	{ 
+		toProtocol("Начало приёма кадров с РЦВС");
+		kia_fr_thread.start();
+	}
+	
+	return SUCCESS;
+}
+
+int	 MApplication::RCVS_STOP_PRIYOM_CVS()
+{
+	if (kia_fr_thread.isRunning())
+	{
+		kia_fr_thread.if_thred_was_stoped = true;
+		kia_fr_thread.quit();
+		kia_fr_thread.wait();
+		toProtocol("Приём кадров с РЦВС был остановлен");
+	}
+	else
+		toProtocol("Приём кадров с РЦВС был остановлен ранее");
+	return SUCCESS;
+}
+
+int	 MApplication::RCVS_OPROS(int& REZ)
+{
+
+	if (kia_fr_thread.is_thr_connected())
+	{
+		if (kia_fr_thread.isRunning())
+		{
+			REZ = 1;
+		}
+		else if (!kia_fr_thread.isRunning())
+		{
+			REZ = 0;
+		}
+	}
+	else
+		REZ = 2;
+	toProtocol(QString("РЦВС находится в состоянии %1").arg(REZ));
+	return SUCCESS;
+
+}

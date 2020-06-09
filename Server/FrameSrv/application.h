@@ -254,9 +254,11 @@ public slots:
 	QString getXML();
 public slots:
 	//////////////////////////////////////////////////////////////////////////
+
+	int RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS);
+	int RCVS_STOP_PRIYOM_CVS();
+	int RCVS_OPROS(int& REZ);
 	// Контроль массивов
-
-
 
 	int CHTENIE_MASSIVA_MKO(QString BV, QString M, QVariantList& vals);
 	int CHTENIE_MASSIVA_MKO_SD(QString BV, QString M, QVariantList& vals);
@@ -327,6 +329,8 @@ public slots:
 	int SRAVN_SI_BKOI(QString FAJL_ETALON, QString PUT_K_KADRAM);
 	int PREOBRAZ_KIA_BAO_V_KU10(QString IMYA_VX_FAIL, QString REZHIM, QString IMYA_VYX_DIR);
 
+
+
 	int POSTR_SPEKTR_SI_BAO(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS);
 	int SRAVN_SPEKTR_SI_BAO(QString IMYA_DIR1, QString IMYA_DIR2, QString REZHIM, double MIN_CHAST, double MAX_CHAST, double OTL);
 	int POSTR_SPEKTR_SI_BAO_ETALON(QString IMYA_DIR, QString REZHIM, QString IMYA_FAJLA_GAS, int N_STR, int N_OTS, int N_KADR_SERIYA);
@@ -357,7 +361,6 @@ private:
 	//#include "Operatory_kontrolya_kadrovoj_informacii_impl.hpp"
 	//#include "Operatory_kontrolya_i_chteniya_massivov_informacii_impl.hpp"
 	//#include "Operatory_imitacii_informacii_impl.hpp"
-
 /////////////////////////////////////////////////////////
 public slots:
 	void setDefaultPath(const QString& path);
