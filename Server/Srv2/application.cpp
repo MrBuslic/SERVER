@@ -169,23 +169,23 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 		init_pp();
 
 		///////////////////////////////
-		QStringList ads_1_ist;
-		ads_1_ist << "АДС128 слот 6 л.а. VXI::60::INSTR крейт 2" << "АДС128 №1";
+		//QStringList ads_1_ist;
+		//ads_1_ist << "АДС128 слот 6 л.а. VXI::60::INSTR крейт 2" << "АДС128 №1";
 
-		QStringList ads_2_ist;
-		ads_2_ist << "АДС128 слот 7 л.а. VXI::70::INSTR крейт 2" << "АДС128 №2";
+		//QStringList ads_2_ist;
+		//ads_2_ist << "АДС128 слот 7 л.а. VXI::70::INSTR крейт 2" << "АДС128 №2";
 
-		QVariantList ads_list;
-		ads_list << "АДС128" << QVariant(QVariantList() << QVariant(ads_1_ist) << QVariant(ads_2_ist));
-		////
+		//QVariantList ads_list;
+		//ads_list << "АДС128" << QVariant(QVariantList() << QVariant(ads_1_ist) << QVariant(ads_2_ist));
+		//////
 
-		QStringList mfsk_ai_ist;
-		mfsk_ai_ist << "МФСК24 слот 1 носитель НМ слот 8 л.а. VXI::75::INSTR крейт 2" << "АИ,МВКУ,КУ и МКУ";
+		//QStringList mfsk_ai_ist;
+		//mfsk_ai_ist << "МФСК24 слот 1 носитель НМ слот 8 л.а. VXI::75::INSTR крейт 2" << "АИ,МВКУ,КУ и МКУ";
 
-		QVariantList mfsk_list;
-		mfsk_list << "МФСК24" << QVariant(QVariantList() << QVariant(mfsk_ai_ist));
-		/////
-		SetDepModules(QVariantList() << QVariant(ads_list) << QVariant(mfsk_list));
+		//QVariantList mfsk_list;
+		//mfsk_list << "МФСК24" << QVariant(QVariantList() << QVariant(mfsk_ai_ist));
+		///////
+		//SetDepModules(QVariantList() << QVariant(ads_list) << QVariant(mfsk_list));
 		///////////////////////////////
 
 

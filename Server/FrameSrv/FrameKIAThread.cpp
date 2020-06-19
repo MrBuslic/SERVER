@@ -70,7 +70,7 @@ void FrameKIAThread::run()
 			//if (k == 1000000000) {
 			//	qfile.close();
 			//}
-			qDebug() << "arr: " << arr.size();
+			//qDebug() << "arr: " << arr.size();
 			//QCoreApplication::processEvents();
 			//continue;
 			QDataStream stream(arr);

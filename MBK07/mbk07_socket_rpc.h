@@ -125,10 +125,11 @@ public:
 	mbk07_Socket_RPC_SLOT_Thread(MBK07Appl* _app, int _socketDescriptor);
 	void run();
 	std::shared_ptr<mbk07_Socket_RPC_SLOT_Object> get_obj(){ return rpc_obj; }
-	private:
+private:
 	std::shared_ptr<mbk07_Socket_RPC_SLOT_Object> rpc_obj;
 	MBK07Appl* app;
 	int socketDescriptor;
+	static int obj_num;
 };
 
 class mbk07_Socket_RPC_SLOT_Server : public QTcpServer

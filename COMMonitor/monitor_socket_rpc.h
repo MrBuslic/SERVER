@@ -159,10 +159,11 @@ public:
 	monitor_Socket_RPC_SLOT_Thread(MonAppl* _app, int _socketDescriptor);
 	void run();
 	std::shared_ptr<monitor_Socket_RPC_SLOT_Object> get_obj(){ return rpc_obj; }
-	private:
+private:
 	std::shared_ptr<monitor_Socket_RPC_SLOT_Object> rpc_obj;
 	MonAppl* app;
 	int socketDescriptor;
+	static int obj_num;
 };
 
 class monitor_Socket_RPC_SLOT_Server : public QTcpServer

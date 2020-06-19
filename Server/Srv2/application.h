@@ -21,24 +21,6 @@
 
 #include "../KPA_MCH2/kpa_mch2_rpc.h"
 
-//#if (_MSC_VER == 1600) // Studio 2010
-//	#ifdef _DEBUG
-//	#pragma comment(lib, "libboost_system-vc100-mt-gd-1_47.lib")
-//	#pragma comment(lib, "libboost_thread-vc100-mt-gd-1_47.lib")
-//	#else
-//	#pragma comment(lib, "libboost_system-vc100-mt-1_47.lib")
-//	#pragma comment(lib, "libboost_thread-vc100-mt-1_47.lib")
-//	#endif
-//#else
-//	#ifdef _DEBUG
-//	#pragma comment(lib, "libboost_system-vc90-mt-gd.lib")
-//	#pragma comment(lib, "libboost_thread-vc90-mt-gd.lib")
-//	#else
-//	#pragma comment(lib, "libboost_system-vc90-mt.lib")
-//	#pragma comment(lib, "libboost_thread-vc90-mt.lib")
-//	#endif
-//#endif
-
 enum ERROR_CODES
 {
 	SUCCESS = 0,

@@ -24,6 +24,8 @@ void RMinit::fill_map()
 	//список устройств, получаемый от менеджера
 	ViFindList dev_list;
 
+	SRPCSignalClass::Instance().toLog("app_name " + QCoreApplication::applicationName());
+
 	stat = viOpenDefaultRM(&man_handler);
 	if(stat)
 		throw VISA_Err("Ошибка VISA: ошибка при установлении соединения с менеджером ресурсов", stat);

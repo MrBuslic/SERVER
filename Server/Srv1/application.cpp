@@ -281,41 +281,41 @@ MApplication::MApplication(QObject *parent)
 		addModule<GSCHModule>(false);
 
 		///////////////////////////////
-		QStringList ols_gsch_ist;
-		ols_gsch_ist << "ОЛС слот 2 л.а. VXI::1::INSTR крейт 1" << "ГСЧ";
+		//QStringList ols_gsch_ist;
+		//ols_gsch_ist << "ОЛС слот 2 л.а. VXI::1::INSTR крейт 1" << "ГСЧ";
 
-		QStringList ols_kprd_ist;
-		ols_kprd_ist << "ОЛС слот 8 л.а. VXI::40::INSTR крейт 1" << "КПРД";
+		//QStringList ols_kprd_ist;
+		//ols_kprd_ist << "ОЛС слот 8 л.а. VXI::40::INSTR крейт 1" << "КПРД";
 
-		QStringList ols_mpsh_ist;
-		ols_mpsh_ist << "ОЛС слот 9 л.а. VXI::50::INSTR крейт 1" << "МПШ МПР";
-		QVariantList ols_list;
-		ols_list << "ОЛС" << QVariant(QVariantList() << QVariant(ols_gsch_ist) << QVariant(ols_kprd_ist) << QVariant(ols_mpsh_ist));
-		/////
+		//QStringList ols_mpsh_ist;
+		//ols_mpsh_ist << "ОЛС слот 9 л.а. VXI::50::INSTR крейт 1" << "МПШ МПР";
+		//QVariantList ols_list;
+		//ols_list << "ОЛС" << QVariant(QVariantList() << QVariant(ols_gsch_ist) << QVariant(ols_kprd_ist) << QVariant(ols_mpsh_ist));
+		///////
 
-		QStringList mds_cbk_ist;
-		mds_cbk_ist << "МДС32 слот 1 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "ОНА,ЛКА 14Р732";
+		//QStringList mds_cbk_ist;
+		//mds_cbk_ist << "МДС32 слот 1 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "ОНА,ЛКА 14Р732";
 
-		QStringList mds_lka_ist;
-		mds_lka_ist << "МДС32 слот 2 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "ЦБК,ЛКА 14Р733";
+		//QStringList mds_lka_ist;
+		//mds_lka_ist << "МДС32 слот 2 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "ЦБК,ЛКА 14Р733";
 
-		QVariantList mds_list;
-		mds_list << "МДС32" << QVariant(QVariantList() << QVariant(mds_cbk_ist) << QVariant(mds_lka_ist));
-		/////
-		QStringList mfsk_rbsh_ist;
-		mfsk_rbsh_ist << "МФСК24 слот 1 носитель НМУ слот 3 л.а. VXI::5::INSTR крейт 1" << "РБШ";
+		//QVariantList mds_list;
+		//mds_list << "МДС32" << QVariant(QVariantList() << QVariant(mds_cbk_ist) << QVariant(mds_lka_ist));
+		///////
+		//QStringList mfsk_rbsh_ist;
+		//mfsk_rbsh_ist << "МФСК24 слот 1 носитель НМУ слот 3 л.а. VXI::5::INSTR крейт 1" << "РБШ";
 
-		QStringList mfsk_cbk_list;
-		mfsk_cbk_list << "МФСК24 слот 3 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "ЦБК,ЛКА 14Р732,ЛКА 14Р733,НИ";
+		//QStringList mfsk_cbk_list;
+		//mfsk_cbk_list << "МФСК24 слот 3 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "ЦБК,ЛКА 14Р732,ЛКА 14Р733,НИ";
 
-		QStringList mfsk_z_list;
-		mfsk_z_list << "МФСК24 слот 4 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "Z сигнал";
+		//QStringList mfsk_z_list;
+		//mfsk_z_list << "МФСК24 слот 4 носитель НМ слот 7 л.а. VXI::37::INSTR крейт 1" << "Z сигнал";
 
-			
-		QVariantList mfsk_list;
-		mfsk_list << "МФСК24" << QVariant(QVariantList() << QVariant(mfsk_rbsh_ist) << QVariant(mfsk_cbk_list) << QVariant(mfsk_z_list));
-		/////
-		SetDepModules(QVariantList() << QVariant(ols_list) << QVariant(mds_list) << QVariant(mfsk_list));
+		//	
+		//QVariantList mfsk_list;
+		//mfsk_list << "МФСК24" << QVariant(QVariantList() << QVariant(mfsk_rbsh_ist) << QVariant(mfsk_cbk_list) << QVariant(mfsk_z_list));
+		///////
+		//SetDepModules(QVariantList() << QVariant(ols_list) << QVariant(mds_list) << QVariant(mfsk_list));
 		///////////////////////////////
 
 		connectToIbep();
