@@ -112,6 +112,9 @@ public:
 	QVariant TestAllModules(QVariantList& _values);
 	QVariant BV_OnboardTimeSlot(QVariantList& _values);
 	QVariant getXML(QVariantList& _values);
+	QVariant RCVS_NACHAT_PRIYOM_CVS(QVariantList& _values);
+	QVariant RCVS_STOP_PRIYOM_CVS(QVariantList& _values);
+	QVariant RCVS_OPROS(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_MKO(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_MKO_SD(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_VCH_SD(QVariantList& _values);

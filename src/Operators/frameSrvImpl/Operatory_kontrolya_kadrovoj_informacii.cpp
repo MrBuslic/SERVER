@@ -4,6 +4,7 @@
 #include "fftw_wrapper.hpp"
 #include "fft_classes.hpp"
 
+#include "cbk_inf_descriptor.h"
 #include "frameseries.h"
 #include <cadr_converter.h>
 #include <easy_frame_io.h>
@@ -22,9 +23,7 @@ void MApplication::checkFramesCount(const QString& cur_mode, int& receive, int& 
 	quint64 max_frames = maxFrames(cur_mode);
 	if ((receive - N) >= max_frames)
 		throw std::logic_error(
-			QString("Задано для обработки недопустимое число кадров %1 в памяти хранится не более %2 от последнего кадра %3")
-								.arg(N).arg(MAX_FRAMES_IN_MEMORY).arg(receive).toStdString().c_str()
-								);
+			QString("Задано для обработки недопустимое число кадров %1 в памяти хранится не более %2 от последнего кадра %3").arg(N).arg(MAX_FRAMES_IN_MEMORY).arg(receive).toStdString().c_str());
 
 	if (receive < max_frames)
 		return;
@@ -3973,4 +3972,52 @@ void MApplication::checkFrameReceive()
 
 	if (mki_dev->getFrameReceiver().getNeedReceiveFrames())
 		throw std::exception("Выполнение оператора запрещено: идет прием кадров.");
+}
+
+
+int MApplication::RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS)
+{
+	kia_fr_thread.read_write_frames(PUT, CHIS_CVS);
+	if (!kia_fr_thread.isRunning())
+	{ 
+		toProtocol("Начало приёма кадров с РЦВС");
+		kia_fr_thread.start();
+	}
+	
+	return SUCCESS;
+}
+
+int	 MApplication::RCVS_STOP_PRIYOM_CVS()
+{
+	if (kia_fr_thread.isRunning())
+	{
+		kia_fr_thread.if_thred_was_stoped = true;
+		kia_fr_thread.quit();
+		kia_fr_thread.wait();
+		toProtocol("Приём кадров с РЦВС был остановлен");
+	}
+	else
+		toProtocol("Приём кадров с РЦВС был остановлен ранее");
+	return SUCCESS;
+}
+
+int	 MApplication::RCVS_OPROS(int& REZ)
+{
+
+	if (kia_fr_thread.is_thr_connected())
+	{
+		if (kia_fr_thread.isRunning())
+		{
+			REZ = 1;
+		}
+		else if (!kia_fr_thread.isRunning())
+		{
+			REZ = 0;
+		}
+	}
+	else
+		REZ = 2;
+	toProtocol(QString("РЦВС находится в состоянии %1").arg(REZ));
+	return SUCCESS;
+
 }
