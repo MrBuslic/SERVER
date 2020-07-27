@@ -101,7 +101,6 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<MT8K4LModule>;
 public:
 	/**
 	*	\brief Самотестирование
@@ -121,12 +120,14 @@ public:
 	*	\return Имя модуля
 	*/
 	static QString getNamePrefix() {return "МТ8-4Л";}
-
+	static MT8K4LModule& Instance()
+	{
+		static MT8K4LModule inst;
+		return inst;
+	}
+	MT8K4LModule(MT8K4LModule const&) = delete;
+	MT8K4LModule& operator= (MT8K4LModule const&) = delete;
 private:
 	friend class MBASEModule;
 
 };
-
-SINGLETON_DEF(MT8K4LModule);
-
-

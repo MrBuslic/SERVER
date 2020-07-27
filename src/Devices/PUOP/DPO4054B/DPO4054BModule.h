@@ -96,7 +96,7 @@ class DPO4054BModule : public Dereferencer<DPO4054BModuleDevice>
 private:
 	///Конструктор класса DPO4054BModule
 	DPO4054BModule();
-	friend struct Loki::CreateUsingNew<DPO4054BModule>;
+
 public:
 	///Обновление списка устройств
 	void RenewDevices();
@@ -115,6 +115,11 @@ public:
 		return "DPO4054B";
 	}
 	static bool found;
+	static DPO4054BModule& Instance()
+	{
+		static DPO4054BModule inst;
+		return inst;
+	}
+	DPO4054BModule(DPO4054BModule const&) = delete;
+	DPO4054BModule& operator= (DPO4054BModule const&) = delete;
 };
-SINGLETON_DEF(DPO4054BModule);
-

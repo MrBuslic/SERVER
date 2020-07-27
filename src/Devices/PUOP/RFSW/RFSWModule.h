@@ -65,7 +65,6 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<RFSWModule>;
 public:
 	///Обновление списка устройств
 	void RenewDevices();
@@ -89,6 +88,11 @@ public:
 	* \param output - Номер выхода. Возможные значения: от 1 до 4 - номер выхода.
 	*/
 	void switchPort(int chan, int output);
+	static RFSWModule& Instance()
+	{
+		static RFSWModule inst;
+		return inst;
+	}
+	RFSWModule(RFSWModule const&) = delete;
+	RFSWModule& operator= (RFSWModule const&) = delete;
 };
-SINGLETON_DEF(RFSWModule);
-

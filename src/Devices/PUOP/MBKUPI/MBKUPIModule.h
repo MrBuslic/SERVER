@@ -139,7 +139,6 @@ private:
 	*/
 	MBKUPIModule();
 
-	friend struct Loki::CreateUsingNew<MBKUPIModule>;
 public:
 	void RenewDevices();
 	/*
@@ -161,8 +160,13 @@ public:
 	**	\return код носителя
 	*/
 	static int getModelCode();
+	static MBKUPIModule& Instance()
+	{
+		static MBKUPIModule inst;
+		return inst;
+	}
+	MBKUPIModule(MBKUPIModule const&) = delete;
+	MBKUPIModule& operator= (MBKUPIModule const&) = delete;
 private:
 	friend class MBASEModule;
 };
-
-SINGLETON_DEF(MBKUPIModule);

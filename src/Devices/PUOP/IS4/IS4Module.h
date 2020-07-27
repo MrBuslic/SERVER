@@ -12,7 +12,7 @@ class IS4Module : public Dereferencer<IS4ModuleDevice>
 private:
 	///Конструктор класса IS4Module
 	IS4Module();
-	friend struct Loki::CreateUsingNew<IS4Module>;
+
 public:
 	/**
 	 *  \brief Самотестирование
@@ -30,6 +30,11 @@ public:
 	{
 		return "ИС4";
 	}
+	static IS4Module& Instance()
+	{
+		static IS4Module inst;
+		return inst;
+	}
+	IS4Module(IS4Module const&) = delete;
+	IS4Module& operator= (IS4Module const&) = delete;
 };
-SINGLETON_DEF(IS4Module);
-

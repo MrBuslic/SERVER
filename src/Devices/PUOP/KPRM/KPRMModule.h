@@ -124,7 +124,6 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<KPRMModule>;
 	///Соответствия названий антенн номерам каналов ОЛС
 	QMap<QString, OLS3_CHANNELS> vhod_ant;
 	///Соответствия названий режимов номерам каналов ОЛС
@@ -173,6 +172,11 @@ public:
 	*	\return Признак успешности операции
 	*/
 	bool set_kprm_freq(int code);
+	static KPRMModule& Instance()
+	{
+		static KPRMModule inst;
+		return inst;
+	}
+	KPRMModule(KPRMModule const&) = delete;
+	KPRMModule& operator= (KPRMModule const&) = delete;
 };
-SINGLETON_DEF(KPRMModule);
-

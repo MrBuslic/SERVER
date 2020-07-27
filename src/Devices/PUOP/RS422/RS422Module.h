@@ -32,7 +32,6 @@ class RS422Module : public Dereferencer<RS422ModuleDevice>
 private:
 	///Конструктор класса RS422Module
 	RS422Module();
-	friend struct Loki::CreateUsingNew<RS422Module>;
 public:
 	///Обновление списка устройств
 	void RenewDevices();
@@ -50,7 +49,11 @@ public:
 	{
 		return "RS-422";
 	}
-
+	static RS422Module& Instance()
+	{
+		static RS422Module inst;
+		return inst;
+	}
+	RS422Module(RS422Module const&) = delete;
+	RS422Module& operator= (RS422Module const&) = delete;
 };
-
-SINGLETON_DEF(RS422Module);

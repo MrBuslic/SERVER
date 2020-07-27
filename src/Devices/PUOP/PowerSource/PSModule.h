@@ -138,8 +138,14 @@ class PSModule : public Dereferencer<PSModuleDevice>
 private:
 	///Конструктор класса PSModule
 	PSModule();
-	friend struct Loki::CreateUsingNew<PSModule>;
 public:
+	static PSModule& Instance()
+	{
+		static PSModule inst;
+		return inst;
+	}
+	PSModule(PSModule const&) = delete;
+	PSModule& operator= (PSModule const&) = delete;
 	///Включение
 	void PS_ON()
 	{
@@ -230,6 +236,3 @@ public:
 	///Порт Agilent-а
 	static int ag_port;
 };
-
-
-SINGLETON_DEF(PSModule);

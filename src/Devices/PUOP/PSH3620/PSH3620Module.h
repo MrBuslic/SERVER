@@ -91,7 +91,6 @@ class PSH3620Module : public Dereferencer<PSH3620ModuleDevice>
 {
 private:
 	PSH3620Module();
-	friend struct Loki::CreateUsingNew<PSH3620Module>;
 	QString port_name;
 	int baud_rate;
 	int parity;
@@ -100,6 +99,14 @@ private:
 	int flow_control;
 	QString device_name;
 public:
+
+	static PSH3620Module& Instance()
+	{
+		static PSH3620Module inst;
+		return inst;
+	}
+	PSH3620Module(PSH3620Module const&) = delete;
+	PSH3620Module& operator= (PSH3620Module const&) = delete;
 	/**
 	*	\brief Установка силы тока
 	*	\param current - требуемая сила тока
@@ -185,5 +192,3 @@ public:
 		return "ИП PSH-3620";
 	}
 };
-
-SINGLETON_DEF(PSH3620Module);

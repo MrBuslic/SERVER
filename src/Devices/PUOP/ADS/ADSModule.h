@@ -26,7 +26,6 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<ADSModule>;
 	///Список зависимых устройств
 	QMap<int,boost::shared_ptr<ADSModuleDevice> > dev_map;
 	///Маска плюсовых каналов АДС1
@@ -66,8 +65,13 @@ public:
 	{
 		emit AIchanged();
 	}
+	static ADSModule& Instance()
+	{
+		static ADSModule inst;
+		return inst;
+	}
+	ADSModule(ADSModule const&) = delete;
+	ADSModule& operator= (ADSModule const&) = delete;
 signals:
 	void AIchanged();
 };
-SINGLETON_DEF(ADSModule);
-

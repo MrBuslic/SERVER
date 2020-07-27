@@ -110,7 +110,6 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<MDSModule>;
 public:
 	/**
 	*	\brief Самотестирование
@@ -135,12 +134,14 @@ public:
 	*	\return Имя модуля
 	*/
 	static QString getNamePrefix() {return "МДС32";}
-
+	static MDSModule& Instance()
+	{
+		static MDSModule inst;
+		return inst;
+	}
+	MDSModule(MDSModule const&) = delete;
+	MDSModule& operator= (MDSModule const&) = delete;
 private:
 	friend class MBASEModule;
 
 };
-
-SINGLETON_DEF(MDSModule);
-
-

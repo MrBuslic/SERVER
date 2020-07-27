@@ -242,12 +242,18 @@ private:
 	MBKOIModule();
 
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<MBKOIModule>;
 	static int getModelCode();
 public:
 	bool selfTest(const QString& device);
 	void RenewDevices();
 	static QString getNamePrefix() {return QString("МБКОИ");}
+	static MBKOIModule& Instance()
+	{
+		static MBKOIModule inst;
+		return inst;
+	}
+	MBKOIModule(MBKOIModule const&) = delete;
+	MBKOIModule& operator= (MBKOIModule const&) = delete;
 private:
 	friend class MBASEModule;
 };
@@ -294,5 +300,3 @@ private:
 	bool stopRequest;
 	unsigned int cycleCount;
 };
-
-SINGLETON_DEF(MBKOIModule);

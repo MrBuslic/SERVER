@@ -54,7 +54,6 @@ class STUFFModule : public Dereferencer<STUFFModuleDevice>
 private:
 	///Конструктор класса STUFFModule
 	STUFFModule();
-	friend struct Loki::CreateUsingNew<STUFFModule>;
 public:
 	///Обновление списка устройств (заглушка для сохранения интерфейса)
 	void RenewDevices(){}
@@ -92,7 +91,12 @@ public:
 		switchDevice(dev_name);
 		return (**this)->wanted_device<OLSModuleDevice>("ОЛС").get();
 	}
+	static STUFFModule& Instance()
+	{
+		static STUFFModule inst;
+		return inst;
+	}
+	STUFFModule(STUFFModule const&) = delete;
+	STUFFModule& operator= (STUFFModule const&) = delete;
 
 };
-
-SINGLETON_DEF(STUFFModule);

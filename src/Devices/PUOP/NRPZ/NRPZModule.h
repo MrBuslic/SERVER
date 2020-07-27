@@ -69,7 +69,7 @@ class NRPZModule : public Dereferencer<NRPZModuleDevice>
 private:
 	///Конструктор класса NRPZModule
 	NRPZModule();
-	friend struct Loki::CreateUsingNew<NRPZModule>;
+
 public:
 	///Обновление списка устройств
 	void RenewDevices();
@@ -87,6 +87,12 @@ public:
 	{
 		return "NRP-Z";
 	}
+	static NRPZModule& Instance()
+	{
+		static NRPZModule inst;
+		return inst;
+	}
+	NRPZModule(NRPZModule const&) = delete;
+	NRPZModule& operator= (NRPZModule const&) = delete;
 };
-SINGLETON_DEF(NRPZModule);
 

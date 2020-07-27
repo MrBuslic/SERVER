@@ -426,7 +426,6 @@ private:
 	*/
 	MKPRMModule();
 
-	friend struct Loki::CreateUsingNew<MKPRMModule>;
 public:
 	///Обновление списка устройств
 	void RenewDevices();
@@ -449,10 +448,15 @@ public:
 	*	\return Код модели
 	*/
 	static int getModelCode();
+
+	static MKPRMModule& Instance()
+	{
+		static MKPRMModule inst;
+		return inst;
+	}
+	MKPRMModule(MKPRMModule const&) = delete;
+	MKPRMModule& operator= (MKPRMModule const&) = delete;
+
 private:
 	friend class MBASEModule;
 };
-
-
-
-SINGLETON_DEF(MKPRMModule);

@@ -146,7 +146,6 @@ private:
 	///Конструктор класса MFSKModule
 	MFSKModule();
 
-	friend struct Loki::CreateUsingNew<MFSKModule>;
 	friend class MBASEModule;
 	
 public:
@@ -168,7 +167,11 @@ public:
 	*	\return Имя модуля
 	*/
 	static QString getNamePrefix() {return "МФСК24";}
-
+	static MFSKModule& Instance()
+	{
+		static MFSKModule inst;
+		return inst;
+	}
+	MFSKModule(MFSKModule const&) = delete;
+	MFSKModule& operator= (MFSKModule const&) = delete;
 };
-
-SINGLETON_DEF(MFSKModule);

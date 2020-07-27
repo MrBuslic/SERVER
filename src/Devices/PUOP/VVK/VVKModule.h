@@ -102,7 +102,7 @@ class VVKModule : public Dereferencer<VVKModuleDevice>
 private:
 	///Конструктор класса VVKModule
 	VVKModule();
-	friend struct Loki::CreateUsingNew<VVKModule>;
+
 public:
 	///Обновление списка устройств
 	void RenewDevices();
@@ -120,6 +120,13 @@ public:
 	{
 		return "ВВК";
 	}
-};
-SINGLETON_DEF(VVKModule);
 
+	static VVKModule& Instance()
+	{
+		static VVKModule inst;
+		return inst;
+	}
+	VVKModule(VVKModule const&) = delete;
+	VVKModule& operator= (VVKModule const&) = delete;
+
+};

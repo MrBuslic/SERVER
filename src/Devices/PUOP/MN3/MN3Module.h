@@ -142,7 +142,7 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<MN3Module>;
+
 public:
 	/**
 	*	\brief Самотестирование
@@ -162,8 +162,13 @@ public:
 	static QString getNamePrefix() {return "МН3И";}
 	///Обновление списка устройств
 	void RenewDevices();
+	static MN3Module& Instance()
+	{
+		static MN3Module inst;
+		return inst;
+	}
+	MN3Module(MN3Module const&) = delete;
+	MN3Module& operator= (MN3Module const&) = delete;
 private:
 	friend class MBASEModule;
 };
-
-SINGLETON_DEF(MN3Module);

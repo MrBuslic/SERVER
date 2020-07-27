@@ -83,7 +83,7 @@ class RRC101Module : public Dereferencer<RRC101ModuleDevice>
 {
 private:
 	RRC101Module();
-	friend struct Loki::CreateUsingNew<RRC101Module>;
+
 public:
 	void RenewDevices(){}
 	bool selfTest(const QString& device);
@@ -91,6 +91,12 @@ public:
 	{
 		return "Ч7-1014";
 	}
-};
 
-SINGLETON_DEF(RRC101Module);
+	static RRC101Module& Instance()
+	{
+		static RRC101Module inst;
+		return inst;
+	}
+	RRC101Module(RRC101Module const&) = delete;
+	RRC101Module& operator= (RRC101Module const&) = delete;
+};

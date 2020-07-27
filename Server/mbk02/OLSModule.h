@@ -296,7 +296,6 @@ class OLSModule : public Dereferencer<OLSModuleDevice>
 private:
 	///Конструктор класса OLSModule
 	OLSModule();
-	friend struct Loki::CreateUsingNew<OLSModule>;
 public:
 	/**
 	*	\brief Самотестирование
@@ -315,5 +314,12 @@ public:
 		return "ОЛС";
 	}
 
+	static OLSModule& Instance()
+	{
+		static OLSModule inst;
+		return inst;
+	}
+	OLSModule(OLSModule const&) = delete;
+	OLSModule& operator= (OLSModule const&) = delete;
+
 };
-SINGLETON_DEF(OLSModule);

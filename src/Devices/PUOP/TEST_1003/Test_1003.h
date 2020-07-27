@@ -119,7 +119,6 @@ private:
 	{
 		RenewDevices();
 	}
-	friend struct Loki::CreateUsingNew<TEST1003Module>;
 public:
 	void RenewDevices();
 	bool selfTest(const QString& device);
@@ -127,6 +126,11 @@ public:
 	{
 		return "TЕСТ-1003";
 	}
+	static TEST1003Module& Instance()
+	{
+		static TEST1003Module inst;
+		return inst;
+	}
+	TEST1003Module(TEST1003Module const&) = delete;
+	TEST1003Module& operator= (TEST1003Module const&) = delete;
 };
-
-SINGLETON_DEF(TEST1003Module);

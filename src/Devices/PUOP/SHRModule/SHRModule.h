@@ -187,8 +187,6 @@ private:
 	*/	
 	void format_message(const char* msg, int err_code);
 	
-	friend struct Loki::CreateUsingNew<SHRModule>;
-
 public:
 
 	/**
@@ -260,8 +258,12 @@ public:
 		{
 		return (**this)->GetSignals(sh, KR);
 		}
-
+	static SHRModule& Instance()
+	{
+		static SHRModule inst;
+		return inst;
+	}
+	SHRModule(SHRModule const&) = delete;
+	SHRModule& operator= (SHRModule const&) = delete;
 };
-
-SINGLETON_DEF(SHRModule);
 //==========================================================================================

@@ -14,12 +14,18 @@ private:
 	KPRDModule();
 	bool KPRDModule::make_schbk(const QString& com_chan_mnem);
 
-	friend struct Loki::CreateUsingNew<KPRDModule>;
 	///Обработчик КПИ и ПУПСОВ через МКО
 	boost::shared_ptr<OmnibusKPI> omnibusKPI;
 	///СЧБК
 	unsigned int schbk;
 public:
+	static KPRDModule& Instance()
+	{
+		static KPRDModule inst;
+		return inst;
+	}
+	KPRDModule(KPRDModule const&) = delete;
+	KPRDModule& operator= (KPRDModule const&) = delete;
 	bool getRezh();
 #if _MSC_VER > 1800
 	/**
@@ -239,4 +245,3 @@ public:
 	void setSCHBK(unsigned int _schbk);
 	bool set_kpi_length(QString _length);
 };
-SINGLETON_DEF(KPRDModule);

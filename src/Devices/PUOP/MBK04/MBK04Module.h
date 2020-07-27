@@ -12,7 +12,6 @@ private:
 	///Конструктор класса MBK04Module
 	MBK04Module();
 	
-	friend struct Loki::CreateUsingNew<MBK04Module>;
 public:
 	/**
 	*	\brief Создание зависимости
@@ -36,5 +35,12 @@ public:
 	static QString getNamePrefix();
 	///Заглушка обновления списка устройств
 	void RenewDevices();
+
+	static MBK04Module& Instance()
+	{
+		static MBK04Module inst;
+		return inst;
+	}
+	MBK04Module(MBK04Module const&) = delete;
+	MBK04Module& operator= (MBK04Module const&) = delete;
 };
-SINGLETON_DEF(MBK04Module);

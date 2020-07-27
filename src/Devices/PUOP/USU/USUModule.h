@@ -11,7 +11,6 @@ class USUModule : public Dereferencer<USUModuleDevice>
 {
 private:
 	USUModule();
-	friend struct Loki::CreateUsingNew<USUModule>;
 public:
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
 	/**
@@ -27,7 +26,12 @@ public:
 	static QString getNamePrefix();
 	///Заглушка обновления списка устройств
 	void RenewDevices();
-
+	static USUModule& Instance()
+	{
+		static USUModule inst;
+		return inst;
+	}
+	USUModule(USUModule const&) = delete;
+	USUModule& operator= (USUModule const&) = delete;
 
 };
-SINGLETON_DEF(USUModule);

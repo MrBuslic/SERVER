@@ -67,8 +67,7 @@ class RBStdModule : public Dereferencer<RBStdModuleDevice>
 {
 private:
 	RBStdModule();
-	friend struct Loki::CreateUsingNew<RBStdModule>;
-
+	
 	RBStdModuleDevice* cur_rb_device;
 public:
 	void RenewDevices();
@@ -77,7 +76,11 @@ public:
 	{
 		return "RBStd";
 	}
-
+	static RBStdModule& Instance()
+	{
+		static RBStdModule inst;
+		return inst;
+	}
+	RBStdModule(RBStdModule const&) = delete;
+	RBStdModule& operator= (RBStdModule const&) = delete;
 };
-
-SINGLETON_DEF(RBStdModule);

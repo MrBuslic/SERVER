@@ -124,7 +124,6 @@ private:
 	///Конструктор класса MSModule
 	MSModule();
 
-	friend struct Loki::CreateUsingNew<MSModule>;
 	friend class MBASEModule;
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -159,9 +158,13 @@ public:
 	*	\param device - имя устройства
 	*/
 	bool selfTest(const QString& device);
+	static MSModule& Instance()
+	{
+		static MSModule inst;
+		return inst;
+	}
+	MSModule(MSModule const&) = delete;
+	MSModule& operator= (MSModule const&) = delete;
 };
-
-SINGLETON_DEF(MSModule);
-
 
 #endif

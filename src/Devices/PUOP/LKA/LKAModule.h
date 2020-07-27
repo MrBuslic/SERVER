@@ -126,7 +126,6 @@ class LKAModule : public QObject, public Dereferencer<LKAModuleDevice>
 private:
 	///Конструктор класса LKAModule
 	LKAModule();
-	friend struct Loki::CreateUsingNew<LKAModule>;
 public:
 	/**
 	 *  \brief Самотестирование
@@ -144,7 +143,11 @@ public:
 	{
 		return "ЛКА";
 	}
+	static LKAModule& Instance()
+	{
+		static LKAModule inst;
+		return inst;
+	}
+	LKAModule(LKAModule const&) = delete;
+	LKAModule& operator= (LKAModule const&) = delete;
 };
-
-
-SINGLETON_DEF(LKAModule);

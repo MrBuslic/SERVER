@@ -10,16 +10,12 @@
 #include <QVariantList>
 #include <QFile>
 #include <QTextStream>
-#include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/shared_array.hpp>
 #include "../../COMMonitor/monitor_rpc.h"
 #pragma warning (pop)
 
-#ifndef SINGLETON_DEF
-#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
-#endif
 //#define s(y) S##y::Instance()
 
 /**
@@ -51,6 +47,14 @@ public:
 	{
 		err_file.flush();
 	}
+
+	static ErrorLog& Instance()
+	{
+		static ErrorLog inst;
+		return inst;
+	}
+	ErrorLog(ErrorLog const&) = delete;
+	ErrorLog& operator= (ErrorLog const&) = delete;
 private:
 	///Конструктор класса ErrorLog
 	ErrorLog() : err_file ("c:\\err_log.txt"), err_out(&err_file)
@@ -67,10 +71,8 @@ private:
 	QFile err_file;
 	///Поток для записи
 	QTextStream err_out;
-	friend struct Loki::CreateUsingNew<ErrorLog>;
 };
 
-SINGLETON_DEF(ErrorLog);
 
 
 ///Класс для передачи сигналов всем подключенным клиентам

@@ -77,9 +77,6 @@ private:
 	KP50Module();
 	template <class StatusFormer, class Comp>
 	bool checker(KP50_CHANNELS chan, Comp comp);
-
-	friend struct Loki::CreateUsingNew<KP50Module>;
-private:
 	QStringList sts;
 public:
 	/**
@@ -105,6 +102,12 @@ public:
 
 	QString getStatus();
 	void DropStatus();
-};
 
-SINGLETON_DEF(KP50Module);
+	static KP50Module& Instance()
+	{
+		static KP50Module inst;
+		return inst;
+	}
+	KP50Module(KP50Module const&) = delete;
+	KP50Module& operator= (KP50Module const&) = delete;
+};

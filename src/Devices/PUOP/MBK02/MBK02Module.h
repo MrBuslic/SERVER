@@ -9,7 +9,6 @@ private:
 	{
 		AddDevice<MBK02ModuleDevice>("МБК02", "0");
 	}
-	friend struct Loki::CreateUsingNew<MBK02Module>;
 
 public:
 	///Заглушка обновления списка устройств
@@ -20,5 +19,12 @@ public:
 	{
 		return "МБК02";
 	}
+
+	static MBK02Module& Instance()
+	{
+		static MBK02Module inst;
+		return inst;
+	}
+	MBK02Module(MBK02Module const&) = delete;
+	MBK02Module& operator= (MBK02Module const&) = delete;
 };
-SINGLETON_DEF(MBK02Module);

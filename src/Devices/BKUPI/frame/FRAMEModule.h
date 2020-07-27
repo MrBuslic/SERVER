@@ -233,8 +233,6 @@ private:
 	void format_message(const char* msg, int err_code);
 	//Считать кадры
 	BYTE_ARRAY read_frame(QString filename);
-	//Структура "локи" для кадров
-	friend struct Loki::CreateUsingNew<FRAMEModule>;
 	//Кадр
 	BYTE_ARRAY frame;
 	//Выходной кадр
@@ -256,6 +254,13 @@ private:
 	//Флаг для добавления псп
 	bool add_psp_flag;
 public:
+	static FRAMEModule& Instance()
+	{
+		static FRAMEModule inst;
+		return inst;
+	}
+	FRAMEModule(FRAMEModule const&) = delete;
+	FRAMEModule& operator= (FRAMEModule const&) = delete;
 	///Установка связи между именем устройства и его номером
 	void set_dev_num(int i, boost::shared_ptr<HWDevice> _dev);
 	/**
@@ -379,5 +384,3 @@ public:
 
   boost::shared_ptr<FrameThread> frame_thread;
 };
-
-SINGLETON_DEF(FRAMEModule);

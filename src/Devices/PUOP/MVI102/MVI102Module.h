@@ -97,7 +97,6 @@ private:
 	///Конструктор класса MVI102Module
 	MVI102Module();
 
-	friend struct Loki::CreateUsingNew<MVI102Module>;
 	friend class MBASEModule;
 	/**
 	 *  \brief Выдача сообщения об ошибке
@@ -129,7 +128,11 @@ public:
 	*	\return Имя модуля
 	*/
 	static QString getNamePrefix() {return "МВИ102";}
-
+	static MVI102Module& Instance()
+	{
+		static MVI102Module inst;
+		return inst;
+	}
+	MVI102Module(MVI102Module const&) = delete;
+	MVI102Module& operator= (MVI102Module const&) = delete;
 };
-
-SINGLETON_DEF(MVI102Module);

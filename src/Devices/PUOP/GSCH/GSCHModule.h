@@ -118,7 +118,6 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<GSCHModule>;
 public:
 	/**
 	 *  \brief Самотестирование
@@ -145,6 +144,11 @@ public:
 	{
 		return "ГСЧ";
 	}
+	static GSCHModule& Instance()
+	{
+		static GSCHModule inst;
+		return inst;
+	}
+	GSCHModule(GSCHModule const&) = delete;
+	GSCHModule& operator= (GSCHModule const&) = delete;
 };
-SINGLETON_DEF(GSCHModule);
-

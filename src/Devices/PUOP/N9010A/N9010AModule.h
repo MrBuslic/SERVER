@@ -82,7 +82,7 @@ class N9010AModule : public Dereferencer<N9010AModuleDevice>
 private:
 	///Конструктор класса NRPZModule
 	N9010AModule();
-	friend struct Loki::CreateUsingNew<N9010AModule>;
+
 public:
 	///Обновление списка устройств
 	void RenewDevices();
@@ -101,6 +101,11 @@ public:
 		return "N9010A";
 	}
 	static bool found;
+	static N9010AModule& Instance()
+	{
+		static N9010AModule inst;
+		return inst;
+	}
+	N9010AModule(N9010AModule const&) = delete;
+	N9010AModule& operator= (N9010AModule const&) = delete;
 };
-SINGLETON_DEF(N9010AModule);
-

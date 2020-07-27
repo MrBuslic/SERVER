@@ -176,7 +176,7 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<MKIModule>;
+	
 public:
 	/**
 	 *  \brief Самотестирование
@@ -215,6 +215,12 @@ public:
 	*
 	*/
 	void setModeParams(QList<int> _params);
-};
-SINGLETON_DEF(MKIModule);
 
+	static MKIModule& Instance()
+	{
+		static MKIModule inst;
+		return inst;
+	}
+	MKIModule(MKIModule const&) = delete;
+	MKIModule& operator= (MKIModule const&) = delete;
+};

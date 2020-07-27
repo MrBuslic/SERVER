@@ -11,7 +11,6 @@ class USUWRITEModule : public Dereferencer<USUWRITEModuleDevice>
 {
 private:
 	USUWRITEModule();
-	friend struct Loki::CreateUsingNew<USUWRITEModule>;
 public:
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
 	/**
@@ -27,7 +26,12 @@ public:
 	static QString getNamePrefix();
 	///Заглушка обновления списка устройств
 	void RenewDevices();
-
+	static USUWRITEModule& Instance()
+	{
+		static USUWRITEModule inst;
+		return inst;
+	}
+	USUWRITEModule(USUWRITEModule const&) = delete;
+	USUWRITEModule& operator= (USUWRITEModule const&) = delete;
 
 };
-SINGLETON_DEF(USUWRITEModule);

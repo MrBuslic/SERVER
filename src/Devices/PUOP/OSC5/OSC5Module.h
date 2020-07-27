@@ -238,8 +238,6 @@ private:
 	*	\brief Конструктор класса OSC5Module
 	*/
 	OSC5Module();
-
-	friend struct Loki::CreateUsingNew<OSC5Module>;
 	
 public:
 	///Обновление списка устройств
@@ -263,6 +261,13 @@ public:
 	{
 		return "ОСЦ5";
 	}
+	static OSC5Module& Instance()
+	{
+		static OSC5Module inst;
+		return inst;
+	}
+	OSC5Module(OSC5Module const&) = delete;
+	OSC5Module& operator= (OSC5Module const&) = delete;
 private:
 	
 	friend class MBASEModule;
@@ -297,5 +302,3 @@ public:
 	}
 #endif
 };
-
-SINGLETON_DEF(OSC5Module);

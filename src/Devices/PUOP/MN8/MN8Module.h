@@ -255,7 +255,6 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<MN8Module>;
 
 public:
 	/**
@@ -277,9 +276,14 @@ public:
 	*/
 	static QString getNamePrefix() {return "МН8И";}
 
+	static MN8Module& Instance()
+	{
+		static MN8Module inst;
+		return inst;
+	}
+	MN8Module(MN8Module const&) = delete;
+	MN8Module& operator= (MN8Module const&) = delete;
 
 private:
 	friend class MBASEModule;
 };
-
-SINGLETON_DEF(MN8Module);

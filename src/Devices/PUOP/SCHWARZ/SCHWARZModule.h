@@ -91,7 +91,7 @@ class SCHWARZModule : public Dereferencer<SCHWARZModuleDevice>
 private:
 	///Конструктор класса NRPZModule
 	SCHWARZModule();
-	friend struct Loki::CreateUsingNew<SCHWARZModule>;
+
 	QMap<SCHWARZ_SIG, double> freqs;
 public:
 	///Обновление списка устройств
@@ -116,7 +116,12 @@ public:
 	void set_power(double _power);
 	void send_kpi(unsigned char* msg);
 	void set_signal(SCHWARZ_SIG _signal);
+	static SCHWARZModule& Instance()
+	{
+		static SCHWARZModule inst;
+		return inst;
+	}
+	SCHWARZModule(SCHWARZModule const&) = delete;
+	SCHWARZModule& operator= (SCHWARZModule const&) = delete;
 
 };
-SINGLETON_DEF(SCHWARZModule);
-

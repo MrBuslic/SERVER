@@ -163,7 +163,6 @@ class CBKModule : public Dereferencer<CBKModuleDevice>
 {
 private:
 	CBKModule();
-	friend struct Loki::CreateUsingNew<CBKModule>;
 public:
 	void RenewDevices(){}
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev); 
@@ -173,6 +172,11 @@ public:
 		return "ЦБК";
 	}
 	void testEmit(const QString& msg);
-
+	static CBKModule& Instance()
+	{
+		static CBKModule inst;
+		return inst;
+	}
+	CBKModule(CBKModule const&) = delete;
+	CBKModule& operator= (CBKModule const&) = delete;
 };
-SINGLETON_DEF(CBKModule);
