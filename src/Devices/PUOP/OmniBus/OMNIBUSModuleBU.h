@@ -120,13 +120,7 @@ private:
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
 	void send_word(unsigned int _data, DON_CODES don_code, int receive_words = 0, int wait_time = 5000);
-	static OMNIBUSModuleBU& Instance()
-	{
-		static OMNIBUSModuleBU inst;
-		return inst;
-	}
-	OMNIBUSModule(OMNIBUSModuleBU const&) = delete;
-	OMNIBUSModuleBU& operator= (OMNIBUSModuleBU const&) = delete;
+
 	int type_ks;
 	int code_ks;
 	int data_ks;
@@ -134,6 +128,13 @@ private:
 	OMNIBUSModuleDevice* cur_dev;
 	QMutex KS_found_mut;
 public:
+	static OMNIBUSModuleBU& Instance()
+	{
+		static OMNIBUSModuleBU inst;
+		return inst;
+	}
+	OMNIBUSModuleBU(OMNIBUSModuleBU const&) = delete;
+	OMNIBUSModuleBU& operator= (OMNIBUSModuleBU const&) = delete;
 	///Перечисление подадресов используемых для взаимодействия с СПО БУ
 	enum PORTS
 	{

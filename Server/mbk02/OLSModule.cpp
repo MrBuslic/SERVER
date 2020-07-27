@@ -134,7 +134,7 @@ void OLSModuleDevice::format_message(const char* msg, int err_code) const
 	if ( (err_code & _VI_ERROR) != 0 )
 		throw OLS_Err((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str(), err_code);
 	else
-		SErrorLog::Instance().writeln((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str());
+		ErrorLog::Instance().writeln((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str());
 }
 void OLSModuleDevice::throw_error(int stat)
 {
@@ -249,9 +249,9 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	ViUInt32 cycles_form[1]={_cycles};
 	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
 	std::fill(tmp_mask.get(), tmp_mask.get()+tmp_periods, mask);
-	SErrorLog::Instance().writeln("=============================================================");
-	SErrorLog::Instance().writeln("ols output");
-	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
+	ErrorLog::Instance().writeln("=============================================================");
+	ErrorLog::Instance().writeln("ols output");
+	ErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
 	if (tmp_periods < 100)
 	{
@@ -262,9 +262,9 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	}
 	if (tmp_periods < 100)
 		for (int i =0 ; i< tmp_periods; i++)
-			SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
+			ErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 
-	SErrorLog::Instance().writeln("=============================================================");
+	ErrorLog::Instance().writeln("=============================================================");
 	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
 	throw_error(stat);
 	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask_flag?chan_group.get_mask():tmp_mask.get()));//формирование tmp_periods периодов без смещения

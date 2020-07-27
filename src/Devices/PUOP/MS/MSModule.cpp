@@ -201,7 +201,7 @@ int MSModuleDevice::queryTime(channel chan)
 	if(stat)
 		format_message("Ошибка инициализации МС %i (%s)", stat);
 
-	SErrorLog::Instance().writeln(QString("%1 %2").arg(time1).arg(time2));
+	ErrorLog::Instance().writeln(QString("%1 %2").arg(time1).arg(time2));
 	return 0;
 }
 

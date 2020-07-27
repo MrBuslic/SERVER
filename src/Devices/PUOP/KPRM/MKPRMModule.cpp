@@ -43,7 +43,7 @@ MKPRMModuleDevice::MKPRMModuleDevice(ViRsrc _addr) :
 	read_interrupt(false), cur_type(DIRECT)
 {	
 	SetCodecs();
-	SErrorLog::Instance().writeln(QDir::currentPath());
+	ErrorLog::Instance().writeln(QDir::currentPath());
 	
 	QList<FrameParams::StrsPair> tmp_modes_list = fp.getSettingsModeNamesList();
 	QString settings_f_name = fp.getFname();

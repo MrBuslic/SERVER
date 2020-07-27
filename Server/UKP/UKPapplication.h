@@ -135,8 +135,7 @@ public:
 			QCoreApplication::processEvents();
 			SRPCSignalClass::Instance().toLog("addModule " + T::getNamePrefix());
 			QCoreApplication::processEvents();
-			typedef Loki::SingletonHolder<T, Loki::CreateUsingNew, Loki::NoDestroy> Obj;
-			T* ptr = &Obj::Instance();
+			T* ptr = &T::Instance();
 			lst_modules[T::getNamePrefix().toStdString()] = ptr;
 			ptr->setTestShow(_show);
 			return ptr;

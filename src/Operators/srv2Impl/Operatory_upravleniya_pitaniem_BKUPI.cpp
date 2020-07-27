@@ -311,7 +311,7 @@ int MApplication::KONTROL_IZOLYACII_BKUPI(int MSI, double& IMYA_PEREM)
 	{
 		double tmp = (*is4_handler)->get_value();
 		measured_res += tmp;
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("сопротивление изоляции %1 Ом").arg(tmp));
 	}
 	measured_res /= 10;

@@ -251,6 +251,13 @@ public:
 	{
 		err_file.flush();
 	}
+	static ErrorLog& Instance()
+	{
+		static ErrorLog inst;
+		return inst;
+	}
+	ErrorLog(ErrorLog const&) = delete;
+	ErrorLog& operator= (ErrorLog const&) = delete;
 private:
 	///Конструктор класса ErrorLog
 	ErrorLog() : err_file ("c:\\err_log.txt"), err_out(&err_file)
@@ -267,13 +274,7 @@ private:
 	QFile err_file;
 	///Поток для записи
 	QTextStream err_out;
-	static ErrorLog& Instance()
-	{
-		static ErrorLog inst;
-		return inst;
-	}
-	ErrorLog(ErrorLog const&) = delete;
-	ErrorLog& operator= (ErrorLog const&) = delete;
+
 };
 
 
@@ -335,6 +336,7 @@ public:
 		return tmp;
 	}
 private:
+	SignalClass() {}
 	RPC_monitor_SLOT_Thread monitor_slot_thr;
 	RPC_monitor_SIGNAL_Thread monitor_signal_thr;
 public slots:
@@ -504,9 +506,9 @@ public:
 		model_num = model_num&0xFFF;
 		try
 		{
-			if(SRMinit::Instance().Empty(model_num))
+			if(RMinit::Instance().Empty(model_num))
 				throw std::exception(QString("Не найдены устройства модуля %1").arg(name_prefix).toLocal8Bit());
-			const RMinit::DEVS& devices = SRMinit::Instance().GetDeviceDesc(model_num);
+			const RMinit::DEVS& devices = RMinit::Instance().GetDeviceDesc(model_num);
 
 #ifdef FIRST_SERVER
 			QString crate_str = " крейт 1";
@@ -532,7 +534,7 @@ public:
 				}
 				catch(std::exception& err)
 				{
-					SErrorLog::Instance().writeln(QString(err.what()));
+					ErrorLog::Instance().writeln(QString(err.what()));
 				}
 			}
 				//AddDevice<T>(name_prefix + QString().number(itr->second)+QString(" логический адрес ")+QString(itr->first.c_str()), itr->first.c_str());
@@ -541,7 +543,7 @@ public:
 		{
 			// FIXME
 			//throw std::exception(QString("Ошибка поиска устройств. %1").arg(err.what()).toLocal8Bit());
-			SErrorLog::Instance().writeln(QString(err.what()));
+			ErrorLog::Instance().writeln(QString(err.what()));
 		}
 
 	}

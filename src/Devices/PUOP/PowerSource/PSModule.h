@@ -165,13 +165,6 @@ public:
 	{
 		(**this)->PS_SENSE(_sense);
 	}
-	static PSModule& Instance()
-	{
-		static PSModule inst;
-		return inst;
-	}
-	PSModule(PSModule const&) = delete;
-	PSModule& operator= (PSModule const&) = delete;
 	/**
 	*	\brief Установка напряжения
 	*	\param _volt - требуемое напряжение

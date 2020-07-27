@@ -167,7 +167,7 @@ MApplication::MApplication(QObject *parent)
 	////////////////////////////////////////////////////////////////////////////////
 
 	signalObj = &SSignalClass::Instance();
-	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+	ErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
@@ -211,17 +211,17 @@ MApplication::MApplication(QObject *parent)
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 		SRPCSignalClass::Instance().toLog(QString(err.what()));
 	}
 	catch (...)
 	{
-		SErrorLog::Instance().writeln("Критическая ошибка в application");
+		ErrorLog::Instance().writeln("Критическая ошибка в application");
 		SRPCSignalClass::Instance().toLog("Критическая ошибка в application");
 	}
 	modules_ready = true;
-	SErrorLog::Instance().flush();
+	ErrorLog::Instance().flush();
 
 }
 

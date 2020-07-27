@@ -87,7 +87,7 @@ MApplication::MApplication(QObject *parent)
 
 	srv1_connection = new SrvData(slot_thr, signal_thr);
 	
-	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+	ErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 
 	disconnect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)));
 
@@ -128,7 +128,7 @@ MApplication::MApplication(QObject *parent)
 
 	try
 	{
-		SRMinit::Instance();
+		RMinit::Instance();
 
 		addModule<MBASEModule>();
 		addModule<MBKUPIModule>();
@@ -172,11 +172,11 @@ MApplication::MApplication(QObject *parent)
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 		SRPCSignalClass::Instance().toLog(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
-	SErrorLog::Instance().flush();
+	ErrorLog::Instance().flush();
 	modules_ready = true;
 }
 

@@ -105,13 +105,13 @@ void _VI_FUNCH myOLSCallback(ViSession  vi,
 	if (stateKF & 0xF)
 	{
 		OLSModuleDevice::sent = true;
-		//SErrorLog::Instance().writeln("ols callback");
+		//ErrorLog::Instance().writeln("ols callback");
 		OLSModuleDevice::string_end_mutex.lock();
-		//SErrorLog::Instance().writeln("string end mutex locked from ols");
+		//ErrorLog::Instance().writeln("string end mutex locked from ols");
 		OLSModuleDevice::string_end = true;
-		//SErrorLog::Instance().writeln("string end copy ols");
+		//ErrorLog::Instance().writeln("string end copy ols");
 		OLSModuleDevice::string_end_mutex.unlock();
-		//SErrorLog::Instance().writeln("string end mutex unlocked from ols");
+		//ErrorLog::Instance().writeln("string end mutex unlocked from ols");
 	}
 		
 	if (stateKR & 0xF)
@@ -387,9 +387,9 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group,
 
 	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
 	std::fill(tmp_mask.get(), tmp_mask.get()+tmp_periods, mask);
-	SErrorLog::Instance().writeln("=============================================================");
-	SErrorLog::Instance().writeln("ols output");
-	SErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
+	ErrorLog::Instance().writeln("=============================================================");
+	ErrorLog::Instance().writeln("ols output");
+	ErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	if (_cycles != -1)
 		SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").\
 		arg(tmp_periods), ClientMessage::msgDebugLogging);
@@ -400,9 +400,9 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group,
 			.arg(mask_flag ? (chan_group.get_mask()[0]) : (tmp_mask.get()[0]), 32, 16, QChar('0')),
 		ClientMessage::msgDebugLogging);
 	//for (int i =0 ; i< tmp_periods; i++)
-	//	SErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
+	//	ErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 
-	SErrorLog::Instance().writeln("=============================================================");
+	ErrorLog::Instance().writeln("=============================================================");
 	int stat = unols_stop(handler, GENERATOR);
 	throw_error(stat);
 	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл

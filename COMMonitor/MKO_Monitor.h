@@ -3,7 +3,6 @@
 #pragma warning (push, 0) 
 #include <QtCore>
 #include <QFile>
-#include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
 #include <memory>
@@ -307,6 +306,8 @@ public slots:
 	void getOnboardTimeStamp(double* time);
 	void addDebugMessages(QVariantList msgs);	
 };
+
+typedef Mko_Monitor SMko_Monitor;
 
 template <class StateStorage, typename TM>
 QVariantList Mko_Monitor::getMArray( 

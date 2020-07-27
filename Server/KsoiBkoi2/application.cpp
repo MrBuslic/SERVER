@@ -195,17 +195,17 @@ MApplication::MApplication(QObject *parent)
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 		SRPCSignalClass::Instance().toLog(QString(err.what()));
 	}
 	catch (...)
 	{
-		SErrorLog::Instance().writeln("Критическая ошибка в application");
+		ErrorLog::Instance().writeln("Критическая ошибка в application");
 		SRPCSignalClass::Instance().toLog("Критическая ошибка в application");
 	}
 	modules_ready = true;
-	SErrorLog::Instance().flush();
+	ErrorLog::Instance().flush();
 
 }
 

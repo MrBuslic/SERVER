@@ -176,10 +176,10 @@ MApplication::MApplication(QObject *parent)
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
-	SErrorLog::Instance().flush();
+	ErrorLog::Instance().flush();
 
 }
 

@@ -140,8 +140,8 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 {
 	if (reason == UNMN8I_IRQ_PACKET_READY)
 	{
-		(*SMN8Module::Instance())->set_received_flag(true);
-		(*SMN8Module::Instance())->stop_measuring();
+		(*MN8Module::Instance())->set_received_flag(true);
+		(*MN8Module::Instance())->stop_measuring();
 	}
 	else
 		SSignalClass::Instance().toProtocol(QString("Получено прерывание от МН8И с кодом %1").arg(reason));

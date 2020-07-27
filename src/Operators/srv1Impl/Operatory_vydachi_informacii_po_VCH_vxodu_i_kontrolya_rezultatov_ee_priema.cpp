@@ -278,8 +278,8 @@ int MApplication::PEREDAT_PK1()
 	getModuleReference<KPRDModule>().vch_sync("ПК1", vch_mpsh);
 	if (vch_mpsh)
 	{
-		res = (SKPRDModule::Instance().getPUPS() == 1);
-		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+		res = (KPRDModule::Instance().getPUPS() == 1);
+		toProtocols(QString("Получен ПУПС %1").arg(KPRDModule::Instance().getPUPS()));
 	}
 	else
 		res = true;
@@ -298,8 +298,8 @@ int MApplication::PEREDAT_PK2()
 	getModuleReference<KPRDModule>().vch_sync("ПК2", vch_mpsh);
 	if (vch_mpsh)
 	{
-		res = (SKPRDModule::Instance().getPUPS() == 2);
-		toProtocols(QString("Получен ПУПС %1").arg(SKPRDModule::Instance().getPUPS()));
+		res = (KPRDModule::Instance().getPUPS() == 2);
+		toProtocols(QString("Получен ПУПС %1").arg(KPRDModule::Instance().getPUPS()));
 	}
 	else
 		res = true;

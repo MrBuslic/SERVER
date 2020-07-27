@@ -397,22 +397,22 @@ void FrameThread::run()
 			{
 				while (1)
 				{
-					SErrorLog::Instance().writeln("waiting for string end");
+					ErrorLog::Instance().writeln("waiting for string end");
 					// TODO: QMutexLocker
 					OLSModuleDevice::string_end_mutex.lock();
-					SErrorLog::Instance().writeln("string end mutex locked from thr");
+					ErrorLog::Instance().writeln("string end mutex locked from thr");
 					bool tmp_bool = OLSModuleDevice::string_end;
-					SErrorLog::Instance().writeln("string end mutex copyed from thr");
+					ErrorLog::Instance().writeln("string end mutex copyed from thr");
 					OLSModuleDevice::string_end_mutex.unlock();
-					SErrorLog::Instance().writeln("string end mutex unlocked from thr");
+					ErrorLog::Instance().writeln("string end mutex unlocked from thr");
 					if (!on)
 					{
-						SErrorLog::Instance().writeln("thread ended");
+						ErrorLog::Instance().writeln("thread ended");
 						return;
 					}
 					if (tmp_bool)
 					{
-						SErrorLog::Instance().writeln("string end found");
+						ErrorLog::Instance().writeln("string end found");
 						break;
 					}
 
@@ -420,32 +420,32 @@ void FrameThread::run()
 				}
 				if ( (i%2) == 0)
 				{
-					SErrorLog::Instance().writeln("working group 0");
+					ErrorLog::Instance().writeln("working group 0");
 					modify_string(i, *frame_group0);
 					set_channels(0, *frame_group0); 
 				}
 				else
 				{
-					SErrorLog::Instance().writeln("working group 1");
+					ErrorLog::Instance().writeln("working group 1");
 					modify_string(i, *frame_group1);
 					set_channels(1, *frame_group1); 
 				}
 				// TODO: QMutexLocker
-				SErrorLog::Instance().writeln("before string end cancel");
+				ErrorLog::Instance().writeln("before string end cancel");
 				OLSModuleDevice::string_end_mutex.lock();
 				OLSModuleDevice::string_end = false;
 				OLSModuleDevice::string_end_mutex.unlock();
-				SErrorLog::Instance().writeln("after string end cancel");
+				ErrorLog::Instance().writeln("after string end cancel");
 			}
 		}
 	}
 	catch (std::exception &err)
 	{
-		SErrorLog::Instance().writeln(QString("ошибка в имитаторе кадра %1").arg(err.what()));
+		ErrorLog::Instance().writeln(QString("ошибка в имитаторе кадра %1").arg(err.what()));
 	}
 	catch (...)
 	{
-		SErrorLog::Instance().writeln("неизвестная ошибка в имитаторе кадра");
+		ErrorLog::Instance().writeln("неизвестная ошибка в имитаторе кадра");
 	}
 	// TODO: QMutexLocker
 	OLSModuleDevice::string_end_mutex.lock();
@@ -529,9 +529,9 @@ void FRAMEModule::new_mt_data(QByteArray new_data)
 }
 void FrameThread::set_channels(int i, const Chan_group& chan_group)
 {
-	SErrorLog::Instance().writeln("set_channels begin");
+	ErrorLog::Instance().writeln("set_channels begin");
 	ols_map[i]->set_channels(chan_group, false, -1, true);
-	SErrorLog::Instance().writeln("set_channels end");
+	ErrorLog::Instance().writeln("set_channels end");
 }
 
 void FrameThread::modify_frame(BYTE_ARRAY _frame)
@@ -549,7 +549,7 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 	// TODO: QMutexLocker
 	try
 	{
-		SErrorLog::Instance().writeln("modify_string begin");
+		ErrorLog::Instance().writeln("modify_string begin");
 		frame_mutex.lock();
 		chan_group.clear_channels();
 		int bytes_in_str = params[1] + params[26];
@@ -587,20 +587,20 @@ void FrameThread::modify_string(int str_num, Chan_group& chan_group)
 			}
 		}
 
-		SErrorLog::Instance().writeln("modify_string before add_channels");
+		ErrorLog::Instance().writeln("modify_string before add_channels");
 		chan_group.add_channels(CHAN_LIST() << FRAME_TRIG_1 << FRAME_TRIG_2, bytes_in_str*8-2);
 		frame_mutex.unlock();
-		SErrorLog::Instance().writeln("modify_string end");
+		ErrorLog::Instance().writeln("modify_string end");
 	}
 	catch (std::exception &err)
 	{
-		SErrorLog::Instance().writeln(QString("ошибка в modify_string %1").arg(err.what()));
+		ErrorLog::Instance().writeln(QString("ошибка в modify_string %1").arg(err.what()));
 		frame_mutex.unlock();
 		throw err;
 	}
 	catch (...)
 	{
-		SErrorLog::Instance().writeln("неизвестная ошибка в modify_string");
+		ErrorLog::Instance().writeln("неизвестная ошибка в modify_string");
 		frame_mutex.unlock();
 		throw;
 	}

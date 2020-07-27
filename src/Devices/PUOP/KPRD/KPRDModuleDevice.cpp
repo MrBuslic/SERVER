@@ -347,7 +347,7 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 		set_channels(kpi_group);
 	}
 	else
-		SSCHWARZModule::Instance().send_kpi(msg);
+		SCHWARZModule::Instance().send_kpi(msg);
 #ifdef MBK02_SERVER
 	Sleep(12);
 

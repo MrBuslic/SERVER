@@ -50,12 +50,12 @@ void RMinit::fill_map()
 		int device_slot;
 		int device_model;
 		qDebug() << dev_name;
-		SErrorLog::Instance().writeln(QString("%1").arg(dev_name));
+		ErrorLog::Instance().writeln(QString("%1").arg(dev_name));
 		ViSession dev_handler;
 		stat = viOpen(man_handler, dev_name, 0, 0, &dev_handler);
 		if(stat)
 		{
-			SErrorLog::Instance().writeln(QString("Ошибка VISA: ошибка при установлении соединения с устройством %1").arg(dev_name));
+			ErrorLog::Instance().writeln(QString("Ошибка VISA: ошибка при установлении соединения с устройством %1").arg(dev_name));
 			continue;
 		}	
 		stat = viGetAttribute (dev_handler, VI_ATTR_INTF_TYPE, &intf_type);

@@ -23,7 +23,7 @@ boost::shared_ptr<ADSModuleDevice> ADSModule::switch_to_device(int num)
 
 ViStatus _VI_FUNCH MyHandler(ViSession vi)
 {
-	SADSModule::Instance().emitAIchanged();
+	ADSModule::Instance().emitAIchanged();
 	return 1;
 }
 
@@ -125,16 +125,16 @@ bool ADSModuleDevice::get_data_changed()
 		throw ADS_Err("модуль АДС-128: Нет зарегистрированных данных", 1);
 	ADS_FRAME init_frame = ads_vect[0];
 	
-	SErrorLog::Instance().writeln("////////////////////////////////////");
+	ErrorLog::Instance().writeln("////////////////////////////////////");
 	bool data_changed = false;
 	int mm = 0;
 	for (ADS_VECT::Iterator itr=(ads_vect.begin()+1); itr!=ads_vect.end();itr++)
 	{
 		++mm;
-		SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
+		ErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
 		for (int i=0; i<word_count; i++)
 		{
-			SErrorLog::Instance().writeln(QString::number((*itr)[i]));
+			ErrorLog::Instance().writeln(QString::number((*itr)[i]));
 			for (int j=0; j<8; j++)//размер DWORD / 2
 				if ( equal((*itr)[i], j) && !equal((*itr)[i], init_frame[i], j) )
 				{
@@ -143,7 +143,7 @@ bool ADSModuleDevice::get_data_changed()
 				}
 		}
 	}
-	SErrorLog::Instance().writeln("////////////////////////////////////");
+	ErrorLog::Instance().writeln("////////////////////////////////////");
 
 	return data_changed;
 }
@@ -168,15 +168,15 @@ bool ADSModuleDevice::check_data(INT_VECT chans)
 	err_list.clear();
 	for (int i=0; i<word_count; i++)
 	{
-		SErrorLog::Instance().writeln(QString::number(ads_data[i]));
+		ErrorLog::Instance().writeln(QString::number(ads_data[i]));
 		for (int j=0; j<8; j++)//размер DWORD / 2
 		{
 			bool need_flag;
 			bool found_flag;
 			if (found_flag = ((ads_data[i] & (1<<j) ) != 0))
-				SErrorLog::Instance().writeln(QString("Есть сигнал в i=%1 j=%2.").arg(i).arg(j));
+				ErrorLog::Instance().writeln(QString("Есть сигнал в i=%1 j=%2.").arg(i).arg(j));
 			if (need_flag = (std::find(chans.begin(), chans.end(), 8*i+j+1)!= chans.end()))
-				SErrorLog::Instance().writeln(QString("Хотим сигнал в i=%1 j=%2.").arg(i).arg(j));
+				ErrorLog::Instance().writeln(QString("Хотим сигнал в i=%1 j=%2.").arg(i).arg(j));
 
 			if (found_flag && (!need_flag))
 			{
@@ -308,16 +308,16 @@ void ADSModuleDevice::read_data_pyro()
 	QTextStream tmp_out_stream(&tmp_out_file);
 	SSignalClass::Instance().toLog(QString("АДС-128: сэмплов для контроля подрыва - %1").arg(ads_vect.count()));
 	tmp_out_stream << QString("all samples %1\n").arg(ads_vect.count());
-	//SErrorLog::Instance().writeln("////////////////////////////////////");
+	//ErrorLog::Instance().writeln("////////////////////////////////////");
 	int mm = 0;
 	for (ADS_VECT::Iterator itr = (ads_vect.begin() + 1); itr != ads_vect.end(); itr++)
 	{
 		++mm;
-		//SErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
+		//ErrorLog::Instance().writeln(QString("/////////////ads_frame%1//////////////").arg(mm));
 		tmp_out_stream << QString("/////////////ads_frame %1//////////////\n").arg(mm);
 		for (int i = 0; i<word_count; i++)
 		{
-			//SErrorLog::Instance().writeln(QString::number((*itr)[i]));
+			//ErrorLog::Instance().writeln(QString::number((*itr)[i]));
 			tmp_out_stream << QString::number((*itr)[i]);
 			tmp_out_stream << "\t";
 			for (int j = 0; j<8; j++)//размер DWORD / 2
@@ -348,7 +348,7 @@ void ADSModuleDevice::read_data_pyro()
 		}
 		tmp_out_stream << "\n";
 	}
-	//SErrorLog::Instance().writeln("////////////////////////////////////");
+	//ErrorLog::Instance().writeln("////////////////////////////////////");
 	tmp_out_file.close();
 }
 

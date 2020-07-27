@@ -87,7 +87,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	this->QObject::setObjectName("Сервер ПК-СЭП");
 
 	signalObj = &SSignalClass::Instance();
-	SErrorLog::Instance().writeln(QString::number(6));
+	ErrorLog::Instance().writeln(QString::number(6));
 
 	connect(&sep_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
 	

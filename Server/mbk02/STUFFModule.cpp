@@ -5,7 +5,7 @@
 STUFFModule::STUFFModule()
 {
 	AddDevice<STUFFModuleDevice>("КУ", "1");
-	SErrorLog::Instance().writeln("конструктор STUFF прошел");
+	ErrorLog::Instance().writeln("конструктор STUFF прошел");
 }
 
 HWModule& STUFFModule::CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev)

@@ -80,12 +80,4 @@ public:
 private:
 	///Таблица опсиателей устройств шины VXI
 	DEVICE_MAP dev_map;
-
-	static RMinit& Instance()
-	{
-		static RMinit inst;
-		return inst;
-	}
-	RMinit(RMinit const&) = delete;
-	RMinit& operator= (RMinit const&) = delete;
 };

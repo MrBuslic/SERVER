@@ -75,7 +75,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 
 
 	signalObj = &SSignalClass::Instance();
-	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+	ErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
@@ -112,11 +112,11 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 
 	}
-	SErrorLog::Instance().flush();
+	ErrorLog::Instance().flush();
 }
 
 void MApplication::initial_state_test()
@@ -143,7 +143,7 @@ void MApplication::initial_state_test()
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 	}
 	*/
 }

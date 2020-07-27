@@ -6,7 +6,7 @@ MBK02ModuleDevice::MBK02ModuleDevice(ViRsrc _addr) :	HWDevice(),
 										mbk_group	 (MBK_D0,	    MBK_END_CHAN,	1024,    true)
 {
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
-	SErrorLog::Instance().writeln("Конструктор МБК02");
+	ErrorLog::Instance().writeln("Конструктор МБК02");
 	QSettings mbk_chans_settings(QCoreApplication::applicationDirPath()+"/mbk02_chans.ini", QSettings::IniFormat, NULL);
 	mbk_chans.insert("MBK_D0", mbk_chans_settings.value("MBK_D0", 0).toInt());
 	mbk_chans.insert("MBK_D1", mbk_chans_settings.value("MBK_D1", 1).toInt());
@@ -42,7 +42,7 @@ MBK02ModuleDevice::MBK02ModuleDevice(ViRsrc _addr) :	HWDevice(),
 	logging = mbk_chans_settings.value("LOGGING", false).toBool();
 
 
-	SErrorLog::Instance().writeln("Конструктор МБК02. каналы считаны");
+	ErrorLog::Instance().writeln("Конструктор МБК02. каналы считаны");
 	PK = "О";
 
 }
@@ -254,10 +254,10 @@ void MBK02ModuleDevice::stop_register()
 	VERY_LONG zapr_0_mask = chans_to_mask(CHAN_LIST() <<  mbk_chans["ZAPR_0_M"] <<  mbk_chans["ZAPR_0_R"] <<  (mbk_chans["ZAPR_0_M"]+CHANNELS_SHIFT)<<  (mbk_chans["ZAPR_0_R"]+CHANNELS_SHIFT));
 	VERY_LONG zapr_1_mask = chans_to_mask(CHAN_LIST() <<  mbk_chans["ZAPR_1_M"] <<  mbk_chans["ZAPR_1_R"] <<  (mbk_chans["ZAPR_1_M"]+CHANNELS_SHIFT)<<  (mbk_chans["ZAPR_1_R"]+CHANNELS_SHIFT));
 
-	//SErrorLog::Instance().writeln("Begin KPI");
+	//ErrorLog::Instance().writeln("Begin KPI");
 	for (int i = received_periods-1; i >= 0; --i)
 	{
-		//SErrorLog::Instance().writeln(QString("0x%1").arg(arr[i], 32, 16, QChar('0')));
+		//ErrorLog::Instance().writeln(QString("0x%1").arg(arr[i], 32, 16, QChar('0')));
 		if ( (arr[i] & zapr_0_mask ) == 0)
 		{
 			found_0 = true;
@@ -320,7 +320,7 @@ void MBK02ModuleDevice::stop_register()
 		}
 		err_kpi.close();
 	}
-	//SErrorLog::Instance().writeln("End KPI");
+	//ErrorLog::Instance().writeln("End KPI");
 }
 void MBK02ModuleDevice::get_stat(int& _counter_0, int& _counter_1)
 {

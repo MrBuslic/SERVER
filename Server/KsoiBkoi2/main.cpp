@@ -33,11 +33,11 @@ int main(int argc, char **argv)
 	}
 	catch(const std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 	}
 	catch(...)
 	{
-		SErrorLog::Instance().writeln("Критическая ошибка");
+		ErrorLog::Instance().writeln("Критическая ошибка");
 	}
 	return 1;
 }

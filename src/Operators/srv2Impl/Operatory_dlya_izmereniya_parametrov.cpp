@@ -325,12 +325,12 @@ int MApplication::check_arr(QList<int> arr)
 	VVKModule& vvk_handler = getModuleReference<VVKModule>();
 	IS4Module& is4_handler = getModuleReference<IS4Module>();
 	int tmp_size = arr.count();
-	//SErrorLog::Instance().writeln("///////Стыковка////////");
+	//ErrorLog::Instance().writeln("///////Стыковка////////");
 	for (int i = 0; i< tmp_size; i++)
 	{
 		(*vvk_handler)->switch_chan_on(EI, arr.at(i));
 		double tmp = (*is4_handler)->get_value();
-		//SErrorLog::Instance().writeln(QString::number(tmp));
+		//ErrorLog::Instance().writeln(QString::number(tmp));
 		//toLog(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
 		toProtocol(QString("канал %1 %2Ом").arg(arr.at(i)).arg(tmp));
 		slovo = slovo << 1;
@@ -338,7 +338,7 @@ int MApplication::check_arr(QList<int> arr)
 			slovo += 1;
 		(*vvk_handler)->switch_chan_off(EI, arr.at(i));
 	}
-	//SErrorLog::Instance().writeln("///////////////////////");
+	//ErrorLog::Instance().writeln("///////////////////////");
 	return slovo;
 }
 
@@ -502,7 +502,7 @@ int MApplication::KONTROL_STYKOVKI_PUOP(QVariantList ETALON1)
 			(*vvk_handler)->switch_chan_on(SUM, itr->in1);
 			(*vvk_handler)->switch_chan_on(EI, itr->in2);
 			double tmp = (*is4_handler)->get_value();
-			SErrorLog::Instance().writeln(QString::number(tmp));
+			ErrorLog::Instance().writeln(QString::number(tmp));
 			toLog(QString("каналы %1 %2 %3Ом").arg(itr->in1).arg(itr->in2).arg(tmp));
 			if ((tmp <0)||(tmp > 500))
 			{
@@ -547,7 +547,7 @@ int MApplication::KONTROL_TM_BAU(QVariantList IMYA1_ZNACHENIE1)
 		int chanNum = bau_chans[chanName].at(0);
 		(*vvk_handler)->switch_chan_on(EI, chanNum);
 		double tmp = (*is4_handler)->get_value();
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 %2 Ом").arg(chanNum).arg(tmp));
 		if ( (tmp > 500) != (chanState == 0) )
 		{
@@ -669,7 +669,7 @@ int MApplication::KONTROL_TM_AFS(QVariantList IMYA1_ZNACHENIE1)
 		int chanNum = tm_chans[chanName].at(0);
 		(*vvk_handler)->switch_chan_on(EI, chanNum);
 		double tmp = (*is4_handler)->get_value();
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(chanNum).arg(tm_chans["ОБЩ"].at(0)).arg(tmp));
 		if ( (tmp > 500) != (chanState == 0) )
 		{
@@ -714,7 +714,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		SIZ_VYX << tmp;
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал 110 %2 Ом").arg(tmp_list.at(i)).arg(tmp));
 		if ((tmp > 0)&&( tmp <= SIZ*1000))
 		{
@@ -744,7 +744,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		//SPP_VYX << tmp;
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list_med.at(i)).arg(tmp_list_med.at(i+1)).arg(tmp));
 		if ((tmp > 0)&&( tmp <= SPPRAZ*1000))
 		{
@@ -768,7 +768,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+1));
 		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp1 = (*is4_handler)->get_value();
-		SErrorLog::Instance().writeln(QString::number(tmp1));
+		ErrorLog::Instance().writeln(QString::number(tmp1));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp1));
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+1));
@@ -777,7 +777,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+3));
 		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp2 = (*is4_handler)->get_value();
-		SErrorLog::Instance().writeln(QString::number(tmp2));
+		ErrorLog::Instance().writeln(QString::number(tmp2));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i+2)).arg(tmp_list.at(i+3)).arg(tmp2));
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i+2));
 		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+3));
@@ -786,7 +786,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+2));
 		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp3 = (*is4_handler)->get_value();
-		SErrorLog::Instance().writeln(QString::number(tmp3));
+		ErrorLog::Instance().writeln(QString::number(tmp3));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+2)).arg(tmp3));
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i));
 		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+2));
@@ -795,7 +795,7 @@ int MApplication::KONTROL_PIROPATRONOV_4P(QVariantList PP1, double SPP_NIZH, dou
 		(*vvk_handler)->switch_chan_on(SUM, tmp_list.at(i+3));
 		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp4 = (*is4_handler)->get_value();
-		SErrorLog::Instance().writeln(QString::number(tmp4));
+		ErrorLog::Instance().writeln(QString::number(tmp4));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i+1)).arg(tmp_list.at(i+3)).arg(tmp4));
 		(*vvk_handler)->switch_chan_off(EI, tmp_list.at(i+1));
 		(*vvk_handler)->switch_chan_off(SUM, tmp_list.at(i+3));
@@ -849,7 +849,7 @@ int MApplication::KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double
 		Sleep(2000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		SIZ_VYX << tmp;
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал 110 %2 Ом").arg(tmp_list.at(i)).arg(tmp));
 		if ((tmp > 0)&&( tmp <= SIZ*1000))
 		{
@@ -879,7 +879,7 @@ int MApplication::KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double
 		Sleep(1000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		//SPP_VYX << tmp;
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list_med.at(i)).arg(tmp_list_med.at(i+1)).arg(tmp));
 		if ((tmp > 0)&&( tmp <= SPPRAZ*1000))
 		{
@@ -904,7 +904,7 @@ int MApplication::KONTROL_PIROPATRONOV(QVariantList PP1, double SPP_NIZH, double
 		Sleep(1000);//Ожидание зарядки паразитных емкостей
 		double tmp = (*is4_handler)->get_value();
 		SPP_VYX << tmp;
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал %2 %3 Ом").arg(tmp_list.at(i)).arg(tmp_list.at(i+1)).arg(tmp));
 		if ((tmp < 0) || (tmp > 10000))
 		{
@@ -941,7 +941,7 @@ int MApplication::KONTROL_DOZ_BSDK(double NAPR_VERX, QVariantList& NAPR_VYX, QVa
 		(*vvk_handler)->switch_chan_on(EI, probes.at(i));
 		double tmp = (*is4_handler)->get_value();
 		NAPR_VYX << tmp;
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал 140 %2 В").arg(probes.at(i)).arg(tmp));
 		if ((tmp < -NAPR_VERX )&&( tmp > NAPR_VERX))
 		{
@@ -962,7 +962,7 @@ int MApplication::KONTROL_DOZ_BSDK(double NAPR_VERX, QVariantList& NAPR_VYX, QVa
 		(*vvk_handler)->switch_chan_on(EI, probes.at(i));
 		double tmp = (*is4_handler)->get_value();
 		SOPR_VYX << tmp;
-		SErrorLog::Instance().writeln(QString::number(tmp));
+		ErrorLog::Instance().writeln(QString::number(tmp));
 		toLog(QString("канал %1 канал 140 %2 Ом").arg(probes.at(i)).arg(tmp));
 		if ((tmp < 400 )||( tmp > 1500))
 		{
@@ -1298,9 +1298,7 @@ int MApplication::USTANOVIT_POROG_AI(double L0P, double L1P, double L0M, double 
 	bool res = true;
 
 	(*getModuleReference<MN8Module>())->set_voltage_level(L1P);
-	//res = getModuleReference<ADSModule>().set_levels(L0P, L1P, L0M, L1M);
-	res = SADSModule::Instance().set_levels(L0P, L1P, L0M, L1M);
-	
+	res = getModuleReference<ADSModule>().set_levels(L0P, L1P, L0M, L1M);
 	
 	return ((res) ? SUCCESS : OTHER_ERROR);	 // TODO: check
 }

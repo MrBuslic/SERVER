@@ -164,7 +164,7 @@ MApplication::MApplication(QObject *parent)
 	ab_imitators[0] = AB_MAP();
 	ab_imitators[1] = AB_MAP();
 	signalObj = &SSignalClass::Instance();
-	//SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+	//ErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	//memset(&shri, 0, sizeof(STRMPSHR));
 	
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);
@@ -204,10 +204,10 @@ MApplication::MApplication(QObject *parent)
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 	}
 
-	SErrorLog::Instance().flush();
+	ErrorLog::Instance().flush();
 	modules_ready = true;
 	init_arr_names();
 }

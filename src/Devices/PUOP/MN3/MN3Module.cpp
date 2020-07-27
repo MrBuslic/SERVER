@@ -19,7 +19,7 @@ MN3Module::MN3Module()
 
 void MN3Module::RenewDevices()
 {
-	SMBASEModule::Instance().SearchMezonines<MN3Module, MN3ModuleDevice>(*this);
+	MBASEModule::Instance().SearchMezonines<MN3Module, MN3ModuleDevice>(*this);
 }
 
 
@@ -32,14 +32,14 @@ ViBoolean _VI_FUNCH MyHandlerMN3(ViSession mvi,
        ViInt32 reason, ViInt32 details, void* userdata)
 {
 	int a = *static_cast<int*>(userdata);
-	SErrorLog::Instance().writeln("handler");
+	ErrorLog::Instance().writeln("handler");
 	if (reason == UNMN3I_EVENT_PACKET_READY)
 	{
-		(*SMN3Module::Instance())->set_received_flag(true);
-		(*SMN3Module::Instance())->stop_measuring();
+		(*MN3Module::Instance())->set_received_flag(true);
+		(*MN3Module::Instance())->stop_measuring();
 	}
 	else
-		SErrorLog::Instance().writeln("wrong reason");
+		ErrorLog::Instance().writeln("wrong reason");
 	return true;
 }
 
@@ -82,7 +82,7 @@ void MN3ModuleDevice::reset()
 	stat = unmn3i_sample_width_q(handler, 3, &frame_width, NULL);
 	if(stat)
 		format_message("Мезонин МН3И: Ошибка получения размера кадра 0x%X (%s)", stat);
-	SErrorLog::Instance().writeln(QString("frame_width= %1").arg(frame_width));
+	ErrorLog::Instance().writeln(QString("frame_width= %1").arg(frame_width));
 	//stat = unmn3i_alloc(handler, 3*sample_count*frame_width*sizeof(ViReal64));
 	//if(stat)
 	//	format_message("Мезонин МН3И: Ошибка выделения памяти 0x%X (%s)", stat);
@@ -148,7 +148,7 @@ void MN3ModuleDevice::start_measuring()
 	int stat = unmn3i_start(handler);
 	if(stat)
 		format_message("Мезонин МН3И: Ошибка запуска измерений 0x%X (%s)", stat);
-	SErrorLog::Instance().writeln("start");
+	ErrorLog::Instance().writeln("start");
 	timeout_timer.start(1000);
 	
 }
@@ -205,8 +205,8 @@ void MN3ModuleDevice::get_currents(QVariantList& currents)
 	nk_file.close();
 	k1_file.close();
 	k2_file.close();
-	SErrorLog::Instance().write("///////////////////Toki/////////////////\n");
-	SErrorLog::Instance().write(QString("%1 %2 %3\n").arg(currents[0].toDouble()).arg(currents[1].toDouble()).arg(currents[2].toDouble()));
+	ErrorLog::Instance().write("///////////////////Toki/////////////////\n");
+	ErrorLog::Instance().write(QString("%1 %2 %3\n").arg(currents[0].toDouble()).arg(currents[1].toDouble()).arg(currents[2].toDouble()));
 }
 
 void MN3ModuleDevice::format_message(const char* msg, int err_code)

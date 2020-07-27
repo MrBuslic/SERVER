@@ -273,8 +273,7 @@ public:
 			QCoreApplication::processEvents();
 			SRPCSignalClass::Instance().toLog("addModule " + T::getNamePrefix());
 			QCoreApplication::processEvents();
-			typedef Loki::SingletonHolder<T, Loki::CreateUsingNew, Loki::NoDestroy> Obj;
-			T* ptr = &Obj::Instance();
+			T* ptr = &T::Instance();
 			lst_modules[T::getNamePrefix().toStdString()] = ptr;
 			ptr->setTestShow(_show);
 			return ptr;
@@ -1079,7 +1078,7 @@ public slots:
 
 	void Interupt()
 	{
-		SFOIModule::Instance().CBK_interupt();
+		FOIModule::Instance().CBK_interupt();
 	}
 	void getStatus();	
 	///Соединение с монитором

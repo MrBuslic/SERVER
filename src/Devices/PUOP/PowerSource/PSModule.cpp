@@ -21,7 +21,7 @@ void PSModuleDevice::init()
 	start();
 	if (!wait_connected())
 		throw PS_Err(QString("Источник питания %1: ошибка соединения").arg(get_rsrc_addr()).toUtf8(), 1);
-	//SErrorLog::Instance().writeln(QString("%1:%2").arg(addr).arg(port));
+	//ErrorLog::Instance().writeln(QString("%1:%2").arg(addr).arg(port));
 	//ps_socket.connectToHost(addr,port);
 	//if (!ps_socket.waitForConnected(5000))
 	//	throw PS_Err(QString("источник питания: ошибка соединения %1").\
@@ -158,7 +158,7 @@ void PSModule::RenewDevices()
 	}
 	catch(std::exception& err)
 	{
-		SErrorLog::Instance().writeln(err.what());
+		ErrorLog::Instance().writeln(err.what());
 	}
 }
 

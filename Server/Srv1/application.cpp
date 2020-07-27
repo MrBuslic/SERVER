@@ -205,7 +205,7 @@ MApplication::MApplication(QObject *parent)
 	ab_imitators[0] = AB_MAP();
 	ab_imitators[1] = AB_MAP();
 	signalObj = &SSignalClass::Instance();
-	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+	ErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	memset(&shri, 0, sizeof(STRMPSHR));
 	
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);
@@ -233,7 +233,7 @@ MApplication::MApplication(QObject *parent)
 	QCoreApplication::processEvents();
 	try
 	{
-		SRMinit::Instance();
+		RMinit::Instance();
 		//addModule<SCHWARZModule>();
 		schwarz_found = SCHWARZModule::found;
 		addModule<FOIModule>();
@@ -327,7 +327,7 @@ MApplication::MApplication(QObject *parent)
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
 	BAOTempControlThread* tmp_bao_temp_ctrl = new BAOTempControlThread(this);
@@ -349,7 +349,7 @@ MApplication::MApplication(QObject *parent)
 	SRPCSignalClass::Instance().toLog("ВМ2 " + getSpoType(1));
 	SRPCSignalClass::Instance().toLog("ВМ3 " + getSpoType(2));
 	SRPCSignalClass::Instance().toLog("ВМ4 " + getSpoType(3));
-	SErrorLog::Instance().flush();
+	ErrorLog::Instance().flush();
 	modules_ready = true;
 }
 
@@ -392,7 +392,7 @@ void MApplication::initial_state_test()
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
 }

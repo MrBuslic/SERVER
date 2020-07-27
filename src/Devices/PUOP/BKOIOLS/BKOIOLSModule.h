@@ -61,6 +61,18 @@ class BKOIOLSModule : public QObject, public Dereferencer<BKOIOLSModuleDevice>
 	Q_OBJECT
 protected:
 	BKOIOLSModule() : cycle(false), shpk_frames_count(0), upk_frames_count(0) { AddDevice<BKOIOLSModuleDevice>("БКОИ-ОЛС", "0"); bkoi_thr = boost::shared_ptr<BKOI_Frame_Thread>(new BKOI_Frame_Thread()); }
+public:
+	/**
+	* \var Loki
+	* структура для библиотек LOKI
+	*/
+	static BKOIOLSModule& Instance()
+	{
+		static BKOIOLSModule inst;
+		return inst;
+	}
+	BKOIOLSModule(BKOIOLSModule const&) = delete;
+	BKOIOLSModule& operator= (BKOIOLSModule const&) = delete;
 private:
 	/**
 	* \var DEV_MAP
@@ -82,17 +94,7 @@ private:
 	* устройства упк
 	*/
 	DEV_MAP dev_map_upk;
-	/**
-	* \var Loki
-	* структура для библиотек LOKI
-	*/
-	static BKOIOLSModule& Instance()
-	{
-		static BKOIOLSModule inst;
-		return inst;
-	}
-	BKOIOLSModule(BKOIOLSModule const&) = delete;
-	BKOIOLSModule& operator= (BKOIOLSModule const&) = delete;
+
 	/**
 	* \var shpk_frames_count
 	* для количество кадров шпк
@@ -322,8 +324,6 @@ public:
 		return mode;
 	}*/
 };
-
-SINGLETON_DEF(BKOIOLSModule);
 
 
 /**

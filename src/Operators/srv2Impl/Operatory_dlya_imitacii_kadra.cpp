@@ -171,7 +171,7 @@ int MApplication::ZADAT_IMIT_KVIT(QString IMYA)
  */
 int MApplication::ZADAT_IMIT_INF_CBK(QVariantList IMYA1)
 {
-	SErrorLog::Instance().writeln("imit inf cbk begin");
+	ErrorLog::Instance().writeln("imit inf cbk begin");
 	if (getModuleReference<FRAMEModule>().is_running())
 	{
 		auto modeData = FrameParams().getParams().value("ПИ8");
@@ -199,14 +199,14 @@ int MApplication::ZADAT_IMIT_INF_CBK(QVariantList IMYA1)
 	
 		tmp_arr.get()[0] = DTS[0];
 		std::copy(DTS.begin(), DTS.end(), tmp_arr.get());
-		SErrorLog::Instance().writeln("imit inf cbk data formed");
+		ErrorLog::Instance().writeln("imit inf cbk data formed");
 
 		getModuleReference<FRAMEModule>().set_inf(tmp_arr, DTS.size());
 		
-		SErrorLog::Instance().writeln("imit inf set_inf worked");
+		ErrorLog::Instance().writeln("imit inf set_inf worked");
 
 		emit imitInfUpdated(IMYA1, II_CBK);
-		SErrorLog::Instance().writeln("imit inf cbk end");
+		ErrorLog::Instance().writeln("imit inf cbk end");
 
 	}
 	else
@@ -334,34 +334,34 @@ int MApplication::ZAGRUZKA_IMIT_BKOI(QString IMYA, QString REZHIM)
 
 	if (REZHIM.contains("ШПК"))
 	{
-		SBKOIOLSModule::Instance().reset_imitator(true);
-		SBKOIOLSModule::Instance().set_frames_count(tmp_list.count(), true);
+		BKOIOLSModule::Instance().reset_imitator(true);
+		BKOIOLSModule::Instance().set_frames_count(tmp_list.count(), true);
 		for (QStringList::iterator itr = tmp_list.begin(); itr!=tmp_list.end(); ++itr)
 		{
 			toProtocol("Запись кадра ШПК "+*itr);
-			SBKOIOLSModule::Instance().load_frame_shpk(IMYA + "\\" + *itr, REZHIM.contains("Р"));
+			BKOIOLSModule::Instance().load_frame_shpk(IMYA + "\\" + *itr, REZHIM.contains("Р"));
 		}
 	}
 	if (REZHIM.contains("УПК"))
 	{
-		SBKOIOLSModule::Instance().set_upk_mode(UPK_REZH);
-		SBKOIOLSModule::Instance().reset_imitator(false);
-		SBKOIOLSModule::Instance().set_frames_count(tmp_list.count(), false);
+		BKOIOLSModule::Instance().set_upk_mode(UPK_REZH);
+		BKOIOLSModule::Instance().reset_imitator(false);
+		BKOIOLSModule::Instance().set_frames_count(tmp_list.count(), false);
 		for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); ++itr)
 		{
 			toProtocol("Запись кадра УПК " + *itr);
-			SBKOIOLSModule::Instance().load_frame_upk(IMYA + "\\" + *itr, REZHIM.contains("Р"));
+			BKOIOLSModule::Instance().load_frame_upk(IMYA + "\\" + *itr, REZHIM.contains("Р"));
 		}
 	}
 	if (REZHIM.contains("ФКПЧ"))
 	{
-		SBKOIOLSModule::Instance().set_upk_mode(FKPCH_REZH);
-		SBKOIOLSModule::Instance().reset_imitator(false);
-		SBKOIOLSModule::Instance().set_frames_count(tmp_list.count(), false);
+		BKOIOLSModule::Instance().set_upk_mode(FKPCH_REZH);
+		BKOIOLSModule::Instance().reset_imitator(false);
+		BKOIOLSModule::Instance().set_frames_count(tmp_list.count(), false);
 		for (QStringList::iterator itr = tmp_list.begin(); itr != tmp_list.end(); ++itr)
 		{
 			toProtocol("Запись кадра ФКПЧ " + *itr);
-			SBKOIOLSModule::Instance().load_frame_upk(IMYA + "\\" + *itr, REZHIM.contains("Р"));
+			BKOIOLSModule::Instance().load_frame_upk(IMYA + "\\" + *itr, REZHIM.contains("Р"));
 		}
 	}
 	return SUCCESS;
@@ -371,23 +371,23 @@ int MApplication::ZAPUSK_IMIT_BKOI(double VYX_NAPR, int CIKL)
 	if((VYX_NAPR != 2.5) && (VYX_NAPR != 3.3) && (VYX_NAPR != 5.0))
 		LOG_AND_RETURN(QString("Недопустимое значение напряжения %1. "\
 				"Допустимые значения: 2.5, 3.3, 5.0").arg(VYX_NAPR), LOGIC_ERROR);
-	SBKOIOLSModule::Instance().set_cycle(CIKL);
-	SBKOIOLSModule::Instance().setUout(VYX_NAPR, "ШПК");
-	SBKOIOLSModule::Instance().setUout(VYX_NAPR, "УПК");
-	SBKOIOLSModule::Instance().start_imit();
+	BKOIOLSModule::Instance().set_cycle(CIKL);
+	BKOIOLSModule::Instance().setUout(VYX_NAPR, "ШПК");
+	BKOIOLSModule::Instance().setUout(VYX_NAPR, "УПК");
+	BKOIOLSModule::Instance().start_imit();
 	return SUCCESS;
 }
 
 int MApplication::SBROS_IMIT_BKOI()
 {
-	SBKOIOLSModule::Instance().reset_imitator(true);
-	SBKOIOLSModule::Instance().reset_imitator(false);
+	BKOIOLSModule::Instance().reset_imitator(true);
+	BKOIOLSModule::Instance().reset_imitator(false);
 	return SUCCESS;
 }
 
 int MApplication::OPROS_IMIT_BKOI(int& SOST)
 {
-	SOST = SBKOIOLSModule::Instance().opr_sost();
+	SOST = BKOIOLSModule::Instance().opr_sost();
 	toProtocol(QString("Состояние имитации ЦВС: %1").arg(SOST));
 	return SUCCESS;
 
@@ -396,7 +396,7 @@ int MApplication::OPROS_IMIT_BKOI(int& SOST)
 
 int MApplication::STOP_IMIT_BKOI()
 {
-	SBKOIOLSModule::Instance().stop_imit();
+	BKOIOLSModule::Instance().stop_imit();
 	
 	return SUCCESS;
 

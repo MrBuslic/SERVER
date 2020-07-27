@@ -90,7 +90,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	TPOErrorEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 
 	signalObj = &SSignalClass::Instance();
-	SErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
+	ErrorLog::Instance().writeln(QString::number(m_config.GetInt("val",6)));
 	
 	connect(signalObj, SIGNAL(toLogs(QString, int)), this, SIGNAL(toLogs(QString, int)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
@@ -120,7 +120,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	QCoreApplication::processEvents();
 	try
 	{
-		SRMinit::Instance();
+		RMinit::Instance();
 
 		addModule<FRAMEModule>(false);
 
@@ -192,11 +192,11 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 		SRPCSignalClass::Instance().toLog(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
-	SErrorLog::Instance().flush();
+	ErrorLog::Instance().flush();
 	modules_ready = true;
 }
 
@@ -297,7 +297,7 @@ void MApplication::initial_state_test()
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 		startupErrors.push_back(QString(err.what()));
 	}
 }

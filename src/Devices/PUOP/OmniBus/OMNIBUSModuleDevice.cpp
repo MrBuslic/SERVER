@@ -5,8 +5,6 @@
 #include "OmnibusKPI.h"
 #pragma warning (pop)
 
-SINGLETON_DEF(FOIModule);
-
 CHANNELS OMNIBUSModuleDevice::getSelectedChannelAb(int addr)
 {
 	return auto_bus ? CHANNELS(mko_addresses[addr]) : getSelectedChannel();

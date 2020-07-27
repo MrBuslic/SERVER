@@ -168,13 +168,6 @@ public:
 		//	throw std::exception(QString("Не найдены устройства модуля %1").arg(module.getNamePrefix()).toLocal8Bit());
 
 	}
-	static MBASEModule& Instance()
-	{
-		static MBASEModule inst;
-		return inst;
-	}
-	MBASEModule(MBASEModule const&) = delete;
-	MBASEModule& operator= (MBASEModule const&) = delete;
 };
 
 typedef MBASEModule SMBASEModule;

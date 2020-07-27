@@ -400,7 +400,7 @@ void TEST1003Module::RenewDevices()
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 	}
 	#endif
 }

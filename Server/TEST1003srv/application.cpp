@@ -61,7 +61,7 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
  	this->QObject::setObjectName("Сервер ТЕСТ1003");
 
 	signalObj = &SSignalClass::Instance();
-	SErrorLog::Instance().writeln(QString::number(6));
+	ErrorLog::Instance().writeln(QString::number(6));
 	
 	connect(signalObj, SIGNAL(toLogs(QString)), this, SIGNAL(toLogs(QString)), Qt::DirectConnection);
 	//connect(signalObj, SIGNAL(toLogsList(QVariantList)), this, SIGNAL(toLogsList(QVariantList)), Qt::DirectConnection);
@@ -87,9 +87,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent), m_config("Cometa"
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(QString(err.what()));
+		ErrorLog::Instance().writeln(QString(err.what()));
 	}
-	SErrorLog::Instance().flush();
+	ErrorLog::Instance().flush();
 }
 
 void MApplication::initial_state_test()

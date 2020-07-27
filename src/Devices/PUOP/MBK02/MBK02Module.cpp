@@ -19,7 +19,7 @@ HWModule& MBK02Module::CreateDep(QString dep_name, QString dev_name, boost::shar
 	}
 	catch (std::exception& err)
 	{
-		SErrorLog::Instance().writeln(err.what()); 
+		ErrorLog::Instance().writeln(err.what()); 
 	}
 	return *this;
 }

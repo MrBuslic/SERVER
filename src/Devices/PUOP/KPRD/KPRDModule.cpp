@@ -10,8 +10,6 @@ extern "C"
 #include <QMessageBox>
 #pragma warning (pop)
 
-SINGLETON_DEF(KPRDModule);
-
 
 bool KPRDModule::selfTest(const QString& device)
 {
@@ -374,6 +372,6 @@ WORD SendMessageKPI
  // 2. Принять с борта квитанцию
  // 3. В режиме ПК1 принять с борта СЧБИ
  // 4. Установить код возврата
-	SKPRDModule::Instance().send_message(MESSAGE, Kvit, SCHBK);
+	KPRDModule::Instance().send_message(MESSAGE, Kvit, SCHBK);
  return OK;
 }

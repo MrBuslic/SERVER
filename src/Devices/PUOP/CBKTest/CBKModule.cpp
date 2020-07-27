@@ -12,7 +12,6 @@
 
 #include "CBK_RomInterfaces.h"
 #include "FOIModule.h"
-SINGLETON_DEF(FOIModule);
 
 /*!
  * \brief
@@ -157,8 +156,8 @@ boost::shared_ptr<MFSKModuleDevice> CBKModuleDevice::hold_mfsk()
 #ifdef OLD_CRATE
 	return power_mfsk();
 #else
-	SSTUFFModule::Instance().switchDevice("Z сигнал");
-	return (*SSTUFFModule::Instance())->wanted_device<MFSKModuleDevice>("МФСК24");
+	STUFFModule::Instance().switchDevice("Z сигнал");
+	return (*STUFFModule::Instance())->wanted_device<MFSKModuleDevice>("МФСК24");
 #endif
 }
 
@@ -179,7 +178,7 @@ boost::shared_ptr<MDSModuleDevice> CBKModuleDevice::mds()
 void CBKModuleDevice::newLog(LPCSTR logStr)
 {
 	QTextCodec* codec = QTextCodec::codecForName("CP1251");
-	SCBKModule::Instance().testEmit(codec->toUnicode(logStr));
+	CBKModule::Instance().testEmit(codec->toUnicode(logStr));
 }
 
 CPko* CBKModuleDevice::pkoIf = nullptr;
@@ -270,7 +269,7 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf,
 
 	if ((runFlags & rfNoHold) == 0)
 	{
-		SCBKModule::Instance().testEmit("Hold+ (0xF)");
+		CBKModule::Instance().testEmit("Hold+ (0xF)");
 		SetHold(0xF); // торможение машин
 	}
 
@@ -305,7 +304,7 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf,
 	{
 		if ((runFlags & rfNoHold) == 0)
 		{
-			SCBKModule::Instance().testEmit("Hold- (0x0)");
+			CBKModule::Instance().testEmit("Hold- (0x0)");
 			SetHold(0); // отпускаем машины
 		}
 
@@ -315,7 +314,7 @@ bool CBKModuleDevice::RomOp(RomInteractionInterface* pRomIf,
 
 	if ((runFlags & rfNoHold) == 0)
 		{
-			SCBKModule::Instance().testEmit("Hold- (0x0)");
+			CBKModule::Instance().testEmit("Hold- (0x0)");
 			SetHold(0); // отпускаем машины
 		}
 
@@ -796,15 +795,15 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
 		deinitPKO();
 		rs422->deinit();
 
-		SCBKModule::Instance().testEmit(QString("PKO addr %1").arg(rs422->get_rsrc_addr()));
-		SCBKModule::Instance().testEmit(QString("ФОИ: %1 ПКО: %2 МФСК: %3 МФСК Z: %4 МДС: %5")\
-            .arg((*SFOIModule::Instance())->get_rsrc_addr())\
+		CBKModule::Instance().testEmit(QString("PKO addr %1").arg(rs422->get_rsrc_addr()));
+		CBKModule::Instance().testEmit(QString("ФОИ: %1 ПКО: %2 МФСК: %3 МФСК Z: %4 МДС: %5")\
+            .arg((*FOIModule::Instance())->get_rsrc_addr())\
 			.arg(rs422->get_rsrc_addr())\
 			.arg(power_mfsk()->get_rsrc_addr())\
 			.arg(hold_mfsk()->get_rsrc_addr())\
 			.arg(mds()->get_rsrc_addr()));
 
-		mem_server.foi_addr  = QString((*SFOIModule::Instance())->get_rsrc_addr())\
+		mem_server.foi_addr  = QString((*FOIModule::Instance())->get_rsrc_addr())\
             .split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
 		mem_server.pko_addr  = QString(rs422->get_rsrc_addr())\
             .split("::", QString::SkipEmptyParts)[1].toUShort()<<8;
@@ -818,7 +817,7 @@ bool TPOVKModuleDevice::selfTest(QString& err_msg)
             .split("::", QString::SkipEmptyParts)[1].toUShort()<<8) | 
 						(mds()->get_slot()<<16);
 
-		SCBKModule::Instance().testEmit(
+		CBKModule::Instance().testEmit(
 			QString("ФОИ: 0x%1 ПКО: 0x%2 МФСК: 0x%3 МФСК Z: 0x%4 МДС: 0x%5")\
             .arg(mem_server.foi_addr, 0, 16)\
             .arg(mem_server.pko_addr, 0, 16)\

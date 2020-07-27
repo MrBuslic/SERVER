@@ -173,13 +173,6 @@ public:
 	*	\return Имя модуля
 	*/
 	static QString getNamePrefix() {return "МФСК24";}
-	static MFSKModule& Instance()
-	{
-		static MFSKModule inst;
-		return inst;
-	}
-	MFSKModule(MFSKModule const&) = delete;
-	MFSKModule& operator= (MFSKModule const&) = delete;
 };
 
 typedef MFSKModule SMFSKModule;

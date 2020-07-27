@@ -84,6 +84,14 @@ class SignalClass : public QObject, public boost::noncopyable
 public:
 	///Конструктор класса SignalClass
 	SignalClass(){}
+
+	static SignalClass& Instance()
+	{
+		static SignalClass inst;
+		return inst;
+	}
+	SignalClass(SignalClass const&) = delete;
+	SignalClass& operator= (SignalClass const&) = delete;
 	std::shared_ptr<RPC_monitor_SLOT_Object> get_Monitor()
 	{
 		return monitor_slot_thr.get_monitor_obj();
@@ -192,5 +200,4 @@ signals:
 	 */
 	void client_list_updated(QStringList addr_list);
 };
-
-SINGLETON_DEF(SignalClass);
+typedef SignalClass SSignalClass;

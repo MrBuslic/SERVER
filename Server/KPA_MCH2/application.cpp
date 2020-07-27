@@ -78,8 +78,8 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 {
  	this->QObject::setObjectName("Сервер КПА-МЧ2");
 
-	signalObj = &SSignalClass::Instance();
-	SErrorLog::Instance().writeln(QString::number(6));
+	signalObj = &SignalClass::Instance();
+	ErrorLog::Instance().writeln(QString::number(6));
 
 	connect(&pkmt_, SIGNAL(newPI8data(QByteArray)), this, SLOT(proceedPI8data(QByteArray)));
 	connect(&pkmt_, SIGNAL(toProtocols(QString)), this, SLOT(toProtocol(QString)));
@@ -158,7 +158,7 @@ bool MApplication::connect_to_monitor()
 		{
 			toLog(QString("%1: Соединение с монитором МКО успешно установлено").arg(this->objectName()));
 			//toProtocol("Сервер КПА-МЧ2: Установлен режим мониторинга шина МКО0 и МКО1.");
-			signalObj = &SSignalClass::Instance();
+			signalObj = &SignalClass::Instance();
 
 			QObject::connect(this,					SIGNAL(timeStamp(QString&)),		mon.get(), SLOT(timeStamp(QString&)));
 		}

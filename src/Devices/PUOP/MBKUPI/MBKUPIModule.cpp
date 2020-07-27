@@ -20,7 +20,7 @@ MBKUPIModuleDevice::MBKUPIModuleDevice(ViRsrc _addr) :
 	HWMezonine(_addr)
 {	
 	SetCodecs();
-	SErrorLog::Instance().writeln(QDir::currentPath());
+	ErrorLog::Instance().writeln(QDir::currentPath());
 
 	init();
 }
