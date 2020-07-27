@@ -31,7 +31,14 @@ private:
 	 *  \param err_code - код ошибки
 	 */
 	void format_message(const char* msg, int err_code);
-	friend struct Loki::CreateUsingNew<FOIModule>;
+	static FOIModule& Instance()
+	{
+		static FOIModule inst;
+		return inst;
+	}
+	FOIModule(FOIModule const&) = delete;
+	FOIModule& operator= (FOIModule const&) = delete;
+
 public:
 	/**
 	 *  \brief Самотестирование
@@ -73,4 +80,3 @@ private:
 	///Массив длительностей
 	std::vector<float> tImpulse;
 };
-SINGLETON_DEF(FOIModule);

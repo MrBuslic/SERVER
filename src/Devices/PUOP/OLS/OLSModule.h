@@ -382,5 +382,5 @@ public:
 	}
 	OLSModule(OLSModule const&) = delete;
 	OLSModule& operator= (OLSModule const&) = delete;
-
 };
+typedef OLSModule SOLSModule;

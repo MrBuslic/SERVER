@@ -115,3 +115,5 @@ public:
 		return (**this)->wanted_device<OLSModuleDevice>("ОЛС").get();
 	}
 };
+
+typedef STUFFModule SSTUFFModule;

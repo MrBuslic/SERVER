@@ -139,8 +139,7 @@ protected:
 	 * \param res - сформированная команда ТТПО
 	 */
 	int FormCommand(unsigned char cmd, unsigned short adr, unsigned short sub_adr, unsigned short param, unsigned short res[]);
-	friend struct Loki::CreateUsingNew<OMNIBUSModule>;
-
+	
 private:
 	///Список команд непосредственного взаимодействия с обонентами 
 	OMNI_COMMAND commands;
@@ -182,7 +181,13 @@ public:
 	static const int SUBADDR_DATA_SIZE = 32; // максимальный размер данных в п/а, в словах
 	static const int BIGDATA_SUBADDR_COUNT = 28; // данные начиая с 2 адреса, 30 па - исключения ЦБК
 	static const int BIGDATA_BLOCK_SIZE = BIGDATA_SUBADDR_COUNT * SUBADDR_DATA_SIZE;
-
+	static OMNIBUSModule& Instance()
+	{
+		static OMNIBUSModule inst;
+		return inst;
+	}
+	OMNIBUSModule(OMNIBUSModule const&) = delete;
+	OMNIBUSModule& operator= (OMNIBUSModule const&) = delete;
 public:
 	void stop_command_control()
 	{
@@ -383,4 +388,5 @@ public slots:
 #endif
 
 };
-SINGLETON_DEF(OMNIBUSModule);
+
+typedef OMNIBUSModule SOMNIBUSModule;

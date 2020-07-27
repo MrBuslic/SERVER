@@ -8,11 +8,6 @@
 #include <QCoreApplication>
 #include <QFile>
 #include <QTextStream>
-#include <loki/Singleton.h>
-
-#ifndef SINGLETON_DEF
-#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
-#endif 
 
 
 //#define MON_AUTO_CYCLOGRAM_CONNECTIONS
@@ -36,8 +31,14 @@ namespace BUCycle
 			log_file.close();
 		}
 		QString log_file_name;
-		friend struct Loki::CreateUsingNew<BU_Logger>;
 	public:
+		static BU_Logger& Instance()
+		{
+			static BU_Logger inst;
+			return inst;
+		}
+		BU_Logger(BU_Logger const&) = delete;
+		BU_Logger& operator= (BU_Logger const&) = delete;
 		void write(QString msg)
 		{
 			QFile log_file(log_file_name);
@@ -48,7 +49,7 @@ namespace BUCycle
 		}
 	};
 
-	SINGLETON_DEF(BU_Logger);
+	typedef BU_Logger SBU_Logger;
 
 	// Методы, предоставляемые элементам циклограммы
 	class ILineAccessor : public QObject

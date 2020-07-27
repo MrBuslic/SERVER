@@ -86,7 +86,13 @@ private:
 	* \var Loki
 	* структура для библиотек LOKI
 	*/
-	friend struct Loki::CreateUsingNew<BKOIOLSModule>;
+	static BKOIOLSModule& Instance()
+	{
+		static BKOIOLSModule inst;
+		return inst;
+	}
+	BKOIOLSModule(BKOIOLSModule const&) = delete;
+	BKOIOLSModule& operator= (BKOIOLSModule const&) = delete;
 	/**
 	* \var shpk_frames_count
 	* для количество кадров шпк

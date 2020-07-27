@@ -1,7 +1,6 @@
 #pragma once
 #pragma warning (push, 0) 
 
-#include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/format.hpp>
@@ -12,10 +11,6 @@
 #define NOT_VXI_SLOT 0xFF
 
 #pragma warning (pop)
-
-#ifndef SINGLETON_DEF
-#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
-#endif
 
 /**
  * \class VISA_Err
@@ -45,6 +40,13 @@ private:
 		fill_map();
 	}
 public:
+	static RMinit& Instance()
+	{
+		static RMinit inst;
+		return inst;
+	}
+	RMinit(RMinit const&) = delete;
+	RMinit& operator= (RMinit const&) = delete;
 	///Тип описания устройства
 	typedef std::list<std::pair<std::string, int> > DEVS;
 	///Тип таблицы устройств
@@ -79,7 +81,11 @@ private:
 	///Таблица опсиателей устройств шины VXI
 	DEVICE_MAP dev_map;
 
-	friend struct Loki::CreateUsingNew<RMinit>;
+	static RMinit& Instance()
+	{
+		static RMinit inst;
+		return inst;
+	}
+	RMinit(RMinit const&) = delete;
+	RMinit& operator= (RMinit const&) = delete;
 };
-
-SINGLETON_DEF(RMinit);

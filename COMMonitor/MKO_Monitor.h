@@ -12,9 +12,6 @@
 //#include "../../vendor/crashlib/Trace.h"
 
 #include <omnibus.h>
-#ifndef SINGLETON_DEF
-#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
-#endif 
 
 #include "Counters.hpp"
 
@@ -150,6 +147,13 @@ public:
 	void reset_monitor();
 	void setBAOFlags(bool flag, bool warm);
 	void setBAOType(bool bao_type);
+	static Mko_Monitor& Instance()
+	{
+		static Mko_Monitor inst;
+		return inst;
+	}
+	Mko_Monitor(Mko_Monitor const&) = delete;
+	Mko_Monitor& operator= (Mko_Monitor const&) = delete;
 private:
 	WriteLockedLogFile file_prof;
 	QTimer log_timer;
@@ -167,9 +171,6 @@ private:
 
 	static int clients;
 	std::unique_ptr<MArrayReader> m_arrayDataHolder;
-
-	friend struct Loki::CreateUsingNew<Mko_Monitor>;
-
 	/**
 	*	\brief Конструктор класса Mko_Monitor
 	*	\param parent - родительский объект
@@ -329,8 +330,6 @@ QVariantList Mko_Monitor::getMArray(
 
 	return (sshot.get()->*meth)();
 }
-
-SINGLETON_DEF(Mko_Monitor);
 
 class MonCyclogramService : public BUCycle::ILineAccessor
 {

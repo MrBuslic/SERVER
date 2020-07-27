@@ -384,3 +384,5 @@ public:
 
   boost::shared_ptr<FrameThread> frame_thread;
 };
+
+typedef FRAMEModule SFRAMEModule;

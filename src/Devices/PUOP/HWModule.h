@@ -10,7 +10,6 @@
 #include <QVariantList>
 #include <QFile>
 #include <QTextStream>
-#include <loki/Singleton.h>
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/shared_array.hpp>
@@ -220,10 +219,6 @@ protected:
 
 };
 
-#ifndef SINGLETON_DEF
-#define SINGLETON_DEF(x) typedef Loki::SingletonHolder<x,Loki::CreateUsingNew,Loki::NoDestroy> S##x;
-#endif 
-
 //#define s(y) S##y::Instance()
 
 /**
@@ -272,10 +267,14 @@ private:
 	QFile err_file;
 	///Поток для записи
 	QTextStream err_out;
-	friend struct Loki::CreateUsingNew<ErrorLog>;
+	static ErrorLog& Instance()
+	{
+		static ErrorLog inst;
+		return inst;
+	}
+	ErrorLog(ErrorLog const&) = delete;
+	ErrorLog& operator= (ErrorLog const&) = delete;
 };
-
-SINGLETON_DEF(ErrorLog);
 
 
 ///Класс для передачи сигналов всем подключенным клиентам
@@ -286,10 +285,13 @@ class SignalClass : public QObject, public boost::noncopyable
 	Q_OBJECT
 public:
 	///Конструктор класса SignalClass
-	SignalClass()
+	static SignalClass& Instance()
 	{
-
+		static SignalClass inst;
+		return inst;
 	}
+	SignalClass(SignalClass const&) = delete;
+	SignalClass& operator= (SignalClass const&) = delete;
 	std::shared_ptr<RPC_monitor_SLOT_Object> get_Monitor()
 	{
 		return monitor_slot_thr.get_monitor_obj();
@@ -406,7 +408,8 @@ signals:
 	void timeStamp(QString& tim_str);
 };
 
-SINGLETON_DEF(SignalClass);
+typedef SignalClass SSignalClass;
+
 /**
  *	\brief Базовый класс модулей устройств
  *

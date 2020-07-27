@@ -156,10 +156,11 @@ public:
 	bkoi2_Socket_RPC_SLOT_Thread(MApplication* _app, int _socketDescriptor);
 	void run();
 	std::shared_ptr<bkoi2_Socket_RPC_SLOT_Object> get_obj(){ return rpc_obj; }
-	private:
+private:
 	std::shared_ptr<bkoi2_Socket_RPC_SLOT_Object> rpc_obj;
 	MApplication* app;
 	int socketDescriptor;
+	static int obj_num;
 };
 
 class bkoi2_Socket_RPC_SLOT_Server : public QTcpServer

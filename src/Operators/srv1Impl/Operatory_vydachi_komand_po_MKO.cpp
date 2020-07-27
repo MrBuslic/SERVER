@@ -119,7 +119,7 @@ int MApplication::ZAPIS_AB_TPO(int A, int P_A, QVariantList SD1)
 	return SUCCESS;
 }
 
-int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)
+int MApplication::CHTENIE_AB_TPO(int A, int P_A, int CHSD)	
 {
 	QMutexLocker locker(&mko_mutex);
 	OMNIBUSModule& tmp_handler = getModuleReference<OMNIBUSModule>();

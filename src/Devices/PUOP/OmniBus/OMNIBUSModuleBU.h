@@ -120,7 +120,13 @@ private:
 	//HANDLE dataReceivedMutex;
 	FOI_Interface* foi_handler;
 	void send_word(unsigned int _data, DON_CODES don_code, int receive_words = 0, int wait_time = 5000);
-	friend struct Loki::CreateUsingNew<OMNIBUSModuleBU>;
+	static OMNIBUSModuleBU& Instance()
+	{
+		static OMNIBUSModuleBU inst;
+		return inst;
+	}
+	OMNIBUSModule(OMNIBUSModuleBU const&) = delete;
+	OMNIBUSModuleBU& operator= (OMNIBUSModuleBU const&) = delete;
 	int type_ks;
 	int code_ks;
 	int data_ks;
@@ -215,4 +221,4 @@ public:
 #endif
 
 };
-SINGLETON_DEF(OMNIBUSModuleBU);
+typedef OMNIBUSModuleBU SOMNIBUSModuleBU;

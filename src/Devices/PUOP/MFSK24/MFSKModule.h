@@ -145,7 +145,6 @@ class MFSKModule : public Dereferencer<MFSKModuleDevice>
 private:
 	///Конструктор класса MFSKModule
 	MFSKModule();
-
 	friend class MBASEModule;
 	
 public:
@@ -154,6 +153,13 @@ public:
 	*  
 	*	\param device - имя устройства
 	*/
+	static MFSKModule& Instance()
+	{
+		static MFSKModule inst;
+		return inst;
+	}
+	MFSKModule(MFSKModule const&) = delete;
+	MFSKModule& operator= (MFSKModule const&) = delete;
 	bool selfTest(const QString& device);
 	///Обновление списка устройств
 	void RenewDevices();
@@ -175,3 +181,5 @@ public:
 	MFSKModule(MFSKModule const&) = delete;
 	MFSKModule& operator= (MFSKModule const&) = delete;
 };
+
+typedef MFSKModule SMFSKModule;
