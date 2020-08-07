@@ -7,8 +7,6 @@
 #include <QMessageBox>
 #pragma warning (pop)
 
-SINGLETON_DEF(USUModule);
-
 
 bool USUModule::selfTest(const QString& device)
 {

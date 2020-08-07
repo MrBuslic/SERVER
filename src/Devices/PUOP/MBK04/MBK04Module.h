@@ -44,3 +44,4 @@ public:
 	MBK04Module(MBK04Module const&) = delete;
 	MBK04Module& operator= (MBK04Module const&) = delete;
 };
+typedef MBK04Module SMBK04Module;

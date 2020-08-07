@@ -28,3 +28,5 @@ public:
 	MBK02Module(MBK02Module const&) = delete;
 	MBK02Module& operator= (MBK02Module const&) = delete;
 };
+
+typedef MBK02Module SMBK02Module;

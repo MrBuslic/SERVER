@@ -11,13 +11,6 @@ class USUWRITEModule : public Dereferencer<USUWRITEModuleDevice>
 {
 private:
 	USUWRITEModule();
-	static USUWRITEModule& Instance()
-	{
-		static USUWRITEModule inst;
-		return inst;
-	}
-	USUWRITEModule(USUWRITEModule const&) = delete;
-	USUWRITEModule& operator= (USUWRITEModule const&) = delete;
 public:
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
 	/**

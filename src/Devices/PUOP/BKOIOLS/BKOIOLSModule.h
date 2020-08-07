@@ -325,6 +325,7 @@ public:
 	}*/
 };
 
+typedef BKOIOLSModule SBKOIOLSModule;
 
 /**
 * \class BKOI_Err

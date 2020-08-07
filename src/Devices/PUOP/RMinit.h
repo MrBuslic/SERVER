@@ -81,3 +81,4 @@ private:
 	///Таблица опсиателей устройств шины VXI
 	DEVICE_MAP dev_map;
 };
+typedef RMinit SRMinit;

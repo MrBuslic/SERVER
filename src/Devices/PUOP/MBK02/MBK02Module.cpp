@@ -1,8 +1,6 @@
 #include "MBK02Module.h"
 #include "general.h"
 
-SINGLETON_DEF(MBK02Module);
-
 bool MBK02Module::selfTest(const QString& device)
 {
 	return true;

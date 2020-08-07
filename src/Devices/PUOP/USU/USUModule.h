@@ -11,13 +11,6 @@ class USUModule : public Dereferencer<USUModuleDevice>
 {
 private:
 	USUModule();
-	static USUModule& Instance()
-	{
-		static USUModule inst;
-		return inst;
-	}
-	USUModule(USUModule const&) = delete;
-	USUModule& operator= (USUModule const&) = delete;
 public:
 	HWModule& CreateDep(QString dep_name, QString dev_name, boost::shared_ptr<HWDevice> _dev);
 	/**
