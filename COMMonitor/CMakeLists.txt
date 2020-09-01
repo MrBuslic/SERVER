@@ -118,7 +118,6 @@ include_directories(${Qt5Gui_INCLUDES})
 include_directories(${Qt5Network_INCLUDES})
 include_directories(${Qt5Widgets_INCLUDES})
 include_directories(${Boost_INCLUDE_DIRS})
-include_directories($ENV{LOKI_HOME}/include)
 
 add_definitions(-DWIN32_LEAN_AND_MEAN -DSEQREAD_DMA)
 ADD_KPA_COMPONENTS(omnibus_lib CRC ResMgr OKs bu_arrays xch_mon Tools CallProfiler)
