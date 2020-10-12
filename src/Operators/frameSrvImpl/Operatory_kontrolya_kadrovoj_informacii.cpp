@@ -3991,7 +3991,7 @@ int	 MApplication::RCVS_STOP_PRIYOM_CVS()
 {
 	if (kia_fr_thread.isRunning())
 	{
-		kia_fr_thread.if_thred_was_stoped = true;
+		kia_fr_thread.set_if_thred_was_stoped(true);
 		kia_fr_thread.quit();
 		kia_fr_thread.wait();
 		toProtocol("Приём кадров с РЦВС был остановлен");

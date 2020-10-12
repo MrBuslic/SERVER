@@ -1,4 +1,4 @@
-﻿#include "FrameKIAThread.h"
+#include "FrameKIAThread.h"
 #include "instruments.h"
 #include "bkoi_inf_descriptor.h"
 #include "HWModule.h"
@@ -32,15 +32,17 @@ void FrameKIAThread::read_write_frames(QString _dir, int _frame_count)
 {
 
 	dir = _dir;
-	QDir shpk_d(dir);
-	if (!shpk_d.exists())
-		shpk_d.mkdir(dir);
+	QDir rcvs_d(dir);
+	if (!rcvs_d.exists())
+		rcvs_d.mkdir(dir);
 	frame_count = _frame_count;
 }
 
 
 void FrameKIAThread::run()
 {
+	if_thred_was_stoped = false;
+	infinity = false;
 	
 	kia_socket = new QTcpSocket();
 	is_created_socket = true;
@@ -48,31 +50,40 @@ void FrameKIAThread::run()
 	src_ip = config.value("RCVS_addr", "192.168.1.5").toString(); //"192.168.1.5"; //СѓР±СЂР°С‚СЊ РІ СЂРµРµСЃС‚СЂ!
 	src_port = config.value("RCVS_port", 50000).toInt(); 
 	kia_socket->connectToHost(src_ip, src_port);
-	bool t = kia_socket->waitForConnected(3000);
-	qDebug() << t;
+	bool t = kia_socket->waitForConnected(30000);
+	if (!t)
+	{
+		SSignalClass::Instance().toProtocol("Не удалось подключиться к РЦВС за 30 секунд.");
+		kia_socket->disconnectFromHost();
+		return;
+	}
 
 	int k = 0;
 	bool shpk_frame_is_on = false;
 	bool upk_frame_is_on = false;
+	bool fkpch_frame_is_on = false;
 	kia_socket->setReadBufferSize(327680);
 	qDebug() << kia_socket->readBufferSize();
-	int shpk_cnt = 0, upk_cnt = 0;
-	int shpk_schet = 0, upk_schet = 0;
-	QDataStream *shpk_stream, *upk_stream;
+	int shpk_cnt = 0, upk_cnt = 0, fkpch_cnt = 0;
+	int shpk_schet = 0, upk_schet = 0, fkpch_schet = 0;
+	QDataStream *shpk_stream, *upk_stream, *fkpch_stream;
 
 	if (dir == "")
-	{
 		return;
-	}
-	QString dir_shpk, dir_upk;
+
+	QString dir_shpk, dir_upk, dir_fkpch;
 	dir_shpk = dir + "/SHPK/";
 	dir_upk = dir + "/UPK/";
+	dir_fkpch = dir + "/FKPCH/";
 	QDir shpk_d(dir_shpk);
 	if (!shpk_d.exists())
 		shpk_d.mkdir(dir_shpk);
 	QDir upk_d(dir_upk);
 	if (!upk_d.exists())
 		upk_d.mkdir(dir_upk);
+	QDir fkpch_d(dir_fkpch);
+	if (!fkpch_d.exists())
+		fkpch_d.mkdir(dir_fkpch);
 	
 	if (frame_count == 0)
 	{
@@ -80,13 +91,22 @@ void FrameKIAThread::run()
 		frame_count++;
 	}
 
-	while ((shpk_cnt < frame_count) && (upk_cnt < frame_count))
+	while ((shpk_cnt < frame_count) && (upk_cnt < frame_count) && (fkpch_cnt < frame_count))
 	{
+		//SSignalClass::Instance().toProtocol(QString("shpk_cnt:%1 upk_cnt:%2 fkpch_cnt:%3 frame_count:%4 ").arg(shpk_cnt).arg(upk_cnt).arg(fkpch_cnt).arg(frame_count));
 		if (infinity)
 			frame_count++;
 
+		while (!kia_socket->bytesAvailable() && (!if_thred_was_stoped))
+		{
+			QCoreApplication::processEvents();
+			QThread::currentThread()->msleep(10);
+		}
+
 		if (if_thred_was_stoped)
 		{
+			kia_socket->disconnectFromHost();
+			SSignalClass::Instance().toProtocol("Приём кадров с РЦВС завершён");
 			if_thred_was_stoped = false;
 			return;
 		}
@@ -101,35 +121,30 @@ void FrameKIAThread::run()
 
 		while (kia_socket->bytesAvailable())
 		{
-
 			QByteArray arr = kia_socket->read(kia_socket->bytesAvailable());
-
 			if (arr.isEmpty())
+			{
+				kia_socket->disconnectFromHost();
+				SSignalClass::Instance().toProtocol("Ошибка чтения с рцфс. Приём кадров с РЦВС завершён");
 				return;
-
+			}
 			QDataStream stream(arr);
-			QString name_SPK;
 			int err = 0;
 			stream.setByteOrder(QDataStream::BigEndian);
-
 
 			while (!stream.atEnd())
 			{
 				quint16 tmp_word;
 				stream >> tmp_word;
-
-				//qDebug() << QString("%1").arg(tmp_word, 4, 16, QChar('0'));
 				KIAWord tmp_kia_word = KIAWord(tmp_word);
 				if (tmp_kia_word.priznk_err == 0)
 				{
-
+					//qDebug() << tmp_kia_word.type_chan << tmp_kia_word.prznk_fkpch;
 					if (tmp_kia_word.type_chan == 0)
 					{
-
-
 						if ((tmp_kia_word.prznk_nach_kadr == 1))
 						{
-							qDebug() << QString("SHPK begin %1").arg(tmp_word, 4, 16, QChar('0'));
+							//qDebug() << QString("SHPK begin %1").arg(tmp_word, 4, 16, QChar('0'));
 							shpk_schet = 0;
 							if (shpk_frame_is_on == false)
 							{
@@ -141,36 +156,35 @@ void FrameKIAThread::run()
 								*shpk_stream << (quint16)(tmp_word & 0x03FF);
 
 								shpk_frame_is_on = true;
-
-
 							}
 						}
 						else if ((tmp_kia_word.prznk_konc_kadr == 1))
 						{
-
-
 							if (shpk_frame_is_on == true)
 							{
 								*shpk_stream << (quint16)(tmp_word & 0x03FF);
-
-								qDebug() << QString("SHPK end %1 %2 %3").arg(shpk_cnt).arg(shpk_schet).arg(SHPK_list.size());
-
+								//qDebug() << QString("SHPK end %1 %2 %3").arg(shpk_cnt).arg(shpk_schet).arg(SHPK_list.size());
 								BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
 								const PictStruct* pict_data{ bkoi_desc.getPictParams("SPK") };
 								if (pict_data == nullptr)
+								{
+									kia_socket->disconnectFromHost();
+									SSignalClass::Instance().toProtocol("Ошибка получения параметров ШПК. Приём кадров с РЦВС завершён.");
 									return;
-								Q10File shpk_maskfile{ QString("%1/%2_%3.q10").arg(dir_shpk).arg(pict_data->name).arg(shpk_cnt), pict_data };
+								}
+								Q10File shpk_maskfile{ QString("%1/frame%2_%3.q10").arg(dir_shpk).arg(shpk_cnt, 5, 10, QChar('0')).arg(pict_data->name), pict_data };
 								if (!shpk_maskfile.open(true))
+								{
+									kia_socket->disconnectFromHost();
+									SSignalClass::Instance().toProtocol("Ошибка открытия файла q10. Приём кадров с РЦВС завершён");
 									return;
+								}
 
 								std::copy(SHPK_list.cbegin(), SHPK_list.cend(), (quint8*)shpk_maskfile.get_data_ptr());
 								shpk_maskfile.close();
 								delete shpk_stream;
 								shpk_schet = 0;
-
-
 								shpk_cnt++;
-
 								shpk_frame_is_on = false;
 							}
 						}
@@ -178,50 +192,45 @@ void FrameKIAThread::run()
 						{
 							*shpk_stream << (quint16)(tmp_word & 0x03FF);
 							shpk_schet++;
-
 						}
 					}
 
-					if (tmp_kia_word.type_chan == 1)
+					if (tmp_kia_word.type_chan == 1 && tmp_kia_word.prznk_fkpch == 0)
 					{
-
-
-
 						if ((tmp_kia_word.prznk_nach_kadr == 1))
 						{
-							qDebug() << QString("UPK begin %1").arg(tmp_word, 4, 16, QChar('0'));
-
+							//qDebug() << QString("UPK begin %1").arg(tmp_word, 4, 16, QChar('0'));
 							if (upk_frame_is_on == false)
 							{
 								UPK_list.clear();
 								upk_schet++;
-
 								upk_stream = new QDataStream(&UPK_list, QIODevice::WriteOnly);
 								upk_stream->setByteOrder(QDataStream::LittleEndian);
 								*upk_stream << (quint16)(tmp_word & 0x03FF);
-
 								upk_frame_is_on = true;
 							}
 						}
 						else if ((tmp_kia_word.prznk_konc_kadr == 1))
 						{
-
-
 							if (upk_frame_is_on == true)
 							{
-
 								*upk_stream << (quint16)(tmp_word & 0x03FF);
-								qDebug() << QString("UPK end %1 %2 %3").arg(upk_cnt).arg(upk_schet).arg(UPK_list.size());
-
+								//qDebug() << QString("UPK end %1 %2 %3").arg(upk_cnt).arg(upk_schet).arg(UPK_list.size());
 								BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
 								const PictStruct* pict_data{ bkoi_desc.getPictParams("UPK") };
 								if (pict_data == nullptr)
+								{
+									kia_socket->disconnectFromHost();
+									SSignalClass::Instance().toProtocol("Ошибка получения параметров УПК. Приём кадров с РЦВС завершён.");
 									return;
-
-
-								Q10File upk_maskfile{ QString("%1/%2_%3.q10").arg(dir_upk).arg(pict_data->name).arg(upk_cnt), pict_data };
+								}
+								Q10File upk_maskfile{ QString("%1/frame%2_%3.q10").arg(dir_upk).arg(upk_cnt, 5, 10, QChar('0')).arg(pict_data->name), pict_data };
 								if (!upk_maskfile.open(true))
+								{
+									kia_socket->disconnectFromHost();
+									SSignalClass::Instance().toProtocol("Ошибка открытия файла q10. Приём кадров с РЦВС завершён");
 									return;
+								}
 
 								std::copy(UPK_list.cbegin(), UPK_list.cend(), (quint8*)upk_maskfile.get_data_ptr());
 								upk_maskfile.close();
@@ -237,32 +246,82 @@ void FrameKIAThread::run()
 						{
 							upk_schet++;
 							*upk_stream << (quint16)(tmp_word & 0x03FF);
-
 						}
-
 					}
+					if (tmp_kia_word.type_chan == 1 && tmp_kia_word.prznk_fkpch == 1)
+					{
+						if ((tmp_kia_word.prznk_nach_kadr == 1))
+						{
+							//qDebug() << QString("UPK begin %1").arg(tmp_word, 4, 16, QChar('0'));
+							if (fkpch_frame_is_on == false)
+							{
+								FKPCH_list.clear();
+								fkpch_schet++;
+								fkpch_stream = new QDataStream(&FKPCH_list, QIODevice::WriteOnly);
+								fkpch_stream->setByteOrder(QDataStream::LittleEndian);
+								*fkpch_stream << (quint16)(tmp_word & 0x03FF);
+								fkpch_frame_is_on = true;
+							}
+						}
+						else if ((tmp_kia_word.prznk_konc_kadr == 1))
+						{
+							if (fkpch_frame_is_on == true)
+							{
+								*fkpch_stream << (quint16)(tmp_word & 0x03FF);
+								//qDebug() << QString("UPK end %1 %2 %3").arg(upk_cnt).arg(upk_schet).arg(UPK_list.size());
+								BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+								const PictStruct* pict_data{ bkoi_desc.getPictParams("FKPCH") };
+								if (pict_data == nullptr)
+								{
+									kia_socket->disconnectFromHost();
+									SSignalClass::Instance().toProtocol("Ошибка получения параметров ФКПЧ. Приём кадров с РЦВС завершён.");
+									return;
+								}
+								Q10File fkpch_maskfile{ QString("%1/frame%2_%3.q10").arg(dir_fkpch).arg(fkpch_cnt, 5, 10, QChar('0')).arg(pict_data->name), pict_data };
+								if (!fkpch_maskfile.open(true))
+								{
+									kia_socket->disconnectFromHost();
+									SSignalClass::Instance().toProtocol("Ошибка открытия файла q10. Приём кадров с РЦВС завершён");
+									return;
+								}
 
+								std::copy(FKPCH_list.cbegin(), FKPCH_list.cend(), (quint8*)fkpch_maskfile.get_data_ptr());
+								fkpch_maskfile.close();
+								delete fkpch_stream;
+
+								fkpch_schet = 0;
+								fkpch_cnt++;
+
+								fkpch_frame_is_on = false;
+							}
+						}
+						else if ((tmp_kia_word.prznk_nach_kadr == 0) && (tmp_kia_word.prznk_konc_kadr == 0) && (fkpch_frame_is_on == true))
+						{
+							fkpch_schet++;
+							*fkpch_stream << (quint16)(tmp_word & 0x03FF);
+						}
+					}
 				}
 				else
 				{
 					Err_list.push_back(tmp_word);
 					err++;
 					qDebug() << err;
-
 				}
 
-
-
-
-
-
+				if (if_thred_was_stoped)
+				{
+					kia_socket->disconnectFromHost();
+					SSignalClass::Instance().toProtocol("Приём кадров с РЦВС завершён");
+					if_thred_was_stoped = false;
+					return;
+				}
 			}
 			QCoreApplication::processEvents();
 		}
-
 	}
-
-	SSignalClass::Instance().toProtocol("Приём кадров с РЦВС завершён END");
+	kia_socket->disconnectFromHost();
+	SSignalClass::Instance().toProtocol("Приём кадров с РЦВС завершён");
 }
 
 
@@ -279,4 +338,10 @@ bool FrameKIAThread::is_thr_connected()
  }
  else	
 	 return false;
+}
+
+void FrameKIAThread::set_if_thred_was_stoped(bool b)
+{
+	QMutexLocker lock(&mutex);
+	if_thred_was_stoped = b;
 }
