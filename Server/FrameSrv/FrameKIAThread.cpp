@@ -172,6 +172,11 @@ void FrameKIAThread::run()
 									SSignalClass::Instance().toProtocol("Ошибка получения параметров ШПК. Приём кадров с РЦВС завершён.");
 									return;
 								}
+								
+								QFile tmp(QString("%1/frame%2_%3.q10").arg(dir_shpk).arg(shpk_cnt, 5, 10, QChar('0')).arg(pict_data->name));
+								if (tmp.exists())
+									tmp.remove();
+
 								Q10File shpk_maskfile{ QString("%1/frame%2_%3.q10").arg(dir_shpk).arg(shpk_cnt, 5, 10, QChar('0')).arg(pict_data->name), pict_data };
 								if (!shpk_maskfile.open(true))
 								{
@@ -224,6 +229,11 @@ void FrameKIAThread::run()
 									SSignalClass::Instance().toProtocol("Ошибка получения параметров УПК. Приём кадров с РЦВС завершён.");
 									return;
 								}
+
+								QFile tmp(QString("%1/frame%2_%3.q10").arg(dir_upk).arg(upk_cnt, 5, 10, QChar('0')).arg(pict_data->name));
+								if (tmp.exists())
+									tmp.remove();
+
 								Q10File upk_maskfile{ QString("%1/frame%2_%3.q10").arg(dir_upk).arg(upk_cnt, 5, 10, QChar('0')).arg(pict_data->name), pict_data };
 								if (!upk_maskfile.open(true))
 								{
@@ -277,6 +287,11 @@ void FrameKIAThread::run()
 									SSignalClass::Instance().toProtocol("Ошибка получения параметров ФКПЧ. Приём кадров с РЦВС завершён.");
 									return;
 								}
+
+								QFile tmp(QString("%1/frame%2_%3.q10").arg(dir_fkpch).arg(fkpch_cnt, 5, 10, QChar('0')).arg(pict_data->name));
+								if (tmp.exists())
+									tmp.remove();
+
 								Q10File fkpch_maskfile{ QString("%1/frame%2_%3.q10").arg(dir_fkpch).arg(fkpch_cnt, 5, 10, QChar('0')).arg(pict_data->name), pict_data };
 								if (!fkpch_maskfile.open(true))
 								{

@@ -3983,6 +3983,11 @@ int MApplication::RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS)
 		toProtocol("Начало приёма кадров с РЦВС");
 		kia_fr_thread.start();
 	}
+	else
+	{
+		toProtocol("Приём кадров с РЦВС уже запущен");
+		return LOGIC_ERROR;
+	}
 	
 	return SUCCESS;
 }
