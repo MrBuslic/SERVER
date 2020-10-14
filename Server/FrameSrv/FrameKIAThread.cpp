@@ -34,7 +34,7 @@ void FrameKIAThread::read_write_frames(QString _dir, int _frame_count)
 	dir = _dir;
 	QDir rcvs_d(dir);
 	if (!rcvs_d.exists())
-		rcvs_d.mkdir(dir);
+		rcvs_d.mkpath(dir);
 	frame_count = _frame_count;
 }
 
@@ -89,6 +89,30 @@ void FrameKIAThread::run()
 	{
 		infinity = true;
 		frame_count++;
+	}
+
+
+	{
+		BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
+		const PictStruct* pict_data{ bkoi_desc.getPictParams("SPK") };
+		if (pict_data == nullptr)
+		{
+			kia_socket->disconnectFromHost();
+			SSignalClass::Instance().toProtocol("Ошибка получения параметров ШПК. Приём кадров с РЦВС завершён.");
+			return;
+		}
+
+		QFile tmp(QString("%1/frame%2_%3.q10").arg(dir_shpk).arg(shpk_cnt, 5, 10, QChar('0')).arg(pict_data->name));
+		if (tmp.exists())
+			tmp.remove();
+
+		Q10File shpk_maskfile{ QString("%1/frame%2_%3.q10").arg(dir_shpk).arg(shpk_cnt, 5, 10, QChar('0')).arg(pict_data->name), pict_data };
+		if (!shpk_maskfile.open(true))
+		{
+			kia_socket->disconnectFromHost();
+			SSignalClass::Instance().toProtocol("Ошибка открытия файла q10. Приём кадров с РЦВС завершён");
+			return;
+		}
 	}
 
 	while ((shpk_cnt < frame_count) && (upk_cnt < frame_count) && (fkpch_cnt < frame_count))
