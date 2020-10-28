@@ -1,8 +1,9 @@
 #include "KPRDModuleDevice.h"
 #include "SCHWARZModule.h"
 
-
-//#include "MBK02Module.h"
+#ifdef MBK02_SERVER
+#include "MBK02Module.h"
+#endif
 
 #pragma warning (push, 0)
 extern "C"
@@ -461,17 +462,16 @@ void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 void KPRDModuleDevice::vch_kpi_din(bool _incr, int _kprd)
 {
 	// FIXME: Oleg: magic -> static const 
-	if (_incr && (cur_kprd_power > 40))
-		throw std::exception("Недостаточный запас до границы диапазона");
+	if (_incr && (cur_kprd_power < 40))
+		throw std::exception(QString("Недостаточный запас до границы диапазона. Выдана мощность %1 (больше -40)").arg(QString::number(cur_kprd_power)).toLatin1());
 
 	// FIXME: Oleg: magic -> static const 
-	if ((!_incr) && (cur_kprd_power < 50))
-		throw std::exception("Недостаточный запас до границы диапазона");
+	if ((!_incr) && (cur_kprd_power > 50))
+		throw std::exception(QString("Недостаточный запас до границы диапазона. Выдана мощность %1 (меньше -50)").arg(QString::number(cur_kprd_power)).toLatin1());
 
 
 	int start_power = cur_kprd_power;
-
-	int power_step = _incr ? 1 : -1;
+	int power_step = _incr ? -1 : 1;//Это работает так как тут отрицательные числа
 
 	CHAN_LIST chan_list;
 	kpi_group.clear_channels();
@@ -486,7 +486,7 @@ void KPRDModuleDevice::vch_kpi_din(bool _incr, int _kprd)
 		{
 			chan_list.clear();
 			cur_kprd_power += power_step;
-			CHAN_LIST chan_list;
+		//CHAN_LIST chan_list;
 
 			if (k == 5000)
 				cur_kprd_power = start_power;

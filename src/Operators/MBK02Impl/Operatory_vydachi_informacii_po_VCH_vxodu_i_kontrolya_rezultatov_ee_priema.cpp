@@ -416,6 +416,14 @@ int MApplication::VYDAT_VX1_RKN(QString IMYA, int NK, QString PR_VNUTR)
 
 int MApplication::MOSHHNOST_KPRD_DINAMIKA(QString NAPR, QString SIMVOL)
 {
-	getModuleReference<KPRDModule>().vch_kpi_din(NAPR == "уменьшение", (SIMVOL == "ОДИН") ? 1 : 0);
-	return SUCCESS;
+	try
+	{
+		getModuleReference<KPRDModule>().vch_kpi_din(NAPR == "увеличение", (SIMVOL == "ОДИН") ? 1 : 0);
+		return SUCCESS;
+	}
+	catch (std::exception err)
+	{
+		toProtocol(err.what());
+		return LOGIC_ERROR;
+	}
 }
