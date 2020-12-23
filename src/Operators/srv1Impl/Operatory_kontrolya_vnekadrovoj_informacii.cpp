@@ -1170,8 +1170,8 @@ int MApplication::KONTROL_FSHV(int T, int DOP)
 	if ((T <= 30) || (T > 50000) || (DOP <= 0) || (DOP > 500000))
 		LOG_AND_RETURN("Неверные аргументы", ARGUMENT_ERROR);
 
-	if ((*getModuleReference<OMNIBUSModule>())->getController(CHANNEL_2) != NULL)
-		LOG_AND_RETURN("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR);
+	/*if ((*getModuleReference<OMNIBUSModule>())->getController(CHANNEL_2) != NULL)	// Оставляем на совести 41 (Володи)
+		LOG_AND_RETURN("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR);*/ 
 
 	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 
@@ -1259,8 +1259,8 @@ int MApplication::KONTROL_FINIK(int T, QString SM, int DOP)
 	if ((T <= 10) || (T > 50000) || (DOP <= 0) || (DOP > 135000000) || (signMod == 2))
 		LOG_AND_RETURN("Неверные аргументы", ARGUMENT_ERROR);
 
-	if ((*getModuleReference<OMNIBUSModule>())->getController(CHANNEL_2) != NULL)
-		LOG_AND_RETURN("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR);
+	/*if ((*getModuleReference<OMNIBUSModule>())->getController(CHANNEL_2) != NULL)	// Оставляем на совести 41 (Володи)
+		LOG_AND_RETURN("Выполнение невозможно. МКПА - контроллер шины", LOGIC_ERROR); */
 
 	std::bitset<32> tele = (int)(*getModuleReference<CBKModule>())->getTele();
 
