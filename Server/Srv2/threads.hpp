@@ -72,7 +72,7 @@ class ResistUIKsoi_thread : public QThread
 	Q_OBJECT
 public:
 	ResistUIKsoi_thread() : QThread(), running(false), is4(nullptr), vvk(nullptr),
-		etalon_resist(100000.0), izm_delay(3000.0), izm_resist(14000.0), puop_minus(10e9), puop_plus(10e9), measuring_flag(false)
+		etalon_resist(75000.0), izm_delay(3000.0), izm_resist(14000.0), puop_minus(10e9), puop_plus(10e9), measuring_flag(false)
 	{}
 
 	void setHandlers(IS4ModuleDevice* is4, VVKModuleDevice* vvk)
