@@ -28,7 +28,7 @@ int main(int argc, char **argv)
 		LogWidget log_widget;
 		log_widget.show();
 		MApplication appobject;
-
+		appobject.RCVS_NACHAT_PRIYOM_CVS("E:\\work\\mkpa\\env\\Build\\BuildDebug\\bin\\Debug\\new", 5);
 		return app.exec();
 	}
 	catch(const std::exception& err)

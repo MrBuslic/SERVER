@@ -67,6 +67,7 @@ enum ERROR_CODES
 #include "USUWRITEModule.h"
 #include "BKOIReceiver.h"
 #include "PSThread.h"
+#include "FrameKIAThread.h"
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 /*void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -289,6 +290,10 @@ public slots:
 	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
 	int POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN);
 
+	int RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS);
+	int RCVS_STOP_PRIYOM_CVS();
+	int RCVS_OPROS(int& REZ);
+
 	/////////////////////////////////////////////////////////
 public slots:
 	void setDefaultPath(const QString& path);
@@ -351,6 +356,9 @@ private:
 		const QString& out_path);
 	///////////////////////////// КОНЕЦ ДЛЯ АНАЛИЗА
 private:
+
+	FrameKIAThread kia_fr_thread;
+
 	BKOIReceiver bkoi_receiver;
 	///переменная для хранения общего результата тестирования
 	bool all_tested;

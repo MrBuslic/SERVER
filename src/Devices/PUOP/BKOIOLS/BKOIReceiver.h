@@ -7,7 +7,7 @@
 #include <QVector>
 typedef QList<int> CHAN_LIST;
 //максимальное количество кадров
-static int MAX_FRAMES_IN_MEMORY = 250;
+static int MAX_FRAMES_IN_MEMORY_BKOI = 250;
 
 /**
 *	\class приём БКОИ
@@ -29,7 +29,7 @@ public:
 	int receiveFramesCount()
 	{
 		int val = pfi.receiveFramesCount();
-		return (val < MAX_FRAMES_IN_MEMORY) ? val : frame_num;
+		return (val < MAX_FRAMES_IN_MEMORY_BKOI) ? val : frame_num;
 	}
 	/**
 	*	\brief получить режим

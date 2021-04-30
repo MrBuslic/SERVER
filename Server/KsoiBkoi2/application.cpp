@@ -7,13 +7,6 @@
 #pragma warning (pop)
 
 #include "BKOIOLSModule.h"
-#include "client/windows/crash_generation/client_info.h"
-#include "client/windows/handler/exception_handler.h"
-
-#include "client/windows/common/ipc_protocol.h"
-#include "common/scoped_ptr.h"
-#include "google_breakpad/common/minidump_format.h"
-#include "client/windows/crash_generation/crash_generation_client.h"
 
 #include "boost/lambda/lambda.hpp"
 /*#include "boost/lambda/bind.hpp"
@@ -21,7 +14,6 @@
 #include "common/windows/string_utils-inl.h"
 #include "common/windows/guid_string.h"*/
 
-using namespace google_breakpad;
 
 namespace bl = boost::lambda;
 
@@ -115,36 +107,36 @@ MApplication::MApplication(QObject *parent)
 		*/
 
 		
-		if (!CreateProcessW(NULL, const_cast<LPWSTR>(breakpad_command.c_str()), NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, NULL, &siStartupInfo, &piProcessInfo))
-		{
-			//lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to start breakpad service";
-		}
+		//if (!CreateProcessW(NULL, const_cast<LPWSTR>(breakpad_command.c_str()), NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, NULL, &siStartupInfo, &piProcessInfo))
+		//{
+		//	//lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to start breakpad service";
+		//}
 
-		static int kCustomInfoCount = 2;
-		static CustomInfoEntry kCustomInfoEntries[] =  {
-															CustomInfoEntry(L"prod", L"comapp1"),
-															CustomInfoEntry(L"ver", L"1.0"),
-														};
+		//static int kCustomInfoCount = 2;
+		//static CustomInfoEntry kCustomInfoEntries[] =  {
+		//													CustomInfoEntry(L"prod", L"comapp1"),
+		//													CustomInfoEntry(L"ver", L"1.0"),
+		//												};
 
-		CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
+		//CustomClientInfo custom_info = {kCustomInfoEntries, kCustomInfoCount};
 	
-		CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad", MiniDumpNormal, &custom_info);
+		//CrashGenerationClient* crash_generation_client = new CrashGenerationClient(L"\\\\.\\pipe\\BreakpadCrashServices\\MKPABreakpad", MiniDumpNormal, &custom_info);
 
-		ExceptionHandler* g_handler = nullptr;
-		int i = 0;
-		for (; i<5; i++)
-		{
-			if (crash_generation_client->Register())
-			{
-				// Registration with the crash generation server succeeded.
-				// Out-of-process dump generation is guaranteed.
-				g_handler = new ExceptionHandler(L"", nullptr, nullptr, NULL, ExceptionHandler::HANDLER_ALL, crash_generation_client);
-				//g_handler->set_handle_debug_exceptions(true);
-				break;
-			}
-			int tmp = GetLastError();
-			Sleep(500);
-		}
+		//ExceptionHandler* g_handler = nullptr;
+		//int i = 0;
+		//for (; i<5; i++)
+		//{
+		//	if (crash_generation_client->Register())
+		//	{
+		//		// Registration with the crash generation server succeeded.
+		//		// Out-of-process dump generation is guaranteed.
+		//		g_handler = new ExceptionHandler(L"", nullptr, nullptr, NULL, ExceptionHandler::HANDLER_ALL, crash_generation_client);
+		//		//g_handler->set_handle_debug_exceptions(true);
+		//		break;
+		//	}
+		//	int tmp = GetLastError();
+		//	Sleep(500);
+		//}
 	/*
 	if (i==5)
 		lg << MLoggingScope::logSeverity::lsCritical << "ERROR " << "unable to connect to breakpad";
@@ -415,7 +407,7 @@ bool MApplication::ask_user(QString message, int _default)
 ////////////////////to do GET IN THE FCKN MODULE?!
 int MApplication::maxFrames(const QString& mode)
 {
-	int default_val = MAX_FRAMES_IN_MEMORY;
+	int default_val = MAX_FRAMES_IN_MEMORY_BKOI;
 
 	QSettings settings(QCoreApplication::applicationDirPath() + "/" + settings_fname,
 		QSettings::IniFormat);
@@ -431,8 +423,8 @@ int MApplication::maxFrames(const QString& mode)
 		val = default_val;
 	if (mode == "ПИ15")
 	{
-		if (val > MAX_FRAMES_IN_MEMORY)
-			val = MAX_FRAMES_IN_MEMORY;
+		if (val > MAX_FRAMES_IN_MEMORY_BKOI)
+			val = MAX_FRAMES_IN_MEMORY_BKOI;
 	}
 	else
 	{

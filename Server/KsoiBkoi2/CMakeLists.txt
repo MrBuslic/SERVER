@@ -9,6 +9,10 @@ add_definitions(-D__WIN32__ -DBKOI2_SERVER)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
+find_package(Qt5Core)
+find_package (Qt5SerialPort)
+find_package (Qt5Network)
+
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/bkoi2_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/bkoi2_socket_rpc.cpp
 					${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.h
@@ -16,8 +20,8 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/bkoi2_socket_rpc.h
 
 )
 
-SET(BKOI2_SERV_SOURCES main.cpp application.cpp STUFFModule.cpp PSThread.cpp)
-SET(BKOI2_SERV_HEADERS application.h STUFFModule.h PSThread.h)
+SET(BKOI2_SERV_SOURCES main.cpp application.cpp STUFFModule.cpp PSThread.cpp FrameKIAThread.cpp)
+SET(BKOI2_SERV_HEADERS application.h STUFFModule.h PSThread.h FrameKIAThread.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
@@ -42,8 +46,8 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi2Impl OLS BKOIOLS USU Settings PowerSo
 #				${INTERFACES_DIR}/Operatory_priyoma_iz_BKOI_kadrovoj_informacii_impl.cpp
 #				${INTERFACES_DIR}/Operatory_vydachi_v_BKOI_kadrovoj_informacii_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${INTERFACES_DIR})
-link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
+include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR} ${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ../../../lib/common_functions ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${INTERFACES_DIR})
+link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib ${Boost_LIBRARY_DIRS})
 
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${BKOI2_SERV_HEADERS})
 
@@ -87,11 +91,14 @@ add_executable(bkoisrv2 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES}
 		${BKOI2_SERV_SOURCES} ${BKOI2_SERV_HEADERS} ${GEN_INTERFACES}
 		${UKP_HEADERS} ${UKP_SOURCES} bkoi2.rc)
 
-target_link_libraries (bkoisrv2 ${QT_LIBRARIES} #${Boost_LIBRARIES}
+target_link_libraries (bkoisrv2 ${QT_LIBRARIES} #${Boost_LIBRARIES} 
+											${Qt5Core_LIBRARIES}
+											common_functions
 												socket_rpc unols_32.lib VISA32.lib
 											 #LKALib.lib
-											 common.lib crash_generation_client.lib
-											 exception_handler.lib
+											 #common.lib
+											 #crash_generation_client.lib
+											 #exception_handler.lib
 											 fm_o1_dll.lib frame_converter)
 
 set_target_properties(bkoisrv2 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )

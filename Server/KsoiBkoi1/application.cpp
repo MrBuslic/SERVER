@@ -516,7 +516,7 @@ bool MApplication::ask_user(QString message, int _default)
 
 int MApplication::maxFrames(const QString& mode)
 {
-	int default_val = MAX_FRAMES_IN_MEMORY;
+	int default_val = MAX_FRAMES_IN_MEMORY_BKOI;
 
 	QSettings settings(QCoreApplication::applicationDirPath() + "/" + settings_fname,
 		QSettings::IniFormat);
@@ -532,8 +532,8 @@ int MApplication::maxFrames(const QString& mode)
 		val = default_val;
 	if (mode == "ПИ15")
 	{
-		if (val > MAX_FRAMES_IN_MEMORY)
-			val = MAX_FRAMES_IN_MEMORY;
+		if (val > MAX_FRAMES_IN_MEMORY_BKOI)
+			val = MAX_FRAMES_IN_MEMORY_BKOI;
 	}
 	else
 	{
