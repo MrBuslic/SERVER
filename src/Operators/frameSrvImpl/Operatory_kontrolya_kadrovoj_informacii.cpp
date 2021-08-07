@@ -2243,11 +2243,11 @@ int MApplication::KONTROL_R1(QString IMYA_DIR, QString REZHIM, int POROG_KANALA,
 			else
 				foreach(const BitStruct& point, R1PointVector)
 				{
-					if (point.kn > POROG_KANALA)
+					if (point.n_2 > POROG_KANALA)
 					{
 						if (count < 10)
 							toProtocol(file.fileName() + "\n" +
-								QString("Превышение канала в точке x:%1, y:%2, k:%3").arg(point.xn).arg(point.yn).arg(point.kn));
+								QString("Превышение канала в точке x:%1, y:%2, k:%3").arg(point.Xn).arg(point.Yn).arg(point.n_2));
 						if (count == 5)
 							res = OTHER_ERROR;
 						previshenie = true;
