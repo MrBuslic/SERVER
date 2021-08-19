@@ -906,6 +906,7 @@ public slots:
 	int IGNOR_VREMYA_UKP();
 	int ZADAT_DANNYE_IMIT_AB_OS(int MKO, int ADR, int PODADR, QVariantList SD1, int OS);
 	int ZADAT_DANNYE_IMIT_AB_OS_BV(int MKO, int ADR, int PODADR, QVariantList SD1, int OS, QString VREMYA);
+	int STARAYA_IMITACIYA_UKP(int VKL);
 	///////////////////// Операторы для СПО-БУ
 
 	int VYDAT_SK(QVariantList SLOVO1, QString KANAL);
@@ -1086,6 +1087,7 @@ public slots:
 	///Соединение с КПА МБК07
 	bool connect_mbk07();
 	bool connect_ukp();
+	bool disconnect_ukp();
 	void dataFromFrameSlot(QVariantList frame_data);
 signals:
 	void imitInfUpdated(QVariantList new_cbk_inf, int inf_type);

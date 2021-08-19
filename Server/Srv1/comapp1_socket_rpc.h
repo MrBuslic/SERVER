@@ -413,6 +413,7 @@ public:
 	QVariant IGNOR_VREMYA_UKP(QVariantList& _values);
 	QVariant ZADAT_DANNYE_IMIT_AB_OS(QVariantList& _values);
 	QVariant ZADAT_DANNYE_IMIT_AB_OS_BV(QVariantList& _values);
+	QVariant STARAYA_IMITACIYA_UKP(QVariantList& _values);
 	QVariant VYDAT_SK(QVariantList& _values);
 	QVariant VYDAT_KU(QVariantList& _values);
 	QVariant VYDAT_KU_VCH(QVariantList& _values);
@@ -551,6 +552,7 @@ public:
 	QVariant connect_to_monitor(QVariantList& _values);
 	QVariant connect_mbk07(QVariantList& _values);
 	QVariant connect_ukp(QVariantList& _values);
+	QVariant disconnect_ukp(QVariantList& _values);
 	QVariant dataFromFrameSlot(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);
 	QVariant NORMA_NPK(QVariantList& _values);

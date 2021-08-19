@@ -380,6 +380,7 @@ int comapp1_Socket_RPC_SLOT_Thread::obj_num = 0;
 		operators_map["IGNOR_VREMYA_UKP()"] = &comapp1_Socket_RPC_SLOT_Object::IGNOR_VREMYA_UKP;
 		operators_map["ZADAT_DANNYE_IMIT_AB_OS(int, int, int, QVariantList, int)"] = &comapp1_Socket_RPC_SLOT_Object::ZADAT_DANNYE_IMIT_AB_OS;
 		operators_map["ZADAT_DANNYE_IMIT_AB_OS_BV(int, int, int, QVariantList, int, QString)"] = &comapp1_Socket_RPC_SLOT_Object::ZADAT_DANNYE_IMIT_AB_OS_BV;
+		operators_map["STARAYA_IMITACIYA_UKP(int)"] = &comapp1_Socket_RPC_SLOT_Object::STARAYA_IMITACIYA_UKP;
 		operators_map["VYDAT_SK(QVariantList, QString)"] = &comapp1_Socket_RPC_SLOT_Object::VYDAT_SK;
 		operators_map["VYDAT_KU(QString)"] = &comapp1_Socket_RPC_SLOT_Object::VYDAT_KU;
 		operators_map["VYDAT_KU_VCH(QString)"] = &comapp1_Socket_RPC_SLOT_Object::VYDAT_KU_VCH;
@@ -518,6 +519,7 @@ int comapp1_Socket_RPC_SLOT_Thread::obj_num = 0;
 		operators_map["connect_to_monitor()"] = &comapp1_Socket_RPC_SLOT_Object::connect_to_monitor;
 		operators_map["connect_mbk07()"] = &comapp1_Socket_RPC_SLOT_Object::connect_mbk07;
 		operators_map["connect_ukp()"] = &comapp1_Socket_RPC_SLOT_Object::connect_ukp;
+		operators_map["disconnect_ukp()"] = &comapp1_Socket_RPC_SLOT_Object::disconnect_ukp;
 		operators_map["dataFromFrameSlot(QVariantList)"] = &comapp1_Socket_RPC_SLOT_Object::dataFromFrameSlot;
 		///////////////////////////////////////////////////////////////////////
 		///////////////////////////////////////////////////////////////////////
@@ -7697,6 +7699,27 @@ int comapp1_Socket_RPC_SLOT_Thread::obj_num = 0;
 			return 1;
 		}
 	}
+	QVariant comapp1_Socket_RPC_SLOT_Object::STARAYA_IMITACIYA_UKP(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			int VKL = _values.at(0).value<int>();
+			int res = app->STARAYA_IMITACIYA_UKP(VKL);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
 	QVariant comapp1_Socket_RPC_SLOT_Object::VYDAT_SK(QVariantList& _values)
 	{
 		try
@@ -10706,6 +10729,25 @@ int comapp1_Socket_RPC_SLOT_Thread::obj_num = 0;
 		try
 		{
 			bool res = app->connect_ukp();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return false;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return false;
+		}
+	}
+	QVariant comapp1_Socket_RPC_SLOT_Object::disconnect_ukp(QVariantList& _values)
+	{
+		try
+		{
+			bool res = app->disconnect_ukp();
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

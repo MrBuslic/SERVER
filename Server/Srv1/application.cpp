@@ -437,6 +437,31 @@ bool MApplication::ukp_con(const QString& _addr, int _slot_port, int _signal_por
 	return true;
 }
 
+bool MApplication::disconnect_ukp()
+{
+	if (ukp_slot_thr.isRunning())
+	{
+		ukp_slot_thr.get_obj().get()->stop_thread();
+		ukp_slot_thr.quit();
+		if (!ukp_slot_thr.wait(3000))
+		{
+			SRPCSignalClass::Instance().toLog(this->objectName() +
+				"stop ukp_server_slot_thr failure");
+		}
+	}
+
+	if (ukp_signal_thr.isRunning())
+	{
+		ukp_signal_thr.get_obj().get()->stop_thread();
+		ukp_signal_thr.quit();
+		if (!ukp_signal_thr.wait(3000))
+		{
+			SRPCSignalClass::Instance().toLog(this->objectName() +
+				"stop ukp_server_signal_thr failure");
+		}
+	}
+	return true;
+}
 bool MApplication::connect_mbk07()
 {
 	QString ip_str;
@@ -572,7 +597,7 @@ bool MApplication::connect_ukp()
 	QString ip_str;
 	int slot_port;
 	int signal_port;
-	ip_str = m_config.GetString("IP_UKP", "192.168.1.13");//?????
+	ip_str = m_config.GetString("IP_UKP", "127.0.0.1");//?????
 	slot_port = m_config.GetInt("Slot_UKP", 20009);//????
 	signal_port = m_config.GetInt("Signal_UKP", 20010);//???
 	int ask_code = CON_SUCCESS;

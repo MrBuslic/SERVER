@@ -91,6 +91,12 @@ int comappFrame_Socket_RPC_SLOT_Thread::obj_num = 0;
 		operators_map["RCVS_NACHAT_PRIYOM_CVS(QString, int)"] = &comappFrame_Socket_RPC_SLOT_Object::RCVS_NACHAT_PRIYOM_CVS;
 		operators_map["RCVS_STOP_PRIYOM_CVS()"] = &comappFrame_Socket_RPC_SLOT_Object::RCVS_STOP_PRIYOM_CVS;
 		operators_map["RCVS_OPROS(int&)"] = &comappFrame_Socket_RPC_SLOT_Object::RCVS_OPROS;
+		operators_map["VKLYUCHIT_NI_RTRCVS()"] = &comappFrame_Socket_RPC_SLOT_Object::VKLYUCHIT_NI_RTRCVS;
+		operators_map["VYKLYUCHIT_NI_RTRCVS()"] = &comappFrame_Socket_RPC_SLOT_Object::VYKLYUCHIT_NI_RTRCVS;
+		operators_map["ISPOLZOVAT_NI_RTRCVS(QString, QString, QString, QString)"] = &comappFrame_Socket_RPC_SLOT_Object::ISPOLZOVAT_NI_RTRCVS;
+		operators_map["VKLYUCHIT_REG_RTRCVS(QString, QString, QString, QString)"] = &comappFrame_Socket_RPC_SLOT_Object::VKLYUCHIT_REG_RTRCVS;
+		operators_map["ISTOCHNIK_RTRCVS(QString, QString)"] = &comappFrame_Socket_RPC_SLOT_Object::ISTOCHNIK_RTRCVS;
+		operators_map["DOSTAVKA_RTRCVS(QString)"] = &comappFrame_Socket_RPC_SLOT_Object::DOSTAVKA_RTRCVS;
 		operators_map["CHTENIE_MASSIVA_MKO(QString, QString, QVariantList&)"] = &comappFrame_Socket_RPC_SLOT_Object::CHTENIE_MASSIVA_MKO;
 		operators_map["CHTENIE_MASSIVA_MKO_SD(QString, QString, QVariantList&)"] = &comappFrame_Socket_RPC_SLOT_Object::CHTENIE_MASSIVA_MKO_SD;
 		operators_map["CHTENIE_MASSIVA_VCH_SD(QString, QString, QVariantList&)"] = &comappFrame_Socket_RPC_SLOT_Object::CHTENIE_MASSIVA_VCH_SD;
@@ -874,6 +880,135 @@ int comappFrame_Socket_RPC_SLOT_Thread::obj_num = 0;
 			_values[0] = REZ;
 			SRPCSignalClass::Instance().toLog(QString("%1 REZ = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values[0])));
 			with_return = true;
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comappFrame_Socket_RPC_SLOT_Object::VKLYUCHIT_NI_RTRCVS(QVariantList& _values)
+	{
+		try
+		{
+			int res = app->VKLYUCHIT_NI_RTRCVS();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comappFrame_Socket_RPC_SLOT_Object::VYKLYUCHIT_NI_RTRCVS(QVariantList& _values)
+	{
+		try
+		{
+			int res = app->VYKLYUCHIT_NI_RTRCVS();
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comappFrame_Socket_RPC_SLOT_Object::ISPOLZOVAT_NI_RTRCVS(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString FZU1 = _values.at(0).value<QString>();
+			QString FZU2 = _values.at(1).value<QString>();
+			QString FZU3 = _values.at(2).value<QString>();
+			QString FZU4 = _values.at(3).value<QString>();
+			int res = app->ISPOLZOVAT_NI_RTRCVS(FZU1, FZU2, FZU3, FZU4);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comappFrame_Socket_RPC_SLOT_Object::VKLYUCHIT_REG_RTRCVS(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString SHPK_OSN = _values.at(0).value<QString>();
+			QString SHPK_REZ = _values.at(1).value<QString>();
+			QString UPK_OSN = _values.at(2).value<QString>();
+			QString UPK_REZ = _values.at(3).value<QString>();
+			int res = app->VKLYUCHIT_REG_RTRCVS(SHPK_OSN, SHPK_REZ, UPK_OSN, UPK_REZ);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comappFrame_Socket_RPC_SLOT_Object::ISTOCHNIK_RTRCVS(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString REAL_IMIT = _values.at(0).value<QString>();
+			QString RPR_RFS_IMIT = _values.at(1).value<QString>();
+			int res = app->ISTOCHNIK_RTRCVS(REAL_IMIT, RPR_RFS_IMIT);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comappFrame_Socket_RPC_SLOT_Object::DOSTAVKA_RTRCVS(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString DOSTAVKA = _values.at(0).value<QString>();
+			int res = app->DOSTAVKA_RTRCVS(DOSTAVKA);
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

@@ -127,6 +127,54 @@ int MApplication::OCHISTIT_IMIT_AB(int MKO, int ADR)
 	return SUCCESS;
 }
 
+int MApplication::STARAYA_IMITACIYA_UKP(int VKL)
+{
+	//m_config;
+	if (VKL == 1)
+	{
+		if (!ukp_serv)
+			ukp_serv = true;
+		try
+		{
+			connect_ukp();
+		}
+		catch(std::exception& err)
+		{
+			toLog(QString("Критическая ошибка при соединении с монитором МКО: %1").arg(err.what()).toLocal8Bit());
+
+			return true;
+		}
+	}
+	else
+	{
+		if (ukp_serv)
+			ukp_serv = false;
+		try
+		{
+			ukp_obj.reset();
+			disconnect_ukp();
+			if (!ukp_imitator)
+			{
+				
+				ukp_imitator = boost::shared_ptr<UKP_Imitator>(new UKP_Imitator);
+				ukp_imitator->set_omnibus_handler(*getModuleReference<OMNIBUSModule>());
+				ukp_imitator->start();
+				ukp_imitator->setMonitorSignal(signalObj->get_Signal_obj());
+				ukp_imitator->setMonitorSlot(signalObj->get_Slot_obj());
+				QObject::connect(signalObj->get_Signal_obj().get(), SIGNAL(OnboardTimeTick(int, QDateTime)), ukp_imitator.get(), SLOT(BV_Slot(int, QDateTime)), Qt::DirectConnection);
+				QObject::connect(signalObj->get_Signal_obj().get(), SIGNAL(KSFound(int, int, QVariantList, int)), ukp_imitator.get(), SLOT(KSFound(int, int, QVariantList, int)), Qt::DirectConnection);
+			}
+		}
+		catch (std::exception& err)
+		{
+			toLog(QString("Критическая ошибка при соединении с монитором МКО: %1").arg(err.what()).toLocal8Bit());
+
+			return true;
+		}
+	}
+	return SUCCESS;
+}
+
 int MApplication::IMITACIYA_UKP(int VKL, QString BV)
 {
 	if (ukp_serv)

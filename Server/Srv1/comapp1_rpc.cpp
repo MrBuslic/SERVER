@@ -4300,6 +4300,18 @@ int RPC_comapp1_SLOT_Object::ZADAT_DANNYE_IMIT_AB_OS_BV(int MKO, int ADR, int PO
 	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished ZADAT_DANNYE_IMIT_AB_OS_BV %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_comapp1_SLOT_Object::STARAYA_IMITACIYA_UKP(int VKL)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(VKL);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call STARAYA_IMITACIYA_UKP %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("STARAYA_IMITACIYA_UKP(int)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished STARAYA_IMITACIYA_UKP %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comapp1_SLOT_Object::VYDAT_SK(QVariantList SLOVO1, QString KANAL)
 {
 	if(!connected) return 1;
@@ -6074,6 +6086,16 @@ bool RPC_comapp1_SLOT_Object::connect_ukp()
 	dynamic_call("connect_ukp()", tmp_list);
 	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
 	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished connect_ukp %1").arg(tmp_ret_params));
+	return res.toBool();
+}
+bool RPC_comapp1_SLOT_Object::disconnect_ukp()
+{
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call disconnect_ukp %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("disconnect_ukp()", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished disconnect_ukp %1").arg(tmp_ret_params));
 	return res.toBool();
 }
 void RPC_comapp1_SLOT_Object::dataFromFrameSlot(QVariantList frame_data)

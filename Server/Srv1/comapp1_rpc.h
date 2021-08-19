@@ -311,6 +311,7 @@ public slots:
 	int IGNOR_VREMYA_UKP();
 	int ZADAT_DANNYE_IMIT_AB_OS(int MKO, int ADR, int PODADR, QVariantList SD1, int OS);
 	int ZADAT_DANNYE_IMIT_AB_OS_BV(int MKO, int ADR, int PODADR, QVariantList SD1, int OS, QString VREMYA);
+	int STARAYA_IMITACIYA_UKP(int VKL);
 	int VYDAT_SK(QVariantList SLOVO1, QString KANAL);
 	int VYDAT_KU(QString KOMANDA);
 	int VYDAT_KU_VCH(QString KOMANDA);
@@ -449,6 +450,7 @@ public slots:
 	bool connect_to_monitor();
 	bool connect_mbk07();
 	bool connect_ukp();
+	bool disconnect_ukp();
 	void dataFromFrameSlot(QVariantList frame_data);
 	////////////////////////////////////
 	QVariantList Modules();
