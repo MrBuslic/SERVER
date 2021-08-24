@@ -129,7 +129,8 @@ int MApplication::OCHISTIT_IMIT_AB(int MKO, int ADR)
 
 int MApplication::STARAYA_IMITACIYA_UKP(int VKL)
 {
-	//m_config;
+
+	
 	if (VKL == 1)
 	{
 		if (!ukp_serv)
@@ -171,6 +172,7 @@ int MApplication::STARAYA_IMITACIYA_UKP(int VKL)
 
 			return true;
 		}
+		m_config.SetBool("ukp_serv", ukp_serv);
 	}
 	return SUCCESS;
 }
