@@ -172,8 +172,9 @@ int MApplication::STARAYA_IMITACIYA_UKP(int VKL)
 
 			return true;
 		}
-		m_config.SetBool("ukp_serv", ukp_serv);
+		
 	}
+	m_config.SetBool("ukp_serv", ukp_serv);
 	return SUCCESS;
 }
 

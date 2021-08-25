@@ -175,9 +175,9 @@ MApplication::MApplication(QObject *parent)
 	//sync_frames.setMaxWaitFrameTime(35000);
 
 	
-	QString ip_str = m_config.GetString("ukp_server_ip", "127.0.0.1");
-	int slot_port = m_config.GetInt("ukp_server_slot_port", 20009);
-	int signal_port = m_config.GetInt("ukp_server_signal_port", 20010);
+	QString ip_str = m_config.GetString("IP_UKP", " ");
+	int slot_port = m_config.GetInt("Slot_UKP", 20009);
+	int signal_port = m_config.GetInt("Signal_UKP", 20010);
 	UKP_Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new UKP_Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
