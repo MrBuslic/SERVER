@@ -29,10 +29,6 @@ enum ERROR_CODES
 };
 
 #include "HWModule.h"
-
-
-#include "FOIModule.h"
-
 #include "OMNIBUSModule.h"
 #include "OMNIBUSModuleBU.h"
 
@@ -253,7 +249,7 @@ public slots:
 	{
 		signalObj->toProtocol(message);
 	}
-
+	
 	/**
 	 *	\brief Вывод сообщения клиенту в журнал
 	 *
@@ -264,7 +260,7 @@ public slots:
 	{
 		signalObj->toLog(message);
 	}
-	/**
+	/*
 	 **	\brief Передача информации об изменении состояния устройства клиенту
 	 *
 	 *	\param key - имя устройства

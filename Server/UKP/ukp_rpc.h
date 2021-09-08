@@ -66,8 +66,8 @@ signals:
 	void SelfTestStart(QString msg);
 	void SelfTestComplete(QString msg);
 	void QueryOption(QString message, int& accepted);
-	void toProtocols(QString message);
-	void toLogs(QString message, int msgType);
+	void toProtocols(QString& message);
+	void toLogs(QString& message, int msgType);
 	void toLogsList(QVariantList message_list);
 	void changeStatus(QString key, QString status, QString time);
 	void emitAskReconnect(QString service_name, int& return_code);

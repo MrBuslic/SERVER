@@ -619,13 +619,23 @@ bool MApplication::connect_ukp()
 
 	if (ask_code == CON_SUCCESS)
 	{
-		ukp_obj = ukp_slot_thr.get_UKP_obj();
-		QObject::connect(ukp_signal_thr.get_obj().get(), SIGNAL(toLog(QString, int)), signalObj, SIGNAL(toLogs(QString, int)));
-		QObject::connect(ukp_signal_thr.get_obj().get(), SIGNAL(toProtocol(QString)), signalObj, SIGNAL(toProtocols(QString)));
+		try
+		{
+			ukp_obj = ukp_slot_thr.get_UKP_obj();
+			ukp_obj->connect_to_monitor();
+			QObject::connect(ukp_signal_thr.get_obj().get(), SIGNAL(toLog(QString, int)), signalObj, SIGNAL(toLogs(QString, int)));
+			QObject::connect(ukp_signal_thr.get_obj().get(), SIGNAL(toProtocol(QString)), signalObj, SIGNAL(toProtocols(QString)));
 		//if (ukp_obj->)
 		//{
-		changeStatusFunc("УКП/Соединение", "установлено");
-		//}
+			toLog("Сервер УКП: Соединение с монитором МКО успешно установленно");
+			changeStatusFunc("УКП/Соединение", "установлено");
+		}
+		catch (std::exception& err)
+		{
+			toLog(QString("Критическая ошибка при соединении УКП с монитором МКО: %1").arg(err.what()).toLocal8Bit());
+
+			return true;
+		}
 		//else
 		//toLog("Ошибка при соединении с РМ МБК07");
 	}
