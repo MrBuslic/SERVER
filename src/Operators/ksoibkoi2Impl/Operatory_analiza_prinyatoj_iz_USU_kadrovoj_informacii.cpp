@@ -72,8 +72,9 @@ int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2
 
 
 	int cur_CHBN = 0;
+	int size_arr = ba1.size();
 
-	for (int itr; itr <= ba1.size(); ++itr)
+	for (qint64 itr = 0; itr < size_arr; ++itr)
 	{
 		if (ba1.at(itr) != ba2.at(itr))
 			++cur_CHBN;
@@ -81,7 +82,7 @@ int MApplication::POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2
 
 	toProtocol(QString("ЧБН %1 (при заданном %2)").arg(cur_CHBN).arg(CHBN));
 
-	res = (cur_CHBN > CHBN) ? COMPARE_SUCCSES : COMPARE_FAILURE;
+	res = (cur_CHBN <= CHBN) ? COMPARE_SUCCSES : COMPARE_FAILURE;
 
 	return res;
 }
@@ -188,4 +189,3 @@ int MApplication::PREOBRAZ_KADR_V_KU10_USU(QString IMYA_VX_DIR, QString IMYA_VYX
 {
 	return PREOBRAZ_KADR_V_KU10_With_Max_Limit(IMYA_VX_DIR, IMYA_VYX_DIR, -1);
 }
-

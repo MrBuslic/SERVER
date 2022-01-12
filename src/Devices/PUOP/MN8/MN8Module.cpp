@@ -287,17 +287,19 @@ boost::shared_array<ViReal64> MN8ModuleDevice::get_new_data()
 	int stat = unmn8i_num_ready_data(handler, &ready_frames);
 	if (stat)
 		format_message("Мезонин МН8И: Ошибка запроса количества готовых данных 0x%X (%s)", stat);
-
-	boost::shared_array<ViReal64> tmp_data = boost::shared_array<ViReal64>(new ViReal64[ready_frames*frame_width]);
-	ViUInt32 frames_read;
-	stat = unmn8i_read_packet(handler, 0, ready_frames, tmp_data.get(), &frames_read);
-	if (stat)
-		format_message("Мезонин МН8И: Ошибка запроса готовых данных 0x%X (%s)", stat);
-	sample_count = frames_read;
-	if (sample_count < ready_frames)
-		throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.", 1);
-
-	return tmp_data;
+	if (ready_frames != 0)
+	{
+		boost::shared_array<ViReal64> tmp_data = boost::shared_array<ViReal64>(new ViReal64[ready_frames*frame_width]);
+		ViUInt32 frames_read;
+		stat = unmn8i_read_packet(handler, 0, ready_frames, tmp_data.get(), &frames_read);
+		if (stat)
+			format_message("Мезонин МН8И: Ошибка запроса готовых данных 0x%X (%s)", stat);
+		sample_count = frames_read;
+		if (sample_count < ready_frames)
+			throw MN8_Err("Мезонин МН8И: Реальное число кадров в пакете не совпадает с требуемым.", 1);
+		return tmp_data;
+	}
+	return 0;
 }
 
 bool MN8ModuleDevice::check_data(QList<int>& plus_chan, QList<int>& minus_chan)
