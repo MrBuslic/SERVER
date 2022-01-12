@@ -293,6 +293,12 @@ public slots:
 	int RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS);
 	int RCVS_STOP_PRIYOM_CVS();
 	int RCVS_OPROS(int& REZ);
+	int VKLYUCHIT_NI_RTRCVS();
+	int VYKLYUCHIT_NI_RTRCVS();
+	int ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3, QString FZU4);
+	int VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QString UPK_OSN, QString UPK_REZ);
+	int ISTOCHNIK_RTRCVS(QString REAL_IMIT, QString RPR_RFS_IMIT);
+	int DOSTAVKA_RTRCVS(QString DOSTAVKA);
 
 	/////////////////////////////////////////////////////////
 public slots:
