@@ -139,8 +139,8 @@ void _VI_FUNCH myOLSCallback_m(ViSession  vi,
 			OLSModuleDevice::last_m_time = QDateTime::currentDateTime();
 			OLSModuleDevice::m_sent = true;
 		}
-		else
-			SSignalClass::Instance().toProtocol(QString("Время между сигналами меньше 3 секунд. Игнорирование сигнала."));
+		//else
+			//SSignalClass::Instance().toProtocol(QString("Время между сигналами меньше 3 секунд. Игнорирование сигнала."));
 	}
 }
 

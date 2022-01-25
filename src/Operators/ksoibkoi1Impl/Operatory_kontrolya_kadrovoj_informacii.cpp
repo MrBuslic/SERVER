@@ -257,7 +257,7 @@ int MApplication::ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3,
 	{
 		wrd = data[9];
 
-		wrd |= (1 << 4);
+		wrd |= (1 << 0);
 
 		data[9] = wrd;
 	}
@@ -265,7 +265,7 @@ int MApplication::ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3,
 	{
 		wrd = data[9];
 
-		wrd &= ~(1 << 4);
+		wrd &= ~(1 << 0);
 
 		data[9] = wrd;
 	}
@@ -274,7 +274,7 @@ int MApplication::ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3,
 	{
 		wrd = data[9];
 
-		wrd |= (1 << 5);
+		wrd |= (1 << 1);
 
 		data[9] = wrd;
 	}
@@ -282,7 +282,7 @@ int MApplication::ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3,
 	{
 		wrd = data[9];
 
-		wrd &= ~(1 << 5);
+		wrd &= ~(1 << 1);
 
 		data[9] = wrd;
 	}
@@ -291,7 +291,7 @@ int MApplication::ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3,
 	{
 		wrd = data[9];
 
-		wrd |= (1 << 6);
+		wrd |= (1 << 2);
 
 		data[9] = wrd;
 	}
@@ -299,7 +299,7 @@ int MApplication::ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3,
 	{
 		wrd = data[9];
 
-		wrd &= ~(1 << 6);
+		wrd &= ~(1 << 2);
 
 		data[9] = wrd;
 	}
@@ -308,7 +308,7 @@ int MApplication::ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3,
 	{
 		wrd = data[9];
 
-		wrd |= (1 << 7);
+		wrd |= (1 << 3);
 
 		data[9] = wrd;
 	}
@@ -316,7 +316,7 @@ int MApplication::ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3,
 	{
 		wrd = data[9];
 
-		wrd &= ~(1 << 7);
+		wrd &= ~(1 << 3);
 
 		data[9] = wrd;
 	}
@@ -388,7 +388,7 @@ int MApplication::VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QStri
 	{
 		wrd = data[9];
 
-		wrd |= (1 << 0);
+		wrd |= (1 << 4);
 
 		data[9] = wrd;
 
@@ -402,7 +402,7 @@ int MApplication::VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QStri
 	{
 		wrd = data[9];
 
-		wrd &= ~(1 << 0);
+		wrd &= ~(1 << 4);
 
 		data[9] = wrd;
 
@@ -417,7 +417,7 @@ int MApplication::VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QStri
 	{
 		wrd = data[9];
 
-		wrd |= (1 << 1);
+		wrd |= (1 << 5);
 
 		data[9] = wrd;
 
@@ -431,7 +431,7 @@ int MApplication::VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QStri
 	{
 		wrd = data[9];
 
-		wrd &= ~(1 << 1);
+		wrd &= ~(1 << 5);
 
 		data[9] = wrd;
 
@@ -446,7 +446,7 @@ int MApplication::VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QStri
 	{
 		wrd = data[9];
 
-		wrd |= (1 << 2);
+		wrd |= (1 << 6);
 
 		data[9] = wrd;
 
@@ -460,7 +460,7 @@ int MApplication::VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QStri
 	{
 		wrd = data[9];
 
-		wrd &= ~(1 << 2);
+		wrd &= ~(1 << 6);
 
 		data[9] = wrd;
 
@@ -475,7 +475,7 @@ int MApplication::VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QStri
 	{
 		wrd = data[9];
 
-		wrd |= (1 << 3);
+		wrd |= (1 << 7);
 
 		data[9] = wrd;
 
@@ -489,7 +489,7 @@ int MApplication::VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QStri
 	{
 		wrd = data[9];
 
-		wrd &= ~(1 << 3);
+		wrd &= ~(1 << 7);
 
 		data[9] = wrd;
 
