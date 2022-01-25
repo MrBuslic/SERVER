@@ -10,8 +10,12 @@ add_definitions(-D__WIN32__)
 file(TO_NATIVE_PATH "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_BUILD_TYPE}" COMMON_BIN_DIR)
 file(TO_NATIVE_PATH "${PROJECT_SOURCE_DIR}" COMMON_PR_DIR)
 
-SET(SERV_SOURCES main.cpp application.cpp MonitorThread.cpp STUFFModule.cpp)
-SET(SERV_HEADERS application.h MonitorThread.h STUFFModule.h)
+find_package(Qt5Core)
+find_package (Qt5SerialPort)
+find_package (Qt5Network)
+
+SET(SERV_SOURCES main.cpp application.cpp MonitorThread.cpp STUFFModule.cpp FrameKIAThread.cpp)
+SET(SERV_HEADERS application.h MonitorThread.h STUFFModule.h FrameKIAThread.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 
@@ -37,8 +41,8 @@ ADD_KPA_COMPONENTS(PUOP Operators ksoibkoi1Impl OmniBus omnibus_lib MKO BKOIOLS 
 #				${INTERFACES_DIR}/Operatory_priyoma_iz_USU_kadrovoj_informacii_impl.cpp
 #				${INTERFACES_DIR}/Operatory_upravleniya_MFSK_24E_impl.cpp)
 
-include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${INTERFACES_DIR})
-link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} $ENV{MONGO_HOME}/lib)
+include_directories(${KPA_COMPONENTS_INCLUDE} $ENV{MONGO_HOME}/include ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../lib/frame_converter ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${INTERFACES_DIR} ../../../lib/common_functions)
+link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib $ENV{MONGO_HOME}/lib)
 
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/bkoi1_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/bkoi1_socket_rpc.cpp
@@ -90,6 +94,8 @@ source_group(_Omnibus FILES ${OMNIBUS_FILES})
 
 add_executable(bkoisrv1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} ${UKP_HEADERS} ${UKP_SOURCES}  bkoi1.rc)
 target_link_libraries (bkoisrv1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
+											${Qt5Core_LIBRARIES}
+											common_functions
 											unfoi_32.lib
 											 unols_32.lib unmbase_32.lib
 											 unmfsk24_32.lib

@@ -67,7 +67,6 @@ enum ERROR_CODES
 #include "USUWRITEModule.h"
 #include "BKOIReceiver.h"
 #include "PSThread.h"
-#include "FrameKIAThread.h"
 
 void QVariantListToQVariantHash(const QVariantList& m_list, QVariantHash* m_map);
 /*void QVariantListToQVariantMap(const QVariantList& m_list,  QMap<int, QVariantList>* m_map);
@@ -290,16 +289,6 @@ public slots:
 	int POBIT_SRAVN_KADR_USU(QString IMYA_KADRA, QString ETALON_SHPK, QString ETALON_UPK, int N);
 	int POBIT_SRAVN_FAJLY_USU(QString IMYA_FAJLA1, QString IMYA_FAJLA2, int NOMER, int CHBN);
 
-	int RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS);
-	int RCVS_STOP_PRIYOM_CVS();
-	int RCVS_OPROS(int& REZ);
-	int VKLYUCHIT_NI_RTRCVS();
-	int VYKLYUCHIT_NI_RTRCVS();
-	int ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3, QString FZU4);
-	int VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QString UPK_OSN, QString UPK_REZ);
-	int ISTOCHNIK_RTRCVS(QString REAL_IMIT, QString RPR_RFS_IMIT);
-	int DOSTAVKA_RTRCVS(QString DOSTAVKA);
-
 	/////////////////////////////////////////////////////////
 public slots:
 	void setDefaultPath(const QString& path);
@@ -362,8 +351,6 @@ private:
 		const QString& out_path);
 	///////////////////////////// КОНЕЦ ДЛЯ АНАЛИЗА
 private:
-
-	FrameKIAThread kia_fr_thread;
 
 	BKOIReceiver bkoi_receiver;
 	///переменная для хранения общего результата тестирования

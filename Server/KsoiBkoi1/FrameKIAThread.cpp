@@ -61,6 +61,11 @@ void FrameKIAThread::run()
 	bool shpk_frame_is_on = false;
 	bool upk_frame_is_on = false;
 	bool fkpch_frame_is_on = false;
+
+	int shpk_sync = 0;
+	int upk_sync = 0;
+	int fkpch_sync = 0;
+
 	kia_socket->setReadBufferSize(327680);
 	qDebug() << kia_socket->readBufferSize();
 	int shpk_cnt = 0, upk_cnt = 0, fkpch_cnt = 0;
@@ -91,7 +96,7 @@ void FrameKIAThread::run()
 	}
 
 
-	{
+	/*{
 		BKOIInfDescriptor& bkoi_desc = pfi.getBKOIDesc();
 		const PictStruct* pict_data{ bkoi_desc.getPictParams("SPK") };
 		if (pict_data == nullptr)
@@ -112,7 +117,7 @@ void FrameKIAThread::run()
 			SSignalClass::Instance().toProtocol("Ошибка открытия файла q10. Приём кадров с РЦВС завершён");
 			return;
 		}
-	}
+	}*/
 
 	while (((shpk_cnt < frame_count) || (upk_cnt < frame_count)) && ((shpk_cnt < frame_count) || (fkpch_cnt < frame_count)))
 	{
@@ -166,7 +171,9 @@ void FrameKIAThread::run()
 				//qDebug() << tmp_kia_word.type_chan << tmp_kia_word.prznk_fkpch;
 				if (tmp_kia_word.type_chan == 0)
 				{
-					if ((tmp_kia_word.prznk_nach_kadr == 1))
+					if ((tmp_kia_word.prznk_nach_kadr == 1) && (shpk_sync == 1))
+						shpk_sync++;
+					if ((tmp_kia_word.prznk_nach_kadr == 1) && (shpk_cnt < frame_count) && (shpk_sync == 3))
 					{
 						//qDebug() << QString("SHPK begin %1").arg(tmp_word, 4, 16, QChar('0'));
 						shpk_schet = 0;
@@ -184,6 +191,8 @@ void FrameKIAThread::run()
 					}
 					else if ((tmp_kia_word.prznk_konc_kadr == 1))
 					{
+						if (shpk_sync == 0 || shpk_sync == 2)
+							shpk_sync++;
 						if (shpk_frame_is_on == true)
 						{
 							*shpk_stream << (quint16)(tmp_word & 0x03FF);
@@ -226,7 +235,9 @@ void FrameKIAThread::run()
 
 				if (tmp_kia_word.type_chan == 1 && tmp_kia_word.prznk_fkpch == 0)
 				{
-					if ((tmp_kia_word.prznk_nach_kadr == 1))
+					if ((tmp_kia_word.prznk_nach_kadr == 1) && (upk_sync == 1))
+						upk_sync++;
+					if ((tmp_kia_word.prznk_nach_kadr == 1) && (upk_cnt < frame_count) && (upk_sync == 3))
 					{
 						//qDebug() << QString("UPK begin %1").arg(tmp_word, 4, 16, QChar('0'));
 						if (upk_frame_is_on == false)
@@ -241,6 +252,8 @@ void FrameKIAThread::run()
 					}
 					else if ((tmp_kia_word.prznk_konc_kadr == 1))
 					{
+						if (upk_sync == 0 || upk_sync == 2)
+							upk_sync++;
 						if (upk_frame_is_on == true)
 						{
 							*upk_stream << (quint16)(tmp_word & 0x03FF);
@@ -284,7 +297,9 @@ void FrameKIAThread::run()
 				}
 				if (tmp_kia_word.type_chan == 1 && tmp_kia_word.prznk_fkpch == 1)
 				{
-					if ((tmp_kia_word.prznk_nach_kadr == 1))
+					if ((tmp_kia_word.prznk_nach_kadr == 1) && (fkpch_sync == 1))
+						fkpch_sync++;
+					if ((tmp_kia_word.prznk_nach_kadr == 1) && (fkpch_cnt < frame_count) && (fkpch_sync == 3))
 					{
 						//qDebug() << QString("UPK begin %1").arg(tmp_word, 4, 16, QChar('0'));
 						if (fkpch_frame_is_on == false)
@@ -299,6 +314,8 @@ void FrameKIAThread::run()
 					}
 					else if ((tmp_kia_word.prznk_konc_kadr == 1))
 					{
+						if (fkpch_sync == 0 || fkpch_sync == 2)
+							fkpch_sync++;
 						if (fkpch_frame_is_on == true)
 						{
 							*fkpch_stream << (quint16)(tmp_word & 0x03FF);

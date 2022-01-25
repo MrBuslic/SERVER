@@ -21,6 +21,7 @@
 #include "BKOIReceiver.h"
 #include "Counters.hpp"
 #include "cyclogram_vch.h"
+#include "FrameKIAThread.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
@@ -395,6 +396,16 @@ public slots:
 	int ZAPUSK_PRIYOM_BKOI(QString REZHIM, int KADROV);
 	int VYGRUZKA_PRIYOM_BKOI(QString IMYA);
 
+	int RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS);
+	int RCVS_STOP_PRIYOM_CVS();
+	int RCVS_OPROS(int& REZ);
+	int VKLYUCHIT_NI_RTRCVS();
+	int VYKLYUCHIT_NI_RTRCVS();
+	int ISPOLZOVAT_BI_RTRCVS(QString FZU1, QString FZU2, QString FZU3, QString FZU4);
+	int VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QString UPK_OSN, QString UPK_REZ);
+	int ISTOCHNIK_RTRCVS(QString REAL_IMIT, QString RPR_RFS_IMIT);
+	int DOSTAVKA_RTRCVS(QString DOSTAVKA);
+
 private:
 //#include "Operatory_analiza_prinyatoj_iz_USU_kadrovoj_informacii_impl.hpp"
 //#include "Operatory_priyoma_iz_USU_kadrovoj_informacii_impl.hpp"
@@ -462,6 +473,9 @@ signals:
 	void emitRemoteCall(QString name, QVariantList& args, int& res);
 	void keepAlive();
 private:
+
+	FrameKIAThread kia_fr_thread;
+
 	///переменная для хранения общего результата тестирования
 	bool all_tested;
 
