@@ -21,7 +21,7 @@
 #include "BKOIReceiver.h"
 #include "Counters.hpp"
 #include "cyclogram_vch.h"
-#include "FrameKIAThread.h"
+#include "RCVSThread.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
@@ -474,7 +474,7 @@ signals:
 	void keepAlive();
 private:
 
-	FrameKIAThread kia_fr_thread;
+	RCVSThread rcvs_fr_thread;
 
 	///переменная для хранения общего результата тестирования
 	bool all_tested;

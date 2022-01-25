@@ -10,7 +10,7 @@
 *	\class поток чтения кадров
 *
 */
-class FrameKIAThread : public QThread
+class RCVSThread : public QThread
 {
 	Q_OBJECT
 public:
@@ -18,7 +18,7 @@ public:
 	*	\brief конструктор
 	*
 	*/
-	FrameKIAThread(QObject* parent = 0)
+	RCVSThread(QObject* parent = 0)
 	
 	{
 	
@@ -28,7 +28,7 @@ public:
 	*	\brief запуск
 	*
 	*/
-	QTcpSocket *kia_socket;
+	QTcpSocket *rcvs_socket;
 	QByteArray SHPK_list;
 	QByteArray UPK_list;
 	QByteArray FKPCH_list;

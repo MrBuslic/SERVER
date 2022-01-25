@@ -14,8 +14,8 @@ find_package(Qt5Core)
 find_package (Qt5SerialPort)
 find_package (Qt5Network)
 
-SET(SERV_SOURCES main.cpp application.cpp MonitorThread.cpp STUFFModule.cpp FrameKIAThread.cpp)
-SET(SERV_HEADERS application.h MonitorThread.h STUFFModule.h FrameKIAThread.h)
+SET(SERV_SOURCES main.cpp application.cpp MonitorThread.cpp STUFFModule.cpp RCVSThread.cpp)
+SET(SERV_HEADERS application.h MonitorThread.h STUFFModule.h RCVSThread.h)
 
 link_directories($ENV{VISA_HOME}/LIB/MSC $ENV{OMNIBUS_HOME}/lib ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}/lib)
 

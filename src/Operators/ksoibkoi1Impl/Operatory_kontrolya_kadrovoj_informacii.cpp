@@ -14,11 +14,11 @@
 
 int MApplication::RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS)
 {
-	kia_fr_thread.read_write_frames(PUT, CHIS_CVS);
-	if (!kia_fr_thread.isRunning())
+	rcvs_fr_thread.read_write_frames(PUT, CHIS_CVS);
+	if (!rcvs_fr_thread.isRunning())
 	{
 		toProtocol("Начало приёма кадров с РЦВС");
-		kia_fr_thread.start();
+		rcvs_fr_thread.start();
 	}
 	else
 	{
@@ -31,11 +31,11 @@ int MApplication::RCVS_NACHAT_PRIYOM_CVS(QString PUT, int CHIS_CVS)
 
 int	 MApplication::RCVS_STOP_PRIYOM_CVS()
 {
-	if (kia_fr_thread.isRunning())
+	if (rcvs_fr_thread.isRunning())
 	{
-		kia_fr_thread.set_if_thred_was_stoped(true);
-		kia_fr_thread.quit();
-		kia_fr_thread.wait();
+		rcvs_fr_thread.set_if_thred_was_stoped(true);
+		rcvs_fr_thread.quit();
+		rcvs_fr_thread.wait();
 		toProtocol("Приём кадров с РЦВС был остановлен");
 	}
 	else
@@ -46,13 +46,13 @@ int	 MApplication::RCVS_STOP_PRIYOM_CVS()
 int	 MApplication::RCVS_OPROS(int& REZ)
 {
 
-	if (kia_fr_thread.is_thr_connected())
+	if (rcvs_fr_thread.is_thr_connected())
 	{
-		if (kia_fr_thread.isRunning())
+		if (rcvs_fr_thread.isRunning())
 		{
 			REZ = 1;
 		}
-		else if (!kia_fr_thread.isRunning())
+		else if (!rcvs_fr_thread.isRunning())
 		{
 			REZ = 0;
 		}
