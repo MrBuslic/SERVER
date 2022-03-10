@@ -4025,33 +4025,3 @@ int	 MApplication::RCVS_OPROS(int& REZ)
 	toProtocol(QString("РЦВС находится в состоянии %1").arg(REZ));
 	return SUCCESS;
 }
-
-int MApplication::VKLYUCHIT_NI_RTRCVS()
-{
-	return SUCCESS;
-}
-
-int MApplication::VYKLYUCHIT_NI_RTRCVS()
-{
-	return SUCCESS;
-}
-
-int MApplication::ISPOLZOVAT_NI_RTRCVS(QString FZU1, QString FZU2, QString FZU3, QString FZU4)
-{
-	return SUCCESS;
-}
-
-int MApplication::VKLYUCHIT_REG_RTRCVS(QString SHPK_OSN, QString SHPK_REZ, QString UPK_OSN, QString UPK_REZ)
-{
-	return SUCCESS;
-}
-
-int MApplication::ISTOCHNIK_RTRCVS(QString REAL_IMIT, QString RPR_RFS_IMIT)
-{
-	return SUCCESS;
-}
-
-int MApplication::DOSTAVKA_RTRCVS(QString DOSTAVKA)
-{
-	return SUCCESS;
-}
