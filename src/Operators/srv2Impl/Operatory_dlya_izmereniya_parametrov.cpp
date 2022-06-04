@@ -996,7 +996,7 @@ int MApplication::KONTROL_CHASTOTY(int N, int T, int DOP1, int DOP2, double& IMY
 {
 	if ((N<10) || (N>100) || 
 		(!(QList<int>() << 1 << 10 << 100).contains(T)) ||
-		(DOP1<2) || (DOP1>4) ||
+		(DOP1<2) || (DOP1>9) ||
 		(DOP2<1) || (DOP2>10))
 			LOG_AND_RETURN("Ошибка в значениях аргументов", ARGUMENT_ERROR);
 

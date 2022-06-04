@@ -128,6 +128,7 @@ bool ADSModuleDevice::get_data_changed()
 	ErrorLog::Instance().writeln("////////////////////////////////////");
 	bool data_changed = false;
 	int mm = 0;
+	int temp = 0;
 	for (ADS_VECT::Iterator itr=(ads_vect.begin()+1); itr!=ads_vect.end();itr++)
 	{
 		++mm;
@@ -138,8 +139,16 @@ bool ADSModuleDevice::get_data_changed()
 			for (int j=0; j<8; j++)//размер DWORD / 2
 				if ( equal((*itr)[i], j) && !equal((*itr)[i], init_frame[i], j) )
 				{
-					data_changed = true;
-					ads_data[i] |= (1 << j);
+					temp = i * 8 + j + 1;
+					if ((temp != 111) && (temp != 112) && (temp != 127) && (temp != 128))
+					{
+						data_changed = true;
+						ads_data[i] |= (1 << j);					
+					}
+
+					/*data_changed = true;
+					ads_data[i] |= (1 << j);*/
+					
 				}
 		}
 	}
