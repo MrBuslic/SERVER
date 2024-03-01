@@ -2,6 +2,9 @@
 #define KPRD_DEV
 
 #include "OLSModule.h"
+#include "Tcp_TRX\Tcp_TRX.h"
+#include "Settings.h"
+#include "Tcp_TRX\cmn.h"
 typedef QList<int> CHAN_LIST;
 
 enum KPI_SYNC_CODE
@@ -118,6 +121,7 @@ public:
 class KPRDModuleDevice : public HWDevice
 {
 public:
+	Tcp_TRX* TRX;
 	/**
 	*	\brief Конструктор класса KPRDModuleDevice
 	*	\param _addr - адрес устройства. в данном случае заглушка
@@ -222,7 +226,7 @@ public:
 	*	\brief Выдача закодированного сообщения. Используется всеми функциями, передающими посылки через КПРД
 	*	\param msg - сообщение
 	*/
-	void vch_message(unsigned char* msg);
+	bool vch_message(unsigned char* msg); //была void
 
 	/**
 	*	\brief Выдача сообщения непрерывно в течение времени timeout.

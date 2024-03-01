@@ -91,11 +91,38 @@ int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
 	std::copy(tmp_p2, tmp_p2+4, tmp.get()+4);
 	std::copy(tmp_p3, tmp_p3+4, tmp.get()+8);
 	std::copy(tmp_p4, tmp_p4+4, tmp.get()+12);
+
+	//так было до трансивера TRX:
+/*
 	(*getModuleReference<KPRDModule>())->vch_message(tmp.get());
+	sync_frames.startReceiveFrame(); 
+	emit kpiSend(); 
+	return SUCCESS;
+
+*/
+
+	//вариант 1
+	if ((*getModuleReference<KPRDModule>())->vch_message(tmp.get()) == true)
+	{
+		sync_frames.startReceiveFrame();
+		emit kpiSend();
+		return SUCCESS;
+	}
+	else
+	{
+		return OTHER_ERROR;
+	}
 	
+	//вариант 2
+/*
 	sync_frames.startReceiveFrame();
 	emit kpiSend();
-	return SUCCESS;
+	if ((*getModuleReference<KPRDModule>())->vch_message(tmp.get()) == true)
+		return SUCCESS;
+	else
+		return OTHER_ERROR;
+*/
+
 }
 
 int MApplication::VYDAT_KPI_NEPRER(int S1, int Tv)

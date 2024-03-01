@@ -324,6 +324,11 @@ MApplication::MApplication(QObject *parent)
 		BUP_E_19 = 0;
 		BUP_E_20 = 0;
 
+		////////////////////////////////TRX//////////////////////////////////
+		SettingsManager m_config("Cometa", "СПО МКПА МЦА");
+		QString ip_str = m_config.GetString("comapp1_server_ip", "");
+		TCP_Serv().Set_Network_param(ip_str, 55139);		
+
 	}
 	catch (std::exception& err)
 	{

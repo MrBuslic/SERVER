@@ -21,7 +21,8 @@
 #include "Counters.hpp"
 #include "../../MBK07/mbk07_rpc.h"
 #include "../../Server/UKP/ukp_rpc.h"
-
+#include "Tcp_TRX/Tcp_TRX.h"
+#include "Tcp_TRX/cmn.h"
 
 //#if (_MSC_VER == 1600) // Studio 2010
 //	#ifdef _DEBUG
@@ -351,6 +352,9 @@ public:
 	void saveSpoType(int vm_idx, CBK_SPO_TYPE_t spo_type); // vm_idx [0,3]
 	CBK_SPO_TYPE_t getSpoType(int vm_idx); // vm_idx [0,3]
 
+	//*********************TRX*********************//
+	QMap<int, int> LIT_KADR;
+
 private:
 	QMutex mko_buf_mutex;
 	enum IMIT_IMF_TYPE	{II_CBK = 0, II_SCHBK = 1, II_KVIT = 2};
@@ -589,6 +593,7 @@ public slots:
 	int SBROS_KOD_DEKOD_RM_MBK07();
 	int USTANOVIT_MOSHHNOST_KPRD(int MOSHH);
 	int USTANOVIT_USTROJSTVO_KPI(QString USTR);
+	int USTANOVIT_USTROJSTVO_IK(QString USTR);
 	int PODKLYUCHIT_KPRD_VXOD(QString ANT);
 	int IMYA_DISKA_KPRD(QString IMYA_DISKA);
 	int SFORMIROVAT_LITERY_KPRD(int KOD_0, int SHAG, int SDVIG_0, int SDVIG_1);
@@ -1233,7 +1238,8 @@ private:
 	QVariantList ab_imitators_state;
 	int latest_bv;
 	QDateTime latest_UTC;
-	QString ustr_kpi;
+	QString ustr_kpi = "КПРД";
+	QString ustr_ik = "РМ_МБК07";
 	bool new_bu;
 	QVariantList frames_data_for_mode;
 	bool checkFrameData(int type);
