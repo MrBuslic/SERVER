@@ -40,6 +40,7 @@ public slots:
 	int SBROS_KOD_DEKOD_RM_MBK07();
 	int USTANOVIT_MOSHHNOST_KPRD(int MOSHH);
 	int USTANOVIT_USTROJSTVO_KPI(QString USTR);
+	int USTANOVIT_USTROJSTVO_IK(QString USTR);
 	int PODKLYUCHIT_KPRD_VXOD(QString ANT);
 	int IMYA_DISKA_KPRD(QString IMYA_DISKA);
 	int SFORMIROVAT_LITERY_KPRD(int KOD_0, int SHAG, int SDVIG_0, int SDVIG_1);
@@ -65,6 +66,7 @@ public slots:
 	int SNYAT_ISKAZHENIYA_MKO();
 	int USTANOVIT_VREMYA_OTVETA(int A, int MKO, int T);
 	int ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1);
+	int ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA, int ZAD);
 	int CHTENIE_AB_NEP(int A, int P_A, int CHSD);
 	int VYDAT_OU_NEP(QString IMYA, int A);
 	int VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1);

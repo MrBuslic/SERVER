@@ -115,12 +115,6 @@ public:
 	QVariant RCVS_NACHAT_PRIYOM_CVS(QVariantList& _values);
 	QVariant RCVS_STOP_PRIYOM_CVS(QVariantList& _values);
 	QVariant RCVS_OPROS(QVariantList& _values);
-	QVariant VKLYUCHIT_NI_RTRCVS(QVariantList& _values);
-	QVariant VYKLYUCHIT_NI_RTRCVS(QVariantList& _values);
-	QVariant ISPOLZOVAT_NI_RTRCVS(QVariantList& _values);
-	QVariant VKLYUCHIT_REG_RTRCVS(QVariantList& _values);
-	QVariant ISTOCHNIK_RTRCVS(QVariantList& _values);
-	QVariant DOSTAVKA_RTRCVS(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_MKO(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_MKO_SD(QVariantList& _values);
 	QVariant CHTENIE_MASSIVA_VCH_SD(QVariantList& _values);

@@ -625,6 +625,7 @@ public slots:
 	int SNYAT_ISKAZHENIYA_MKO();
 	int USTANOVIT_VREMYA_OTVETA(int A, int MKO, int T);
 	int ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1);
+	int ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA, int ZAD);
 	int CHTENIE_AB_NEP(int A, int P_A, int CHSD);
 	int VYDAT_OU_NEP(QString IMYA, int A);
 	int VYDAT_NEP_SP(QString IMYA, QVariantList SD1_ZNACHENIE1);

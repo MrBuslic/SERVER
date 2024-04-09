@@ -142,6 +142,7 @@ public:
 	QVariant SBROS_KOD_DEKOD_RM_MBK07(QVariantList& _values);
 	QVariant USTANOVIT_MOSHHNOST_KPRD(QVariantList& _values);
 	QVariant USTANOVIT_USTROJSTVO_KPI(QVariantList& _values);
+	QVariant USTANOVIT_USTROJSTVO_IK(QVariantList& _values);
 	QVariant PODKLYUCHIT_KPRD_VXOD(QVariantList& _values);
 	QVariant IMYA_DISKA_KPRD(QVariantList& _values);
 	QVariant SFORMIROVAT_LITERY_KPRD(QVariantList& _values);
@@ -167,6 +168,7 @@ public:
 	QVariant SNYAT_ISKAZHENIYA_MKO(QVariantList& _values);
 	QVariant USTANOVIT_VREMYA_OTVETA(QVariantList& _values);
 	QVariant ZAPIS_AB_NEP(QVariantList& _values);
+	QVariant ZAPIS_AB_NEP_FAJL(QVariantList& _values);
 	QVariant CHTENIE_AB_NEP(QVariantList& _values);
 	QVariant VYDAT_OU_NEP(QVariantList& _values);
 	QVariant VYDAT_NEP_SP(QVariantList& _values);

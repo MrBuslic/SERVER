@@ -107,6 +107,10 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/comapp1_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/../../Server/UKP/ukp_rpc.cpp
 )
 
+SET(TRX_SOURCES 		Tcp_TRX/Tcp_TRX.h Tcp_TRX/Tcp_TRX.cpp Tcp_TRX/cmn.h Tcp_TRX/cmn.cpp
+                   
+)
+
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${SERV_HEADERS})
 
 SET(OPERATORS)
@@ -141,7 +145,7 @@ source_group(MOC FILES ${MOC_SOURCES})
 
 add_definitions(-DSEQREAD_COMM)
 
-add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comapp1.rc)
+add_executable(comapp1 WIN32 ${SOURCES} ${HEADERS} ${RPC_SOURCES} ${GEN_INTERFACES} ${KPA_COMPONENTS_SOURCES} ${SERV_SOURCES} ${SERV_HEADERS} comapp1.rc ${TRX_SOURCES})
 target_link_libraries (comapp1 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 											 unmosc5_32.lib unfoi_32.lib
 											 unols_32.lib unmbase_32.lib unmds32_32.lib unmvi102_32.lib unmn8i_32.lib unmt8k4l_32.lib
