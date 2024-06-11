@@ -105,11 +105,11 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	ip_str = server_settings_.getSetting("pk_sep_server_ip", "").toString();
 	slot_port = server_settings_.getSetting("pk_sep_server_slot_port", 20025).toInt();
 	signal_port = server_settings_.getSetting("pk_sep_server_signal_port", 20026).toInt();
-	Socket_RPC_SLOT_Thread* rpc_slot_srv = new Socket_RPC_SLOT_Thread;
+	pk_sep_Socket_RPC_SLOT_Server_Thread* rpc_slot_srv = new pk_sep_Socket_RPC_SLOT_Server_Thread;
 	rpc_slot_srv->set_app(this);
 	rpc_slot_srv->set_params(ip_str, slot_port);
 	rpc_slot_srv->start();
-	Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new Socket_RPC_SIGNAL_Thread;
+	pk_sep_Socket_RPC_SIGNAL_Thread* rpc_signal_srv = new pk_sep_Socket_RPC_SIGNAL_Thread;
 	rpc_signal_srv->set_app(this);
 	rpc_signal_srv->set_params(ip_str, signal_port);
 	rpc_signal_srv->start();
@@ -191,16 +191,19 @@ bool MApplication::ask_user(QString message)
 float MApplication::get_SEP_P()
 {
 	//return pksep_.get_sep_p();
+	return 0;
 }
 
 float MApplication::get_SEP_U()
 {
 	//return pksep_.get_sep_u();
+	return 0;
 }
 
 float MApplication::get_SEP_I()
 {
 	//return pksep_.get_sep_i();
+	return 0;
 }
 
 int MApplication::checkKsusRackConnection(const KsusRack &rack)

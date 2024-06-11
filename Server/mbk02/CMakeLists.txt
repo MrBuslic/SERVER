@@ -21,7 +21,7 @@ link_directories($ENV{VISA_HOME}/LIB/MSC ${Boost_LIBRARY_DIRS} ${SPO_BUILD_PATH}
 include (../../recurse_source_find.txt)
 include(../ComponentModify.txt)
 
-ADD_KPA_COMPONENTS(PUOP Operators MBK02Impl MFSK24 SCHWARZ FOI MBK02 KP50 KPRD MBASE MN8 CRC Generated_tables KPI kpi_lib Settings ResMgr Tools)
+ADD_KPA_COMPONENTS(PUOP Operators MBK02Impl MFSK24 SCHWARZ FOI MBK02 KP50 KPRD OmniBus omnibus_lib MBASE MN8 CRC Generated_tables KPI kpi_lib Settings ResMgr Tools)
 
 
 
@@ -34,6 +34,10 @@ ADD_KPA_COMPONENTS(PUOP Operators MBK02Impl MFSK24 SCHWARZ FOI MBK02 KP50 KPRD M
 #SET(GEN_INTERFACES ${INTERFACES_DIR}/Operatory_upravleniya_RM_MBK04_impl.cpp)
 
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${INTERFACES_DIR})
+#include_directories(${PROJECT_SOURCE_DIR}/../../src/Devices/PUOP/OmniBus)
+include_directories(${PROJECT_SOURCE_DIR}/../../src/Devices/PUOP/OmniBus/omnibus_lib)
+include_directories(${PROJECT_SOURCE_DIR}/../../src/Devices/BKUPI/MKO)
+include_directories(${PROJECT_SOURCE_DIR}/../../src/Devices/BKUPI/MKO/PUPS733)
 link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
 
 #qt5_wrap_cpp (MOC_SOURCES  ${KPA_COMPONENTS_SOURCES} ${MBK02_SERV_HEADERS})
@@ -82,6 +86,7 @@ target_link_libraries (mbk02 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 											 #LKALib.lib
 											 #common.lib crash_generation_client.lib exception_handler.lib)
 
+add_dependencies(${PROJECT_NAME} qtservice)
 
 set_target_properties(mbk02 PROPERTIES COMPILE_FLAGS "/MP /EHa /Zc:wchar_t /wd4503 /wd4251" )
 

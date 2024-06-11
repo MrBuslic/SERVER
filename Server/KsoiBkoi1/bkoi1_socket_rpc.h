@@ -142,6 +142,15 @@ public:
 	QVariant REZHIM_PRIYOM_BKOI(QVariantList& _values);
 	QVariant ZAPUSK_PRIYOM_BKOI(QVariantList& _values);
 	QVariant VYGRUZKA_PRIYOM_BKOI(QVariantList& _values);
+	QVariant RCVS_NACHAT_PRIYOM_CVS(QVariantList& _values);
+	QVariant RCVS_STOP_PRIYOM_CVS(QVariantList& _values);
+	QVariant RCVS_OPROS(QVariantList& _values);
+	QVariant VKLYUCHIT_NI_RTRCVS(QVariantList& _values);
+	QVariant VYKLYUCHIT_NI_RTRCVS(QVariantList& _values);
+	QVariant ISPOLZOVAT_BI_RTRCVS(QVariantList& _values);
+	QVariant VKLYUCHIT_REG_RTRCVS(QVariantList& _values);
+	QVariant ISTOCHNIK_RTRCVS(QVariantList& _values);
+	QVariant DOSTAVKA_RTRCVS(QVariantList& _values);
 	QVariant getStatus(QVariantList& _values);
 	QVariant connect_to_monitor(QVariantList& _values);
 	QVariant Modules(QVariantList& _values);

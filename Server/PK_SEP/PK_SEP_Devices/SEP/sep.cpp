@@ -129,7 +129,8 @@ void Sep::ping()
 {
 	QVariantList arg;
 	arg.append("stat");
-	sendCommand("stat", false, arg);
+//	sendCommand("stat", false, arg);
+	sendCommand("stat", arg, false);
 
 	if (new_state_.size())
 	{
