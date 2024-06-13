@@ -109,6 +109,7 @@ int comapp1_Socket_RPC_SLOT_Thread::obj_num = 0;
 		operators_map["SBROS_KOD_DEKOD_RM_MBK07()"] = &comapp1_Socket_RPC_SLOT_Object::SBROS_KOD_DEKOD_RM_MBK07;
 		operators_map["USTANOVIT_MOSHHNOST_KPRD(int)"] = &comapp1_Socket_RPC_SLOT_Object::USTANOVIT_MOSHHNOST_KPRD;
 		operators_map["USTANOVIT_USTROJSTVO_KPI(QString)"] = &comapp1_Socket_RPC_SLOT_Object::USTANOVIT_USTROJSTVO_KPI;
+		operators_map["USTANOVIT_USTROJSTVO_IK(QString)"] = &comapp1_Socket_RPC_SLOT_Object::USTANOVIT_USTROJSTVO_IK;
 		operators_map["PODKLYUCHIT_KPRD_VXOD(QString)"] = &comapp1_Socket_RPC_SLOT_Object::PODKLYUCHIT_KPRD_VXOD;
 		operators_map["IMYA_DISKA_KPRD(QString)"] = &comapp1_Socket_RPC_SLOT_Object::IMYA_DISKA_KPRD;
 		operators_map["SFORMIROVAT_LITERY_KPRD(int, int, int, int)"] = &comapp1_Socket_RPC_SLOT_Object::SFORMIROVAT_LITERY_KPRD;
@@ -134,6 +135,7 @@ int comapp1_Socket_RPC_SLOT_Thread::obj_num = 0;
 		operators_map["SNYAT_ISKAZHENIYA_MKO()"] = &comapp1_Socket_RPC_SLOT_Object::SNYAT_ISKAZHENIYA_MKO;
 		operators_map["USTANOVIT_VREMYA_OTVETA(int, int, int)"] = &comapp1_Socket_RPC_SLOT_Object::USTANOVIT_VREMYA_OTVETA;
 		operators_map["ZAPIS_AB_NEP(int, int, QVariantList)"] = &comapp1_Socket_RPC_SLOT_Object::ZAPIS_AB_NEP;
+		operators_map["ZAPIS_AB_NEP_FAJL(int, int, QString, int)"] = &comapp1_Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAJL;
 		operators_map["CHTENIE_AB_NEP(int, int, int)"] = &comapp1_Socket_RPC_SLOT_Object::CHTENIE_AB_NEP;
 		operators_map["VYDAT_OU_NEP(QString, int)"] = &comapp1_Socket_RPC_SLOT_Object::VYDAT_OU_NEP;
 		operators_map["VYDAT_NEP_SP(QString, QVariantList)"] = &comapp1_Socket_RPC_SLOT_Object::VYDAT_NEP_SP;
@@ -1839,6 +1841,27 @@ int comapp1_Socket_RPC_SLOT_Thread::obj_num = 0;
 			return 1;
 		}
 	}
+	QVariant comapp1_Socket_RPC_SLOT_Object::USTANOVIT_USTROJSTVO_IK(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			QString USTR = _values.at(0).value<QString>();
+			int res = app->USTANOVIT_USTROJSTVO_IK(USTR);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
 	QVariant comapp1_Socket_RPC_SLOT_Object::PODKLYUCHIT_KPRD_VXOD(QVariantList& _values)
 	{
 		try
@@ -2371,6 +2394,30 @@ int comapp1_Socket_RPC_SLOT_Thread::obj_num = 0;
 			int P_A = _values.at(1).value<int>();
 			QVariantList SD1 = _values.at(2).value<QVariantList>();
 			int res = app->ZAPIS_AB_NEP(A, P_A, SD1);
+			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
+			return res;
+		}
+		catch(const std::exception &err)
+		{
+			app->toProtocols_send(err.what());
+			return 1;
+		}
+		catch(...)
+		{
+			app->toProtocols_send("Неизвестное исключение");
+			return 1;
+		}
+	}
+	QVariant comapp1_Socket_RPC_SLOT_Object::ZAPIS_AB_NEP_FAJL(QVariantList& _values)
+	{
+		try
+		{
+			SRPCSignalClass::Instance().toLog(QString("%1 _values = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(_values)));
+			int A = _values.at(0).value<int>();
+			int P_A = _values.at(1).value<int>();
+			QString IMYA_FAILA = _values.at(2).value<QString>();
+			int ZAD = _values.at(3).value<int>();
+			int res = app->ZAPIS_AB_NEP_FAJL(A, P_A, IMYA_FAILA, ZAD);
 			SRPCSignalClass::Instance().toLog(QString("%1 return = %2").arg(objectName()).arg(RPCSignalClass::QVariantToString(res)));
 			return res;
 		}

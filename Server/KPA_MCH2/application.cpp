@@ -126,6 +126,9 @@ MApplication::MApplication(QObject *parent) : QObject(parent),
 	ikns_.moveToThread(&ksusrack_thread_);
 	ksusrack_thread_.setObjectName("ksusRackThread");
 	ksusrack_thread_.start();
+
+	TCP_Serv();
+	TCP_Serv().Set_Network_param(ip_str, 55138);
 }
 
 bool MApplication::connect_to_monitor()

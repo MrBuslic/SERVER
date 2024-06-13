@@ -14,6 +14,7 @@
 #include <QTimer>
 #include <QTime>
 #pragma warning (pop)
+#include "Tcp_Server.h"
 
 
 //#if (_MSC_VER == 1600) // Studio 2010
@@ -196,6 +197,7 @@ public slots:
 
 	void proceedPI8data(QByteArray data)
 	{
+		TCP_Serv().sendToClient(data);
 		emit newPI8datas(data);
 	}
 

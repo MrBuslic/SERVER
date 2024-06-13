@@ -10,6 +10,7 @@ int MApplication::VYDAT_KOMANDU_V_MBK07(QString BLOK, QString KOMANDA, QString R
 int MApplication::USTANOVIT_USTROJSTVO_KPI(QString USTR)
 {
 	ustr_kpi = USTR;
+/*04.06.22
 	SCHWARZModuleDevice* sch = (*getModuleReference<SCHWARZModule>());
 	KPRDModuleDevice* kprd_dev = (*getModuleReference<KPRDModule>());
 	if (USTR == "КПРД")
@@ -25,6 +26,7 @@ int MApplication::USTANOVIT_USTROJSTVO_KPI(QString USTR)
 		kprd_dev->set_kpi_device_kprd(false);
 		VYDAT_KPRD("ВЫКЛ");
 	}
+*/ //04.06.22
 	/*
 	sch->set_power(20);
 	sch->set_freq(2800000000);
@@ -34,6 +36,26 @@ int MApplication::USTANOVIT_USTROJSTVO_KPI(QString USTR)
 	sch->config_list(QList<double>() << 2.8 << 3.0 << 3.5 << 3.2 << 3.5);
 	sch->start_list();
 	*/
+
+	KPRDModuleDevice* kprd_dev = (*getModuleReference<KPRDModule>());
+	if (USTR == "КПРД")
+		kprd_dev->set_kpi_device_kprd(true);
+
+	if (USTR == "TRX6G") 
+		kprd_dev->set_kpi_device_kprd(false);
+
+	return SUCCESS;
+}
+
+int MApplication::USTANOVIT_USTROJSTVO_IK(QString USTR)
+{
+	if (USTR != "РМ_МБК07")
+	{
+		toProtocol(QString("Выбрано неизвестное устройство для приема кадра"));
+		return OTHER_ERROR;
+	}
+
+	ustr_ik = USTR;
 	return SUCCESS;
 }
 
@@ -44,6 +66,7 @@ int MApplication::USTANOVIT_RM_MBK07_VXOD(QString ANTENNA)
 	res = getModuleReference<KPRMModule>().toggle_ant(ANTENNA);
 	return ((res) ? SUCCESS : OTHER_ERROR);
 */
+
 	bool res;
 	res = mbk07_obj->set_channel(ANTENNA);
 	if (res)
@@ -71,6 +94,7 @@ int MApplication::USTANOVIT_RM_MBK07_VTF()
 	res = getModuleReference<KPRMModule>().toggle_rezh("ВТФ");
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
+	
 	bool res;
 	res = mbk07_obj->set_mode("ВТФ", false, false);
 	if (res)
@@ -92,6 +116,8 @@ int MApplication::USTANOVIT_RM_MBK07_PI8(int FM, int PSP)
 		res = getModuleReference<KPRMModule>().toggle_rezh(QString("ПИ8_%1_%2").arg(FM).arg(PSP));
 		return ((res) ? SUCCESS : OTHER_ERROR);
 */
+
+
 	bool res;
 	res = (mbk07_obj->set_mode("ПИ8", false, (FM==2)) & mbk07_obj->set_psp(PSP));
 	if (res)
@@ -100,8 +126,6 @@ int MApplication::USTANOVIT_RM_MBK07_PI8(int FM, int PSP)
 		changeStatusFunc("РМ МБК07/ПСП",QString::number(PSP));
 	}
 	return  res ? SUCCESS : LOGIC_ERROR;
-	
-
 }
 int MApplication::USTANOVIT_RM_MBK07_IM()
 {
@@ -110,8 +134,9 @@ int MApplication::USTANOVIT_RM_MBK07_IM()
 	res = getModuleReference<KPRMModule>().toggle_rezh("ИМ");
 	return ((res) ? SUCCESS : OTHER_ERROR);
 	*/
-	return mbk07_obj->set_mode(QString(), true, false) ? SUCCESS : LOGIC_ERROR;
 
+	
+	return mbk07_obj->set_mode(QString(), true, false) ? SUCCESS : LOGIC_ERROR;
 }
 /*
  * \brief Оператор установки литеры КПРМ
@@ -152,6 +177,7 @@ int MApplication::USTANOVIT_RM_MBK07_LIT(int NOMER, int REZHIM)
 	//const int STEP_LIT = 0x28;      ///////
 	//const int REZH_DEV = 0x6EE;     ///////   1 - 2.53     1 = 0 - 0.2 - 0.1
 	/////////////////////////////////
+
 	const double ZERO_LIT = 2.56;
 	const double STEP_LIT = 0.02;
 	double code_0 = ZERO_LIT - NOMER * STEP_LIT;// - REZHIM*REZH_DEV;
@@ -180,6 +206,7 @@ int MApplication::USTANOVIT_RM_MBK07_LIT(int NOMER, int REZHIM)
 	printf("Power Level: %s\n",charBuf);
 
 	*/
+
 	bool res;
 	res = mbk07_obj->set_lit(code_0);
 	if (res)
@@ -187,7 +214,6 @@ int MApplication::USTANOVIT_RM_MBK07_LIT(int NOMER, int REZHIM)
 		changeStatusFunc("РМ МБК07/Литера",QString::number(NOMER));
 	}
 	return  res ? SUCCESS : LOGIC_ERROR;
-
 }
 
 
@@ -316,7 +342,7 @@ int MApplication::USTANOVIT_KPRD_CHASTOTA(int NOMER_LITERY, QString RASSTROJKA)
 	if (schwarz_found)
 		getModuleReference<SCHWARZModule>().set_freq(code_0, code_1, code_p);
 
-	if (getModuleReference<KPRDModule>().set_kprd_freq(code_0, code_1, code_p))
+	if (getModuleReference<KPRDModule>().set_kprd_freq(code_0, code_1, code_p)==true)
 		return SUCCESS;
 
 	return OTHER_ERROR;

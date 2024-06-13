@@ -843,6 +843,18 @@ int RPC_comapp1_SLOT_Object::USTANOVIT_USTROJSTVO_KPI(QString USTR)
 	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished USTANOVIT_USTROJSTVO_KPI %1").arg(tmp_ret_params));
 	return res.toInt();
 }
+int RPC_comapp1_SLOT_Object::USTANOVIT_USTROJSTVO_IK(QString USTR)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(USTR);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call USTANOVIT_USTROJSTVO_IK %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("USTANOVIT_USTROJSTVO_IK(QString)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished USTANOVIT_USTROJSTVO_IK %1").arg(tmp_ret_params));
+	return res.toInt();
+}
 int RPC_comapp1_SLOT_Object::PODKLYUCHIT_KPRD_VXOD(QString ANT)
 {
 	if(!connected) return 1;
@@ -1165,6 +1177,21 @@ int RPC_comapp1_SLOT_Object::ZAPIS_AB_NEP(int A, int P_A, QVariantList SD1)
 	dynamic_call("ZAPIS_AB_NEP(int, int, QVariantList)", tmp_list);
 	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
 	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished ZAPIS_AB_NEP %1").arg(tmp_ret_params));
+	return res.toInt();
+}
+int RPC_comapp1_SLOT_Object::ZAPIS_AB_NEP_FAJL(int A, int P_A, QString IMYA_FAILA, int ZAD)
+{
+	if(!connected) return 1;
+	QVariantList tmp_list;
+	QString tmp_ret_params;
+	tmp_list << QVariant(A);
+	tmp_list << QVariant(P_A);
+	tmp_list << QVariant(IMYA_FAILA);
+	tmp_list << QVariant(ZAD);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call ZAPIS_AB_NEP_FAJL %1").arg(RPCSignalClass::QVariantToString(tmp_list)));
+	dynamic_call("ZAPIS_AB_NEP_FAJL(int, int, QString, int)", tmp_list);
+	tmp_ret_params += " return="+RPCSignalClass::QVariantToString(res);
+	SRPCSignalClass::Instance().toLog(QString("comapp1 dynamic_call finished ZAPIS_AB_NEP_FAJL %1").arg(tmp_ret_params));
 	return res.toInt();
 }
 int RPC_comapp1_SLOT_Object::CHTENIE_AB_NEP(int A, int P_A, int CHSD)
