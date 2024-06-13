@@ -2,9 +2,9 @@
 #define KPRD_DEV
 
 #include "OLSModule.h"
-#include "Tcp_TRX\Tcp_TRX.h"
+#include "Tcp_TRX.h"
 #include "Settings.h"
-#include "Tcp_TRX\cmn.h"
+#include "cmn.h"
 typedef QList<int> CHAN_LIST;
 
 enum KPI_SYNC_CODE

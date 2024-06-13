@@ -36,6 +36,7 @@ ADD_KPA_COMPONENTS(PUOP Operators MBK02Impl MFSK24 SCHWARZ FOI MBK02 KP50 KPRD O
 include_directories(${KPA_COMPONENTS_INCLUDE} ${PROJECT_BINARY_DIR}	${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src ${PROJECT_SOURCE_DIR}/../../../lib/socket_rpc/include ${INTERFACES_DIR})
 #include_directories(${PROJECT_SOURCE_DIR}/../../src/Devices/PUOP/OmniBus)
 include_directories(${PROJECT_SOURCE_DIR}/../../src/Devices/PUOP/OmniBus/omnibus_lib)
+include_directories(${PROJECT_SOURCE_DIR}/../Srv1/Tcp_TRX)
 include_directories(${PROJECT_SOURCE_DIR}/../../src/Devices/BKUPI/MKO)
 include_directories(${PROJECT_SOURCE_DIR}/../../src/Devices/BKUPI/MKO/PUPS733)
 link_directories($ENV{VISA_HOME}/LIB/MSC ${PROJECT_BINARY_DIR}/lib ${Boost_LIBRARY_DIRS} ${PROJECT_SOURCE_DIR}/../../../vendor/breakpad/src/client/windows/${CMAKE_BUILD_TYPE}/lib)
@@ -72,6 +73,11 @@ source_group(_Devices FILES ${DEVICES})
 source_group(_Omnibus FILES ${OMNIBUS_FILES})
 source_group(MOC FILES ${MOC_SOURCES})
 
+SET(TRX_SOURCES ${PROJECT_SOURCE_DIR}/../Srv1/Tcp_TRX/Tcp_TRX.h
+		${PROJECT_SOURCE_DIR}/../Srv1/Tcp_TRX/Tcp_TRX.cpp
+		${PROJECT_SOURCE_DIR}/../Srv1/Tcp_TRX/cmn.h
+		${PROJECT_SOURCE_DIR}/../Srv1/Tcp_TRX/cmn.cpp)
+
 SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/mbk02_socket_rpc.h
 					${PROJECT_SOURCE_DIR}/mbk02_socket_rpc.cpp
 					${PROJECT_SOURCE_DIR}/../../COMMonitor/monitor_rpc.h
@@ -79,7 +85,7 @@ SET(RPC_SOURCES 		${PROJECT_SOURCE_DIR}/mbk02_socket_rpc.h
 
 )
 
-add_executable(mbk02 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${MBK02_SERV_SOURCES} ${MBK02_SERV_HEADERS} ${GEN_INTERFACES})
+add_executable(mbk02 WIN32 ${RPC_SOURCES} ${KPA_COMPONENTS_SOURCES} ${MBK02_SERV_SOURCES} ${MBK02_SERV_HEADERS} ${GEN_INTERFACES} ${TRX_SOURCES})
 target_link_libraries (mbk02 ${QT_LIBRARIES} socket_rpc #${Boost_LIBRARIES}
 												qtservice.lib unols_32.lib unmbase_32.lib unmfsk24_32.lib VISA32.lib
 												unkp50_32.lib unmn8i_32.lib unfoi_32.lib rssmf.lib)
