@@ -162,15 +162,24 @@ int MApplication::OZHIDANIE(int VREMYA)
 int MApplication::CHTENIE_ARU_MBK02(QVariantList& ARU)
 {
 	auto& dev = getModuleReference<MN8Module>();
-	(*dev)->start_measuring(-1);
-	while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
-	{
-		Sleep(100);
+	//toProtocol(QString("Обьект ммн8и создан"));
+	(*dev)->start_measuring(0);
+	//toProtocol(QString("Запуск измерения"));
+	/*while( !(*dev)->get_received_flag() && !(*dev)->get_time_ended() )
+	{*/
+		Sleep(1000);
 		QApplication::processEvents();
-	}
+	//}
+	//toProtocol(QString("Флаг принятых данных = %1").arg((*dev)->get_received_flag()));
+	//toProtocol(QString("Флаг окончания времени = %1").arg((*dev)->get_time_ended()));
 	boost::shared_array<ViReal64> tmp_p = (*dev)->get_chan_val();
-	for (int i =0; i<4; i++)
-		toProtocol(QString("АРУ%1 %2").arg(i+1).arg(tmp_p[i]));
+	ARU.clear();
+//	toProtocol(QString("Получение данных с канала"));
+	for (int i = 0; i < 4; i++)
+	{
+		toProtocol(QString("АРУ%1 %2").arg(i + 1).arg(tmp_p[i]));
+		ARU.append(tmp_p[i]);
+	}
 
 	toProtocol(QString("Мощность КПРД %2").arg(tmp_p[4]));
 	

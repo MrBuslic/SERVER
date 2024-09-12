@@ -290,9 +290,9 @@ WORD StatCtrl(BYTE *Noise)
   if (k>2441) if ((sigma<28)||(sigma>36)) Zd++;
  }
 
- if ((n1<4896463L)||(n1>5105968L)) return ERROR;
- if ((Nzpd<4994536L)||(Nzpd>5005892L)) return ERROR;
- if ((Zd<125)||(Zd>231)) return ERROR;
+ if ((n1<4896463L)||(n1>5105968L)) return ERROR4;
+ if ((Nzpd<4994536L)||(Nzpd>5005892L)) return ERROR4;
+ if ((Zd<125)||(Zd>231)) return ERROR4;
 
  return OK;
 }
@@ -341,9 +341,9 @@ WORD StatCtrl_new(BYTE *Noise)
   if ((Nzp<8065)||(Nzp>8319)) Zd++;
   if ((sigma<245)||(sigma>267)) Zd++;
  }
- if ((n1<4892471L)||(n1>5101769L)) return ERROR;
- if ((Nzpd<4990407L)||(Nzpd>5001831L)) return ERROR;
- if ((Zd<26)||(Zd>82)) return ERROR;
+ if ((n1<4892471L)||(n1>5101769L)) return ERROR4;
+ if ((Nzpd<4990407L)||(Nzpd>5001831L)) return ERROR4;
+ if ((Zd<26)||(Zd>82)) return ERROR4;
 
  return OK;
 }

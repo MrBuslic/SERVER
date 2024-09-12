@@ -315,6 +315,11 @@ public:
 	{
 		return wanted_device<OLSModuleDevice>("ОЛС");
 	}
+	/*
+	*	\brief Получение 2ух строк для сравнения
+	*	\return кол-во несошедших символов
+	*/
+	int sravnit_kpi_rez(QString word, QString str);
 
 	///Соответствия названий антенн номерам каналов ОЛС
 	QMap<QString, OLS2_CHANNELS> mbk2_ant;
@@ -336,6 +341,7 @@ public:
 	{
 		return kpi_device_kprd;
 	}
+	int count_nesovpad = 0;
 private:
 	/**
 	*	\brief Обработка ошибок. Получает внутренний текст ошибки по коду

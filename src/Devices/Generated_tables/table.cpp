@@ -821,7 +821,7 @@ KPI_COMMANDS kpi_commands = map_list_of	("КУУКП1", TABLE_COMMAND_PARAMS(std
 ("15-047", TABLE_COMMAND_PARAMS(std::string("ЗАПАБ"), 0, 15, 2, list_of("4000")))
 ("16-001", TABLE_COMMAND_PARAMS(std::string("ЗАПАБ"), 0, 4, 28, list_of("2010")))
 ("16-002", TABLE_COMMAND_PARAMS(std::string("ЗАПАБ"), 0, 4, 28, list_of("2020")))
-("16-003", TABLE_COMMAND_PARAMS(std::string("ЗАПАБ"), 0, 14, 28, list_of("3004")))
+("16-003", TABLE_COMMAND_PARAMS(std::string("ЗАПАБ"), 0, 4, 28, list_of("3004")))
 ("16-004", TABLE_COMMAND_PARAMS(std::string("ЗАПАБ"), 0, 16, 2, list_of("0001")))
 ("16-005", TABLE_COMMAND_PARAMS(std::string("ЗАПАБ"), 0, 16, 2, list_of("0510")))
 ("16-006", TABLE_COMMAND_PARAMS(std::string("ЗАПАБ"), 0, 16, 2, list_of("4100")))

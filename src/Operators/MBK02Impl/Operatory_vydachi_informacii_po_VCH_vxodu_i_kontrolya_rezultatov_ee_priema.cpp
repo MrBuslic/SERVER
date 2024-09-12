@@ -64,8 +64,8 @@ int MApplication::VYDAT_KPI(int p1, int p2, int p3, int p4)
 	std::copy(tmp_p3, tmp_p3+4, tmp.get()+8);
 	std::copy(tmp_p4, tmp_p4+4, tmp.get()+12);
 	(*getModuleReference<KPRDModule>())->vch_message(tmp.get());
-
-	return SUCCESS;
+	//toProtocol(QString("return %1").arg((*getModuleReference<KPRDModule>())->count_nesovpad));
+	return (*getModuleReference<KPRDModule>())->count_nesovpad;
 }
 
 int MApplication::VYDAT_KPI_NEPRER(int S1, int Tv)

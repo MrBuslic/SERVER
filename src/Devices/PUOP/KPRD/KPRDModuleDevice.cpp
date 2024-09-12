@@ -15,6 +15,8 @@ extern "C"
 
 #include <QTime>
 
+using namespace std;
+
 KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(), 
 										ant_group	 (MNA2_PLUS_U,	    MNA2_MINUS_U,	1,    false),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	
@@ -324,6 +326,21 @@ void KPRDModuleDevice::vch_autosync(QString com_chan_mnem, int k)
 	kpi.nvs++;
 }
 
+int KPRDModuleDevice::sravnit_kpi_rez(QString word, QString str)
+{
+	bitset<16> b_word(word.toStdString());
+	bitset<16> b_str(str.toStdString());
+	int count = 0;
+	for (int i = 0; i < b_word.size(); i++)
+	{
+		if (!(b_word.at(i) && b_str.at(i)))
+		{
+			count++;
+		}
+	}
+	return count;
+}
+
 void KPRDModuleDevice::vch_message(unsigned char* msg)
 {
 	unsigned int* msg_int = (unsigned int*)msg;
@@ -358,21 +375,33 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 	kpi_group.set_channels(KPI_P);
 #ifdef MBK02_SERVER
 	int tmp_n = mbk->get_n();
+	int tmp_res = 0;
+	SSignalClass::Instance().toProtocol("Приняты данные: " + mbk->get_word());
 	if (tmp_n > 128)
 	{
-		SSignalClass::Instance().toProtocol("Приняты данные: " + mbk->get_word());
-		throw std::exception(QString("Лишние импульсы: %1").arg(tmp_n).toStdString().c_str());
+		tmp_res = tmp_n - 128;
+		
+		SSignalClass::Instance().toProtocol(QString("Лишние импульсы: %1").arg(tmp_res));
+		
+		//throw std::exception(QString("Лишние импульсы: %1").arg(tmp_n).toStdString().c_str());
 	}
-	if (tmp_n < 128)
+	else if (tmp_n < 128)
 	{
-		SSignalClass::Instance().toProtocol("Приняты данные: " + mbk->get_word());
-		throw std::exception(QString("Нехватает импульсов: %1").arg(tmp_n).toStdString().c_str());
+		tmp_res = 128 - tmp_n;
+		
+		SSignalClass::Instance().toProtocol(QString("Не хватает импульсов: %1").arg(tmp_res));
+		
+		//throw std::exception(QString("Нехватает импульсов: %1").arg(tmp_n).toStdString().c_str());
 	}
-	if (mbk->get_word().compare(tmp_str))
+	else if (mbk->get_word().compare(tmp_str))
 	{
-		SSignalClass::Instance().toProtocol("Приняты данные: " + mbk->get_word());
-		throw std::exception("Принятые данные не совпали");
+		tmp_res = sravnit_kpi_rez(mbk->get_word(), tmp_str);
+		
+		SSignalClass::Instance().toProtocol(QString("Принятые данные не совпали на %1").arg(tmp_res));
+		
+		//throw std::exception(QString("Принятые данные не совпали %1").arg(sravnit_kpi_rez(mbk->get_word(), tmp_str)).toStdString().c_str());
 	}
+	count_nesovpad = tmp_res;
 #endif
 }
 

@@ -140,7 +140,9 @@ ViStatus _VI_FUNCH MyHandler(ViSession mvi,
 {
 	if (reason == UNMN8I_IRQ_PACKET_READY)
 	{
+		SSignalClass::Instance().toProtocol(("Прерывание готовности пакетов"));
 		(*MN8Module::Instance())->set_received_flag(true);
+		SSignalClass::Instance().toProtocol(("Остановка измерения"));
 		(*MN8Module::Instance())->stop_measuring();
 	}
 	else
@@ -152,6 +154,7 @@ void MN8ModuleDevice::reset(int seconds)
 {
 	running = false;
 	int stat = unmn8i_reset(handler);
+	//SSignalClass::Instance().toProtocol(("Рестарт мн8и"));
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка сброса 0x%X (%s)", stat);
 	stat = unmn8i_sample_period(handler, (seconds == 0) ? 0.1 : 0.005);
@@ -191,19 +194,19 @@ void MN8ModuleDevice::reset(int seconds)
 		format_message("Мезонин МН8И: Ошибка получения размера выделенной памяти 0x%X (%s)", stat);
 
 	//SSignalClass::Instance().toProtocol(QString("Мезонину МН8И выделено %1 кадров памяти").arg(tmp_mem_size));
-	if (seconds == 0)
-	{
-		stat = unmn8i_input_trigger(handler, true);
-		if (stat)
-			format_message("Мезонин МН8И: Ошибка подключения входных реле 0x%X (%s)", stat);
-		Sleep(100);
-		stat = unmn8i_stop(handler);
-		if (stat)
-			format_message("Мезонин МН8И: Ошибка остановки измерений перед запуском 0x%X (%s)", stat);
-		stat = unmn8i_start(handler);
-		if (stat)
-			format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
-	}
+	//if (seconds == 0) исключили потому что есть в старт_межуринг
+	//{
+	//	stat = unmn8i_input_trigger(handler, true);
+	//	if (stat)
+	//		format_message("Мезонин МН8И: Ошибка подключения входных реле 0x%X (%s)", stat);
+	//	Sleep(100);
+	//	stat = unmn8i_stop(handler);
+	//	if (stat)
+	//		format_message("Мезонин МН8И: Ошибка остановки измерений перед запуском 0x%X (%s)", stat);
+	//	stat = unmn8i_start(handler);
+	//	if (stat)
+	//		format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
+	//}
 }
 
 void MN8ModuleDevice::set_host(ViSession handle, QString _base_name)
@@ -222,6 +225,7 @@ void MN8ModuleDevice::start_measuring(int seconds)
 {
 	mn8_mutex.lock();
 	reset(seconds);
+	//SSignalClass::Instance().toProtocol(("Рестарт выполнен"));
 	received_flag = false;
 	time_ended = false;
 	int stat = unmn8i_input_trigger(handler, true);
@@ -229,9 +233,11 @@ void MN8ModuleDevice::start_measuring(int seconds)
 		format_message("Мезонин МН8И: Ошибка подключения входных реле 0x%X (%s)", stat);
 	Sleep(100);
 	stat = unmn8i_stop(handler);
+	//SSignalClass::Instance().toProtocol(("мн8и остановлен"));
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка остановки измерений перед запуском 0x%X (%s)", stat);
 	stat = unmn8i_start(handler);
+	//SSignalClass::Instance().toProtocol(("мн8и запущен"));
 	if(stat)
 		format_message("Мезонин МН8И: Ошибка запуска измерений 0x%X (%s)", stat);
 	running = true;

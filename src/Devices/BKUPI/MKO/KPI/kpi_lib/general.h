@@ -9,7 +9,7 @@
 #define ERROR1 1
 #define ERROR2 2
 #define ERROR3 3
-#define ERROR  4
+#define ERROR4  4
 
 #endif
 
