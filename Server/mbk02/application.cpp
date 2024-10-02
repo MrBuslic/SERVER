@@ -295,9 +295,14 @@ void MApplication::FireTestEvent(HWModule* module, const QStringList& devices)
 
 QVariantList MApplication::QueryTestList()
 {
-	SRMinit::Instance().fill_map();
-	QStringList names_list;
 	QVariantList v_list;
+	try {
+		SRMinit::Instance().fill_map();
+	} catch (std::exception) {
+		return v_list;
+	}
+	QStringList names_list;
+//	QVariantList v_list;
 
 	MODULE_LIST::const_iterator itr = lst_modules.begin();
 	SMBASEModule::Instance().RenewDevices();

@@ -242,7 +242,7 @@ public:
 	static bool sent;
 	///Признак успешного окончания приема данных
 	static bool received;
-	void start_register(double _mbk_speed);
+	void start_register(double _mbk_speed, uint periods_count);
 	void stop_register(VERY_LONG* arr, int periods);
 	void stop_reg();
 private:

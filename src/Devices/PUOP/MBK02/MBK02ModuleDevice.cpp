@@ -143,6 +143,7 @@ void MBK02ModuleDevice::send_data(int subaddr, int data)
 
 int MBK02ModuleDevice::receive_data(int subaddr)
 {
+	SSignalClass::Instance().toProtocol(QString("Получение данных с ОЛС"));
 	mbk_group.clear_channels();
 	mbk_group.set_periods(RECEIVE_PERIODS);
 	CHAN_LIST mode_chans;
@@ -169,9 +170,11 @@ int MBK02ModuleDevice::receive_data(int subaddr)
 	int expected_periods = RECEIVE_PERIODS;
 	int received_periods = ols()->get_count();
 
+	SSignalClass::Instance().toProtocol(QString("Ожидается периодов %1, принято %2").arg(expected_periods).arg(received_periods));
 	if (expected_periods > received_periods)
 	{
 		SSignalClass::Instance().toLog("Принято недостаточно периодов");
+		SSignalClass::Instance().toProtocol(QString("Ошибка числа периодов. Завершение получения данных с ОЛС"));
 		return NULL;
 	}
 
@@ -215,6 +218,7 @@ int MBK02ModuleDevice::receive_data(int subaddr)
 	if (logging)
 		SSignalClass::Instance().toLog("===============================================");
 
+	SSignalClass::Instance().toProtocol(QString("Завершено получение данных с ОЛС"));
 	return tmp_word;
 }
 
@@ -226,17 +230,26 @@ VERY_LONG MBK02ModuleDevice::chans_to_mask(CHAN_LIST tmp_list)
 	return mask;
 }
 
-void MBK02ModuleDevice::start_register()
+void MBK02ModuleDevice::start_register(uint periods_count) {
+	ols()->start_register(mbk_speed, periods_count);
+}
+
+/*void MBK02ModuleDevice::start_register()
 {
 	ols()->start_register(mbk_speed);
-}
-void MBK02ModuleDevice::stop_register()
+}*/
+
+void MBK02ModuleDevice::stop_register(uint expected_periods)
+//void MBK02ModuleDevice::stop_register()
 {
-	int expected_periods = 50000;
+//	int expected_periods = 50000;
 	int received_periods = ols()->get_count();
 
-	if (expected_periods > received_periods)
+	if (expected_periods > received_periods) {
+//	if (expected_periods > received_periods) {
+		SignalClass::Instance().toProtocols(QString("Принято периодов %1, ожидаелось периодов %2").arg(received_periods).arg(expected_periods));
 		throw std::exception("Принято недостаточно периодов");
+	}
 
 	boost::shared_array<VERY_LONG> arr = boost::shared_array<VERY_LONG>(new VERY_LONG[received_periods]);
 	ols()->stop_register(arr.get(), received_periods);

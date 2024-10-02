@@ -358,8 +358,8 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 #ifdef MBK02_SERVER
 
 	MBK02ModuleDevice* mbk = (*SMBK02Module::Instance());
-
-	mbk->start_register();
+	int periods_to_receive = 50000;
+	mbk->start_register(periods_to_receive);
 #endif
 	if (kpi_device_kprd)
 	{
@@ -369,14 +369,14 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 		SCHWARZModule::Instance().send_kpi(msg);
 #ifdef MBK02_SERVER
 	Sleep(12);
-
-	mbk->stop_register();
+	mbk->stop_register(periods_to_receive);
 #endif
 	kpi_group.set_channels(KPI_P);
 #ifdef MBK02_SERVER
 	int tmp_n = mbk->get_n();
 	int tmp_res = 0;
-	SSignalClass::Instance().toProtocol("Приняты данные: " + mbk->get_word());
+	QString tmp_word = mbk->get_word();
+	SSignalClass::Instance().toProtocol(QString("Приняты данные: %1").arg(tmp_word));
 	if (tmp_n > 128)
 	{
 		tmp_res = tmp_n - 128;

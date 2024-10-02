@@ -121,6 +121,7 @@ int MApplication::CHTENIE_LITERY_MBK02_KOD(int& KOD, QString LIN)
 
 int MApplication::CHTENIE_OK_MBK02(int& OK, QString LIN)
 {
+	toProtocol(QString("Запущен оператор чтения ОК МБК02"));
 	(*getModuleReference<MBK02Module>())->set_PK(LIN);
 	int tmp_ok = (*getModuleReference<MBK02Module>())->receive_data(1);
 	toProtocol(QString("ОК МБК02 - 0x%1").arg(tmp_ok, 4, 16, QChar('0')));

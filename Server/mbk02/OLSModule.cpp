@@ -245,6 +245,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 
 	ViUInt32 periods_form[1];
 	int tmp_periods = chan_group.get_periods();
+	SSignalClass::Instance().toProtocol(QString("Число периодов для формирования %1").arg(tmp_periods));
 	periods_form[0] = tmp_periods;
 	ViUInt32 cycles_form[1]={_cycles};
 	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
@@ -281,12 +282,15 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	{
 		ViUInt32 periods_reg[1];
 		int tmp_periods = chan_group.get_periods();
-		periods_reg[0] = 1;
-		ViUInt32 cycles_reg[1]={1};
+		periods_reg[0] = 100;
+//		periods_reg[0] = 1;
+		ViUInt32 cycles_reg[1] = { 1 };
 
-		stat = unols_config_mode(handler, REGISTER, 1, periods_reg, cycles_reg);//форм 1пакет 1период 1цикл
+		stat = unols_config_mode(handler, REGISTER, 1, periods_reg, cycles_reg);//форм 100пакетов 1период 1цикл
+		SignalClass::Instance().toProtocols(QString("Задано периодов опроса ОЛС %1").arg(periods_reg[0]));
 		throw_error(stat);
-		stat = unols_set_mode(handler, REGISTER, 1, 1, 0); //формирование однократный НЕбесконечный
+		stat = unols_set_mode(handler, REGISTER, 1, 0, 0); //формирование однократный НЕбесконечный
+//		stat = unols_set_mode(handler, REGISTER, 1, 1, 0); //формирование однократный НЕбесконечный
 		throw_error(stat);
 
 		stat = unols_trigger(handler, REGISTER); //подготовка
@@ -516,9 +520,16 @@ void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
 	throw_error(stat);
 }
 
-void OLSModuleDevice::start_register(double _mbk_speed)
+void OLSModuleDevice::start_register(double _mbk_speed, uint periods_count)
 {
-	int stat = unols_set_mode(handler, REGISTER, 1, 1, 0); //формирование однократный +бесконечный
+	ViUInt32 periods_reg = periods_count;
+	ViUInt32 cycles_reg = 1;
+	int stat = unols_config_mode(handler, REGISTER, 1, &periods_reg, &cycles_reg);//форм 100пакетов 1период 1цикл
+	throw_error(stat);
+	SignalClass::Instance().toProtocols(QString("Задано периодов опроса ОЛС %1").arg(periods_reg));
+
+	stat = unols_set_mode(handler, REGISTER, 1, 0, 0); //формирование однократный +небесконечный
+//	int stat = unols_set_mode(handler, REGISTER, 1, 1, 0); //формирование однократный +бесконечный
 	throw_error(stat);
 
 	stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_AUTO, _mbk_speed*1e-6); //регистрация внешний фронт авто ...

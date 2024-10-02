@@ -56,6 +56,8 @@ struct Detect
 	bool Low;
 };
 
+#define OLS_MAX_PERIOD_READ 4194304
+
 class MBK02ModuleDevice : public HWDevice
 {
 public:
@@ -76,8 +78,10 @@ public:
 	void process_file(QString _file_name);
 	void send_data(int subaddr, int data);
 	int receive_data(int subaddr);
-	void start_register();
-	void stop_register();
+	void start_register(uint periods_to_receive = OLS_MAX_PERIOD_READ);
+	void stop_register(uint expected_periods = 0);
+//	void start_register();
+//	void stop_register();
 	void get_stat(int& _counter_0, int& _counter_1);
 	QString get_word();
 	int get_n();
