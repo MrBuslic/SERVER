@@ -13,75 +13,51 @@ Chan_group::Chan_group(int _start_chan, int _stop_chan, int n_max, bool _pos) : 
 	start_chan(_start_chan), end_chan(_stop_chan), max_periods(n_max), cur_periods(n_max), pos(_pos)
 {
 	mask = form_mask(start_chan, end_chan);
-
 	std::fill(chan_mask.get(), chan_mask.get()+max_periods, mask);
 	std::fill(chan_data.get(), chan_data.get()+max_periods, pos?0:mask);
 }
 
-void _VI_FUNCH myOLSCallback(ViSession  vi, 
-	ViUInt16 stateKR, ViUInt16 stateKF, ViUInt16 stateERR)
-{
-
+void _VI_FUNCH myOLSCallback(ViSession  vi, ViUInt16 stateKR, ViUInt16 stateKF, ViUInt16 stateERR) {
 	if (stateKF & 0xF)
 		OLSModuleDevice::sent = true;
-
 	if (stateKR & 0xF)
 		OLSModuleDevice::received = true;
 }
 
-void OLSModuleDevice::stop_reg()
-{
+void OLSModuleDevice::stop_reg() {
 	unols_stop(handler, REGISTER);
 }
 
-
-void _VI_FUNCH myOLSCallback_MBK(ViSession  vi, 
-	ViUInt16 stateKR, ViUInt16 stateKF, ViUInt16 stateERR)
-{
-
-	if (stateKF & 0xF)
-	{
+void _VI_FUNCH myOLSCallback_MBK(ViSession  vi, ViUInt16 stateKR, ViUInt16 stateKF, ViUInt16 stateERR) {
+	if (stateKF & 0xF) {
 		OLSModuleDevice::sent = true;
 		(*SMBK02Module::Instance())->ols()->stop_reg();
 	}
-
 	if (stateKR & 0xF)
 		OLSModuleDevice::received = true;
 }
 
-void Chan_group::set_mask(VERY_LONG _mask, int n)
-{
+void Chan_group::set_mask(VERY_LONG _mask, int n) {
 	if (n == -1)
 		std::fill(chan_mask.get(), chan_mask.get()+max_periods, _mask);
-	else
-	{
+	else {
 		assert(n < max_periods);
 		chan_mask[n] = _mask;
 	}
 }
-VERY_LONG Chan_group::form_mask(int _start_chan, int _end_chan)
-{
-	//VERY_LONG _mask = 0;
-	//for (int i = _start_chan; i < _end_chan; i++)
-	//{
-	//	_mask |= (1i64 << i);
-	//}
-	//
 
+VERY_LONG Chan_group::form_mask(int _start_chan, int _end_chan) {
 	return ((1i64 << (_end_chan+1)) - 1) - ((1i64 << _start_chan)-1);
 }
 
-bool OLSModule::selfTest(const QString& device)
-{
+bool OLSModule::selfTest(const QString& device) {
 	if(!switchDevice(device))
 		return false;
 
 	char tmp_str[OLSModuleDevice::max_buf_size];
-
 	ViInt16 test_res;
 	err_msg = device;
-	if(unols_self_test((**this)->handler, &test_res, tmp_str))
-	{
+	if(unols_self_test((**this)->handler, &test_res, tmp_str)) {
 		static QTextCodec* codec = QTextCodec::codecForName("CP1251");
 		err_msg += codec->toUnicode(tmp_str);
 		return false;
@@ -94,40 +70,30 @@ bool OLSModule::selfTest(const QString& device)
 	if (stat)
 		(**this)->format_message("Ошибка сброса: ", stat);
 
-	switch ((**this)->mode)
-	{
-	case MODES::KPRD:
-		{
+	switch ((**this)->mode) {
+	case MODES::KPRD: {
 			(**this)->kprd_init((**this)->freq);
 			break;
 		}
-	case MODES::KPRM:
-		{
+	case MODES::KPRM: {
 			(**this)->kprm_init((**this)->freq);
 			break;
 		}
-	case MODES::GSCH:
-		{
+	case MODES::GSCH: {
 			(**this)->gsch_init();
 			break;
 		}
-	case MODES::MBK:
-		{
+	case MODES::MBK: {
 			(**this)->mbk02_init((**this)->freq);
 			break;
 		}
 	};
 
-	/*
-	char* tmp_str = new char[256];
-	unols_error_message((**this)->handler, stat, tmp_str);
-	printf(tmp_str);
-	*/
 	(**this)->tested = true;
 	return true;
 }
-void OLSModuleDevice::format_message(const char* msg, int err_code) const
-{
+
+void OLSModuleDevice::format_message(const char* msg, int err_code) const {
 	char tmp[max_buf_size];
 	unols_error_message (handler, err_code, tmp);
 	static QTextCodec* codec = QTextCodec::codecForName("CP1251");
@@ -136,43 +102,33 @@ void OLSModuleDevice::format_message(const char* msg, int err_code) const
 	else
 		ErrorLog::Instance().writeln((boost::format(msg) % err_code % codec->toUnicode(tmp).toLocal8Bit().data()).str().c_str());
 }
-void OLSModuleDevice::throw_error(int stat)
-{
-	//if ( (stat & _VI_ERROR) != 0 )
-	if (stat)
-	{
 
-		switch (mode)
-		{
-		case MODES::KPRD:
-			{
+void OLSModuleDevice::throw_error(int stat) {
+	if (stat) {
+		switch (mode) {
+		case MODES::KPRD: {
 				format_message("Ошибка ОЛС КПРД 0x%X (%s)", stat);
 				break;
 			}
-		case MODES::KPRM:
-			{
+		case MODES::KPRM: {
 				format_message("Ошибка ОЛС КПРМ 0x%X (%s)", stat);
 				break;
 			}
-		case MODES::GSCH:
-			{
+		case MODES::GSCH: {
 				format_message("Ошибка ОЛС ГСЧ 0x%X (%s)", stat);
 				break;
 			}
-		case MODES::MBK:
-			{
+		case MODES::MBK: {
 				format_message("Ошибка ОЛС МБК 0x%X (%s)", stat);
 				break;
 			}
-		};
-		
+		};	
 	}
 }
-void OLSModuleDevice::wait_ready()
-{
+
+void OLSModuleDevice::wait_ready() {
 	int n =0;
-	while (1)
-	{
+	while (1) {
 		ViUInt16 flag;
 		int stat = unols_status_Q(handler, GENERATOR, &flag, NULL, NULL);
 		throw_error(stat);
@@ -185,11 +141,9 @@ void OLSModuleDevice::wait_ready()
 	}
 }
 
-void OLSModuleDevice::wait_ready_reg()
-{
+void OLSModuleDevice::wait_ready_reg() {
 	int n =0;
-	while (1)
-	{
+	while (1) {
 		ViUInt16 flag;
 		int stat = unols_status_Q(handler, REGISTER, &flag, NULL, NULL);
 		throw_error(stat);
@@ -202,16 +156,12 @@ void OLSModuleDevice::wait_ready_reg()
 	}
 }
 
-void OLSModuleDevice::wait_sended(int _cycles)
-{
+void OLSModuleDevice::wait_sended(int _cycles) {
 	int n =0;
-	while (1)
-	{
+	while (1) {
 		QApplication::processEvents();
-		if (sent)
-		{
-			if (mode == MBK)
-			{
+		if (sent) {
+			if (mode == MBK) {
 				int stat = unols_stop(handler, REGISTER);
 				throw_error(stat);
 			}
@@ -224,11 +174,9 @@ void OLSModuleDevice::wait_sended(int _cycles)
 	}
 }
 
-void OLSModuleDevice::wait_received(int count)
-{
+void OLSModuleDevice::wait_received(int count) {
 	int n =0;
-	while (1)
-	{
+	while (1) {
 		QApplication::processEvents();
 		if (received)
 			return;
@@ -239,13 +187,11 @@ void OLSModuleDevice::wait_received(int count)
 	}
 }
 
-void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag, int _cycles)
-{
+void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag, int _cycles) {
 	int stat;
 
 	ViUInt32 periods_form[1];
 	int tmp_periods = chan_group.get_periods();
-	SSignalClass::Instance().toProtocol(QString("Число периодов для формирования %1").arg(tmp_periods));
 	periods_form[0] = tmp_periods;
 	ViUInt32 cycles_form[1]={_cycles};
 	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
@@ -254,8 +200,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	ErrorLog::Instance().writeln("ols output");
 	ErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
 	SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
-	if (tmp_periods < 100)
-	{
+	if (tmp_periods < 100) {
 		SSignalClass::Instance().toLog("=======================Передано========================");
 		for (int i =0 ; i< tmp_periods; i++)
 			SSignalClass::Instance().toLog(QString("данные 0x%1 маска 0x%2").arg(chan_group.get_data()[i], 32, 16, QChar('0')).arg(mask_flag?(chan_group.get_mask()[i]):(tmp_mask.get()[i]), 32, 16, QChar('0')));
@@ -278,28 +223,25 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	wait_ready();
 	sent = false;
 
-	if (mode == MBK)
-	{
-		ViUInt32 periods_reg[1];
+	if (mode == MBK) {
+		ViUInt32 periods_reg;
 		int tmp_periods = chan_group.get_periods();
-		periods_reg[0] = 100;
-//		periods_reg[0] = 1;
-		ViUInt32 cycles_reg[1] = { 1 };
+		periods_reg = 100;
+		ViUInt32 cycles_reg = 1;
 
-		stat = unols_config_mode(handler, REGISTER, 1, periods_reg, cycles_reg);//форм 100пакетов 1период 1цикл
-		SignalClass::Instance().toProtocols(QString("Задано периодов опроса ОЛС %1").arg(periods_reg[0]));
+		stat = unols_config_mode(handler, REGISTER, 1, &periods_reg, &cycles_reg);//форм 100пакетов 1период 1цикл
 		throw_error(stat);
+
 		stat = unols_set_mode(handler, REGISTER, 1, 0, 0); //формирование однократный НЕбесконечный
-//		stat = unols_set_mode(handler, REGISTER, 1, 1, 0); //формирование однократный НЕбесконечный
 		throw_error(stat);
 
 		stat = unols_trigger(handler, REGISTER); //подготовка
 		throw_error(stat);
+
 		wait_ready_reg();
 	}
 
-	if (mode == MBK)
-	{
+	if (mode == MBK) {
 		stat = unols_trigger_imm(handler, REGISTER); //запуск
 		throw_error(stat);
 	}
@@ -307,25 +249,21 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	throw_error(stat);
 
 	wait_sended(_cycles);
-
 }
 
-void OLSModuleDevice::set_channel(int _chan, int _value)
-{
+void OLSModuleDevice::set_channel(int _chan, int _value) {
 	Chan_group chan_group(_chan, _chan, 1, true);
 	chan_group.set_channels(QList<int>() << _value);
 
 	set_channels(chan_group);
 }
 
-void OLSModuleDevice::kprm_init(float _freq)
-{
+void OLSModuleDevice::kprm_init(float _freq) {
 	kprd_init(_freq);
 	mode = KPRM;
 }
 
-void OLSModuleDevice::kprd_init(float _freq)
-{
+void OLSModuleDevice::kprd_init(float _freq) {
 	int stat;
 	freq = _freq;
 	mode = KPRD;
@@ -336,7 +274,6 @@ void OLSModuleDevice::kprd_init(float _freq)
 
 	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); //оба не код
 	throw_error(stat);
-	//stat = unols_set_mode(handler, 1, 1, 1, 0); //регистрация однократный +бесконечный
 
 	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный +бесконечный
 	throw_error(stat);
@@ -375,16 +312,12 @@ void OLSModuleDevice::kprd_init(float _freq)
 	wait_ready();
 	stat = unols_trigger_imm(handler, GENERATOR); //запуск
 	throw_error(stat);
-
 }
-void OLSModuleDevice::gsch_init()
-{
+
+void OLSModuleDevice::gsch_init() {
 	mode = GSCH;
 	int stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((5*1e-6/*200кГц*/)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN); //регистрация внешний фронт авто ...
 	throw_error(stat);
-
-	//stat = unols_config_inpExt(handler, 2, 1);
-	//throw_error(stat);
 
 	set_ols_freq(50*1e-6f);
 
@@ -419,13 +352,9 @@ void OLSModuleDevice::gsch_init()
 	throw_error(stat);
 }
 
-
-
-void OLSModuleDevice::mbk02_init(float _freq)
-{
+void OLSModuleDevice::mbk02_init(float _freq) {
 	int stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_AUTO, 1.25e-6); //регистрация внешний фронт авто ...
 	throw_error(stat);
-
 
 	freq = _freq;
 	mode = MBK;
@@ -439,7 +368,6 @@ void OLSModuleDevice::mbk02_init(float _freq)
 
 	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); //оба не код
 	throw_error(stat);
-	//stat = unols_set_mode(handler, 1, 1, 1, 0); //регистрация однократный +бесконечный
 
 	stat = unols_set_mode(handler, REGISTER|GENERATOR, 1, 0, 0); //формирование однократный +бесконечный
 	throw_error(stat);
@@ -461,13 +389,11 @@ void OLSModuleDevice::mbk02_init(float _freq)
 	throw_error(stat);
 }
 
-float OLSModuleDevice::set_ols_freq(float _freq)
-{
+float OLSModuleDevice::set_ols_freq(float _freq) {
 	int stat = 0;
 	if ((_freq > (50*1e-6 - 1e-7))&&( _freq < (50*1e-6 + 1e-7)))
 		stat = unols_synhro_gener(handler, GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_1, ( (int)(((_freq)-UNOLS_T1_MIN)/UNOLS_T1_STEP) )*UNOLS_T1_STEP + UNOLS_T1_MIN ); //генератор внутренний фронт авто ...
-	if ((_freq) < UNOLS_T2_MIN)
-	{
+	if ((_freq) < UNOLS_T2_MIN) {
 		if (mode == KPRD)
 			SSignalClass::Instance().toProtocol("не должно быть такого");
 		else
@@ -487,8 +413,7 @@ float OLSModuleDevice::set_ols_freq(float _freq)
 	return static_cast<float>(T);
 }
 
-float OLSModuleDevice::get_ols_freq()
-{
+float OLSModuleDevice::get_ols_freq() {
 	ViUInt16 source;
 	ViBoolean front;
 	ViUInt16 diT;
@@ -498,8 +423,12 @@ float OLSModuleDevice::get_ols_freq()
 	throw_error(stat);
 	return static_cast<float>(T);
 }
-void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
-{
+
+void OLSModuleDevice::set_mask(VERY_LONG _mask) {
+	mask = _mask;
+}
+
+void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr) {
 	ViUInt32 periods_form[1];
 	periods_form[0] = count;
 	ViUInt32 cycles_form[1]={1};
@@ -520,8 +449,7 @@ void OLSModuleDevice::read_channels(int count, VERY_LONG* tmp_arr)
 	throw_error(stat);
 }
 
-void OLSModuleDevice::start_register(double _mbk_speed, uint periods_count)
-{
+void OLSModuleDevice::start_register(double _mbk_speed, uint periods_count) {
 	ViUInt32 periods_reg = periods_count;
 	ViUInt32 cycles_reg = 1;
 	int stat = unols_config_mode(handler, REGISTER, 1, &periods_reg, &cycles_reg);//форм 100пакетов 1период 1цикл
@@ -529,7 +457,6 @@ void OLSModuleDevice::start_register(double _mbk_speed, uint periods_count)
 	SignalClass::Instance().toProtocols(QString("Задано периодов опроса ОЛС %1").arg(periods_reg));
 
 	stat = unols_set_mode(handler, REGISTER, 1, 0, 0); //формирование однократный +небесконечный
-//	int stat = unols_set_mode(handler, REGISTER, 1, 1, 0); //формирование однократный +бесконечный
 	throw_error(stat);
 
 	stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_AUTO, _mbk_speed*1e-6); //регистрация внешний фронт авто ...
@@ -543,8 +470,7 @@ void OLSModuleDevice::start_register(double _mbk_speed, uint periods_count)
 	throw_error(stat);
 }
 
-void OLSModuleDevice::stop_register(VERY_LONG* arr, int periods)
-{
+void OLSModuleDevice::stop_register(VERY_LONG* arr, int periods) {
 	int stat = unols_stop(handler, REGISTER);
 	throw_error(stat);
 
@@ -557,8 +483,7 @@ void OLSModuleDevice::stop_register(VERY_LONG* arr, int periods)
 	throw_error(stat);
 }
 
-int OLSModuleDevice::get_count()
-{
+int OLSModuleDevice::get_count() {
 	ViUInt32 periods = 0;
 	int stat = unols_countData(handler, REGISTER, &periods);
 	throw_error(stat);
@@ -566,27 +491,23 @@ int OLSModuleDevice::get_count()
 	return periods;
 }
 
-void OLSModuleDevice::read_data(int& count, DWORD* arr)
-{
+void OLSModuleDevice::read_data(int& count, DWORD* arr) {
 	int stat = unols_read_allData(handler, REGISTER, count, 0, arr);
 	throw_error(stat);
 }
 
-void OLSModuleDevice::read_data_long(int& count, VERY_LONG* arr)
-{
+void OLSModuleDevice::read_data_long(int& count, VERY_LONG* arr) {
 	int stat = unols_read_allData(handler, REGISTER, count, 0, arr);
 	throw_error(stat);
 }
 
 
-void Chan_group::set_channels(const QList<int>& chan_list, int n)
-{
+void Chan_group::set_channels(const QList<int>& chan_list, int n) {
 	if (pos)
 		chan_data[n] = 0;
 	else
 		chan_data[n] = mask;
-	for (int i = 0; i<chan_list.count(); i++)
-	{
+	for (int i = 0; i<chan_list.count(); i++) {
 		VERY_LONG tmp_bit = 1i64 << chan_list.at(i);
 		if (pos)
 			chan_data[n] |= tmp_bit;
@@ -595,8 +516,7 @@ void Chan_group::set_channels(const QList<int>& chan_list, int n)
 	}
 }
 
-void Chan_group::set_channels(int _chan, int n)
-{
+void Chan_group::set_channels(int _chan, int n) {
 	VERY_LONG tmp_bit = 1i64 << _chan;
 	if (pos)
 		chan_data[n] = tmp_bit;
@@ -604,49 +524,68 @@ void Chan_group::set_channels(int _chan, int n)
 		chan_data[n] = mask & (mask-tmp_bit);
 }
 
-void Chan_group::add_channels_mask(VERY_LONG chans, int n)
-{
+void Chan_group::add_channels_mask(VERY_LONG chans, int n) {
 	chan_data[n] |= chans;
 }
+
+void Chan_group::clear_channels() {
+	std::fill(chan_data.get(), chan_data.get() + max_periods, pos ? 0 : mask);
+}
+
+int Chan_group::get_periods() const {
+	return cur_periods;
+}
+
+void Chan_group::set_periods(int _periods) {
+	cur_periods = _periods;
+}
+
+VERY_LONG* Chan_group::get_data() const {
+	return chan_data.get();
+}
+
+VERY_LONG* Chan_group::get_mask() const {
+	return chan_mask.get();
+}
+
 void Chan_group::set_channels_mask(VERY_LONG chans, int n)
 {
 	chan_data[n] = chans;
 }
 
-void OLSModuleDevice::init()
-{
+void OLSModuleDevice::init() {
 	int stat = unols_init(get_rsrc_addr(), 1, 1, &handler);
 	if(stat)
-	{
 		throw std::exception("модуль ОЛС: Ошибка инициализации");
-	}
 }
 
-void OLSModuleDevice::deinit()
-{
+void OLSModuleDevice::deinit() {
 	unols_close(handler);
 }
 
-OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice(_addr), mode(NONE)
-{
+OLSModuleDevice::OLSModuleDevice(ViRsrc _addr) : HWDevice(_addr), mode(NONE) {
 	init();
 }
 
-
-OLSModuleDevice::~OLSModuleDevice()
-{
+OLSModuleDevice::~OLSModuleDevice() {
 	deinit();
 }
 
-OLSModule::OLSModule()
-{
+OLSModule::OLSModule() {
 	RenewDevices();
 	add_dep("КПРД");
 	add_dep("МБК02");
 }
 
-
-void OLSModule::RenewDevices()
-{
+void OLSModule::RenewDevices() {
 	SearchDevices<OLSModuleDevice>("ОЛС", UNOLS_MODEL_CODE);
+}
+
+QString OLSModule::getNamePrefix() {
+	return "ОЛС";
+}
+
+OLSModule& OLSModule::Instance() {
+	static OLSModule inst;
+	return inst;
 }

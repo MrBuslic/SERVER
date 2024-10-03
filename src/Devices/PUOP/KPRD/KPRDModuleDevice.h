@@ -4,8 +4,7 @@
 #include "OLSModule.h"
 typedef QList<int> CHAN_LIST;
 
-enum KPI_SYNC_CODE
-{
+enum KPI_SYNC_CODE {
 	NIS = 5,
 	NKR = 6,
 	NKP = 7,
@@ -14,8 +13,8 @@ enum KPI_SYNC_CODE
 	OTS = 0,
 	KS_KL = 17
 };
-enum KPI_KPI_CODE
-{
+
+enum KPI_KPI_CODE {
 	NIS_K         = 0x10,
 	NK_K          = 0x0A,
 	NPR_K         = 0x0B,
@@ -24,8 +23,7 @@ enum KPI_KPI_CODE
 	NKR_K         = 0x0E
 };
 
-enum OLS2_SPEED
-{
+enum OLS2_SPEED {
 	VERY_LOW  = 1500,
 	LOW       = 1290,
 	MID       = 1000,
@@ -34,8 +32,7 @@ enum OLS2_SPEED
 	LIT       = 50
 };
 
-enum OLS2_CHANNELS
-{
+enum OLS2_CHANNELS {
 	FREQ_P_CLOCK    = 0,
 	FREQ_P_DATA     = 1,
 	FREQ_P_ENABLE   = 2,
@@ -74,8 +71,7 @@ enum OLS2_CHANNELS
 	MNA2_MINUS_U    = 51
 };
 
-struct KPI_STRUCT
-{
+struct KPI_STRUCT {
 	///номер искажаемого разряда
 	unsigned char nr;
 	///значение поля 4 синхропосылки для пк1 пк2
@@ -97,26 +93,23 @@ struct KPI_STRUCT
 *	\class KPRD_Err
 *	\brief Класс обработки ошибок КПРД
 */
-class KPRD_Err : public std::exception
-{
+class KPRD_Err : public std::exception {
 public:
 	/**
 	*	\brief Конструктор класса KPRD_Err
 	*	\param msg - текст сообщения
 	*	\param err_code - код ошибки
 	*/
-	KPRD_Err(const char* msg, int err_code) : std::exception(msg), code(err_code){}
+	KPRD_Err(const char* msg, int err_code);
 	///Код ошибки
 	int code;
 };
-
 
 /**
 *	\class KPRDModuleDevice
 *	\brief Класс устройства КПРД
 */
-class KPRDModuleDevice : public HWDevice
-{
+class KPRDModuleDevice : public HWDevice {
 public:
 	/**
 	*	\brief Конструктор класса KPRDModuleDevice
@@ -147,7 +140,6 @@ public:
 	*	\return Частота управляющего ОЛС
 	**/
 	float get_input_freq();
-
 	/**
 	*	\brief Формирование циклограммы для КПИ посылки
 	*	\param kpi_arr - данные посылки
@@ -167,7 +159,6 @@ public:
 	*	\param code_p - частота кода "П"
 	*/
 	void form_freq_chan_groups(int code_0, int code_1, int code_p);
-
 	/**
 	*	\brief Формирование циклограммы для одиночного такта
 	*	\param num - число для преобразования
@@ -176,16 +167,13 @@ public:
 	*	\param chan_list - выходной массив каналов
 	*/
 	void form_list_one_num(int num, int start_chan, int stop_chan, CHAN_LIST& chan_list);
-
 	///Список зависимых устройств
 	QMap<QString, QString> addr_map;
-	
 	/*!
 	*	\brief Переключение антенны КПРД
 	*	\param channels - список каналов
 	*/
 	bool toggle_ant(const CHAN_LIST& channels);
-
 	/**
 	*	\brief Установка частоты КПРД
 	*	\param code_0 - частота кода "0"
@@ -193,25 +181,21 @@ public:
 	*	\param code_p - частота кода "П"
 	*/
 	void set_kprd_freq(int code_0, int code_1, int code_p);
-
 	/**
 	*	\brief Установка мощности КПРД
 	*	\param _power - мощность
 	*/
 	void set_kprd_power(int _power);
-	
 	/**
 	*	\brief Выдача синхропосылки
 	*	\param com_chan_mnem - режим синхронизации
 	*/
 	void vch_sync(QString com_chan_mnem);
-
 	/**
 	*	\brief Выдача синхропосылки
 	*	\param com_chan_mnem - режим синхронизации
 	*/
 	void vch_sync_new(QString com_chan_mnem);
-
 	/**
 	*	\brief Автосинхронизация
 	*	\param com_chan_mnem - режим синхронизации
@@ -223,14 +207,12 @@ public:
 	*	\param msg - сообщение
 	*/
 	void vch_message(unsigned char* msg);
-
 	/**
 	*	\brief Выдача сообщения непрерывно в течение времени timeout.
 	*	\param msg - сообщение
 	*	\param timeout - время передачи сообщения
 	*/
 	void vch_message_timer(unsigned char* msg, int timeout);
-
 	/**
 	*	\brief Выдача технологического сообщения
 	*	\param CHISLO - число тактов закрытых каналов перед символом
@@ -239,7 +221,6 @@ public:
 	*	\param Tv - время передачи сообщения
 	*/
 	void vch_message_tech(int CHISLO, int Tz, QString SIMV, int Tv);
-
 	/**
 	*	\brief Выдача КПИ1
 	*	\param _word - сообщение
@@ -265,9 +246,6 @@ public:
 	*	\param mkpi2 - вид слова КС/ИС
 	*/
 	void vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2);
-
-
-
 	/**
 	*	\brief Выдача КПИ1
 	*	\param _word - сообщение
@@ -295,7 +273,6 @@ public:
 	void vch_kpi2_din_new(bool _incr, unsigned int _word, int mkpi2);
 
 	void vch_kpi_din(bool _incr, int _kprd);
-
 	/**
 	*	\brief Добавление остальных групп каналов к заданной. (Для сохранения выставленных значений)
 	*	\param _group - заданная группа
@@ -311,16 +288,12 @@ public:
 	*	\brief Получение указателя на связанный ОЛС
 	*	\return указатель на связанный ОЛС
 	*/
-	boost::shared_ptr<OLSModuleDevice> ols()
-	{
-		return wanted_device<OLSModuleDevice>("ОЛС");
-	}
+	boost::shared_ptr<OLSModuleDevice> ols();
 	/*
 	*	\brief Получение 2ух строк для сравнения
 	*	\return кол-во несошедших символов
 	*/
 	int sravnit_kpi_rez(QString word, QString str);
-
 	///Соответствия названий антенн номерам каналов ОЛС
 	QMap<QString, OLS2_CHANNELS> mbk2_ant;
 	///Соответствия названий частот выдачи сигналов их значениям
@@ -333,14 +306,8 @@ public:
 	QMap<QString, KPI_KPI_CODE> kpi_kpi_code;
 	///Соответствие названий типа информации кодам
 	QMap<QString, int> kpi_type_code;
-	void set_kpi_device_kprd(bool _kprd)
-	{
-		kpi_device_kprd = _kprd;
-	}
-	bool get_kpi_device_kprd()
-	{
-		return kpi_device_kprd;
-	}
+	void set_kpi_device_kprd(bool _kprd);
+	bool get_kpi_device_kprd();
 	int count_nesovpad = 0;
 private:
 	/**
@@ -361,7 +328,6 @@ private:
 	*/
 	OLS2_CHANNELS make_isk(bool val, int byte_num, int bit_num) const;
 	bool kpi_device_kprd;
-
 private:
 	///структура настроек КПИ
 	KPI_STRUCT kpi;
@@ -386,7 +352,6 @@ private:
 	float cur_ols_freq;
 	///Текущая мощность КПРД
 	int cur_kprd_power;
-
 };
 
 #endif

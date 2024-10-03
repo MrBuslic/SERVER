@@ -3,20 +3,17 @@
 
 typedef unsigned long long VERY_LONG;
 
-struct form_sost
-{
+struct form_sost {
 	ViUInt32 data[2];
 	ViUInt32 mask[2];
 };
 
-enum OLS_PARTS
-{
+enum OLS_PARTS {
 	REGISTER  = 1,
 	GENERATOR = 2
 };
 
-enum MODES
-{
+enum MODES {
 	NONE,
 	KPRD,
 	KPRM,
@@ -28,8 +25,7 @@ enum MODES
 *	\class OLS_Err
 *	\brief Класс описывающий ошибки ОЛС
 */
-class OLS_Err : public std::exception
-{
+class OLS_Err : public std::exception {
 public:
 	/**
 	*	\brief Конструктор класса OLS_Err
@@ -47,8 +43,7 @@ public:
 *	Класс позволяет задавать значения отдельных каналов или маски каналов, учитывая положительную/отрицательную логику.
 *	Возвращает массивы данных и масок в формате дрйвера ОЛС
 */
-class Chan_group : boost::noncopyable
-{
+class Chan_group : boost::noncopyable {
 public:
 	/**
 	*	\brief Конструктор класса Chan_group
@@ -82,50 +77,33 @@ public:
 	*/
 	void add_channels_mask(VERY_LONG chans, int n = 0);
 	///Очищает массив каналов по тактам
-	void clear_channels()
-	{
-		std::fill(chan_data.get(), chan_data.get()+max_periods, pos?0:mask);
-	}
+	void clear_channels();
 	/*!
 	*	\brief Получает текущее значение тактов
 	*	\return текущее значение тактов
 	*/
-	int get_periods() const
-	{
-		return cur_periods;
-	}
+	int get_periods() const;
 	/*!
 	*	\brief Устанавливает число тактов
 	*	\param _periods устанавливаемое число тактов
 	*/
-	void set_periods(int _periods)
-	{
-		cur_periods = _periods;
-	}
+	void set_periods(int _periods);
 	/*!
 	*	\brief Получает массив данных
 	*	\return массив данных
 	*/
-	VERY_LONG* get_data() const
-	{
-		return chan_data.get();
-	}
+	VERY_LONG* get_data() const;
 	/*!
 	*	\brief Получает массив масок
 	*	\return массив масок
 	*/
-	VERY_LONG* get_mask() const
-	{
-		return chan_mask.get();
-	}
-
+	VERY_LONG* get_mask() const;
 	/*!
 	*	\brief Установка маски каналов для данной группы и такта. Если номер такта = -1, то для всех тактов
 	*	\param mask - маска каналов
 	*	\n - номер такта
 	*/
 	void set_mask(VERY_LONG mask, int n=-1);
-
 	/*!
 	*	\brief Формирование маски каналов по номерам первого и последнего каналов
 	*	\param start_chan - номер первого канала
@@ -133,7 +111,6 @@ public:
 	*	\return полученное значение маски
 	*/
 	static VERY_LONG form_mask(int start_chan, int end_chan);
-
 private:
 	///Массив масок
 	boost::shared_array<VERY_LONG> chan_mask;
@@ -143,13 +120,10 @@ private:
 	int start_chan;
 	///Номер последнего канала
 	int end_chan;
-
 	///Признак положительной/отрицательной логики
 	bool pos;
-
 	///Рассчитанное по номерам каналов значение маски
 	VERY_LONG mask;
-
 	///Максимальное число тактов
 	int max_periods;
 	///Текущее число тактов
@@ -160,8 +134,7 @@ private:
 *	\class OLSModuleDevice
 *	\brief Класс устройств ОЛС
 */
-class OLSModuleDevice : public HWDevice
-{
+class OLSModuleDevice : public HWDevice {
 public:
 	/**
 	*	\brief Конструктор класса OLSModuleDevice
@@ -234,10 +207,7 @@ public:
 	*	\brief Установка общей маски каналов
 	*	\param _mask - общая маска каналов
 	*/
-	void set_mask(VERY_LONG _mask)
-	{
-		mask = _mask;
-	}
+	void set_mask(VERY_LONG _mask);
 	///Признак успешного окончания передачи данных
 	static bool sent;
 	///Признак успешного окончания приема данных
@@ -291,8 +261,7 @@ public:
 *	\class OLSModule
 *	\brief Класс модуля устройств ОЛС
 */
-class OLSModule : public Dereferencer<OLSModuleDevice>
-{
+class OLSModule : public Dereferencer<OLSModuleDevice> {
 private:
 	///Конструктор класса OLSModule
 	OLSModule();
@@ -309,16 +278,8 @@ public:
 	*	\brief Возвращает текстовое имя модуля для его идентификации
 	*	\return Имя модуля
 	*/
-	static QString getNamePrefix()
-	{
-		return "ОЛС";
-	}
-
-	static OLSModule& Instance()
-	{
-		static OLSModule inst;
-		return inst;
-	}
+	static QString getNamePrefix();
+	static OLSModule& Instance();
 	OLSModule(OLSModule const&) = delete;
 	OLSModule& operator= (OLSModule const&) = delete;
 

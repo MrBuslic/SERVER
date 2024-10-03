@@ -17,6 +17,9 @@ extern "C"
 
 using namespace std;
 
+KPRD_Err::KPRD_Err(const char* msg, int err_code) : std::exception(msg), code(err_code) {
+}
+
 KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(), 
 										ant_group	 (MNA2_PLUS_U,	    MNA2_MINUS_U,	1,    false),
 										power_group	 (ATTEN_1_1,		ATTEN_2_32,		1,    true), 	
@@ -25,7 +28,6 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 										kpi_din_group(KPI_P,			ATTEN_2_32,		5001, true),
 										kpi_tech_group(KPI_P,			KPI_R,		    2500, true)
 {
-	// FIXME: Oleg: use boost::assign
 	mbk2_ant["МНА1_минус_У"] = MNA1_MINUS_U;
 	mbk2_ant["МНА1_плюс_У"] = MNA1_PLUS_U;
 	mbk2_ant["МНА2_минус_У"] = MNA2_MINUS_U;
@@ -83,8 +85,7 @@ KPRDModuleDevice::KPRDModuleDevice(ViRsrc _addr) :	HWDevice(),
 	wanted_list.insert("ОЛС", boost::shared_ptr<HWDevice>());
 }
 
-bool KPRDModuleDevice::set_kpi_length(QString _length)
-{
+bool KPRDModuleDevice::set_kpi_length(QString _length) {
 	if (kpi_length.find(_length) == kpi_length.end())
 		throw std::exception("Неверное наименование длины");
 	kpi.len = _length;
@@ -92,13 +93,11 @@ bool KPRDModuleDevice::set_kpi_length(QString _length)
 	return true;
 }
 
-void KPRDModuleDevice::set_channels(const Chan_group& chan_group, int _cycles)
-{
+void KPRDModuleDevice::set_channels(const Chan_group& chan_group, int _cycles) {
 	ols()->set_channels(chan_group, false, _cycles);
 }
 
-void KPRDModuleDevice::init()
-{
+void KPRDModuleDevice::init() {
 	ols()->kprd_init(MID*1e-6f);
 	ols()->set_mask(ant_group.get_mask()[0] | power_group.get_mask()[0] | freq_group.get_mask()[0] | kpi_group.get_mask()[0]);
 	kpi_group.set_channels(KPI_P);
@@ -107,32 +106,32 @@ void KPRDModuleDevice::init()
 	set_channels(ant_group);
 }
 
-void KPRDModuleDevice::deinit()
-{
+void KPRDModuleDevice::deinit() {
 }
 
-void KPRDModuleDevice::format_message(const char* msg, int err_code) const
-{
+void KPRDModuleDevice::format_message(const char* msg, int err_code) const {
 	char tmp[max_buf_size] = {0};
-//	unols_error_message (handler, err_code, tmp);   // FIXME: Oleg
 	throw KPRD_Err((boost::format(msg) % err_code % "").str().c_str(), err_code);
 }
-bool KPRDModuleDevice::set_input_freq(float _freq)
-{
+
+bool KPRDModuleDevice::set_input_freq(float _freq) {
 	const double min_razr = 1e-6;
 	float freq = ols()->set_ols_freq(_freq);
 	cur_ols_freq = freq;
 	return (((_freq*min_razr) - min_razr) <= freq) && ((_freq*min_razr) + min_razr) >= freq;
 }
 
-void KPRDModuleDevice::vydat_kprd(OLS2_CHANNELS chan)
-{
+void KPRDModuleDevice::vydat_kprd(OLS2_CHANNELS chan) {
 	kpi_group.set_channels(chan);
 	add_channels(ant_group);
 	set_channels(ant_group);
 }
-void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int start_power, bool incr)
-{
+
+boost::shared_ptr<OLSModuleDevice> KPRDModuleDevice::ols() {
+	return wanted_device<OLSModuleDevice>("ОЛС");
+}
+
+void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int start_power, bool incr) {
 	int power_step = incr?1:-1;
 	cur_kprd_power = start_power;
 	CHAN_LIST chan_list;
@@ -150,12 +149,9 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 			int first_atten = 45;
 			int second_atten=0;
 			if (cur_kprd_power<45)
-			{
 				first_atten = cur_kprd_power;
-			}else
-			{
+			else
 				second_atten = cur_kprd_power - 45;
-			}
 			form_list_one_num(first_atten, ATTEN_1_1, ATTEN_1_32, chan_list);
 			form_list_one_num(second_atten, ATTEN_2_1, ATTEN_2_32, chan_list);
 		}
@@ -168,10 +164,9 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	const int kpi_n = 2244;//начало кпи последовательности
 
 	int pause_n = kpi_n - kpi.pause_cycles*kpi.duty;
-	int n=pause_n;
+	int n = pause_n;
 
-	for (; n<kpi_n; n+=kpi.duty)
-	{
+	for (; n<kpi_n; n+=kpi.duty) {
 		kpi_group.set_channels(KPI_P, n-pause_n);
 		kpi_din_group.add_channels_mask(kpi_group.get_data()[n-pause_n]&kpi_group.get_mask()[0], n);
 	} 
@@ -179,10 +174,8 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	n=kpi_n;
 	kpi_group.clear_channels();
 
-	for (int i=0; i<16; i++)
-	{
-		for (int j=0; j<8; j++)
-		{
+	for (int i=0; i<16; i++) {
+		for (int j=0; j<8; j++) {
 			CHAN_LIST chan_list;
 			std::bitset<8> val = (kpi_arr[i]);
 			chan_list.push_back(make_isk(val[j], i, j));
@@ -197,21 +190,17 @@ void KPRDModuleDevice::form_kpi_din_channels(unsigned char kpi_arr[16], int star
 	}
 }
 
-void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
-{
+void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16]) {
 	kpi_group.clear_channels();
 	kpi_group.set_periods(kpi_length[kpi.len]+(kpi.pause_cycles*kpi.duty));
-	for (int ii = 0; ii<kpi.pause_cycles; ii++)
-	{
+	for (int ii = 0; ii<kpi.pause_cycles; ii++) {
 		kpi_group.set_channels(KPI_P, kpi.duty*ii);
 		add_channels(kpi_group, kpi.duty*ii);
 	}
 	int n=kpi.pause_cycles*kpi.duty;
-	for (int i=0; i<16; i++)
-	{
+	for (int i=0; i<16; i++) {
 		std::bitset<8> val = (kpi_arr[i]);
-		for (int j=0; j<8; j++)
-		{
+		for (int j=0; j<8; j++) {
 			kpi_group.set_channels(make_isk(val[j], i, j), n);
 			add_channels(kpi_group, n);
 			n++;
@@ -221,12 +210,11 @@ void KPRDModuleDevice::form_kpi_channels(unsigned char kpi_arr[16])
 		}
 	}
 }
-void KPRDModuleDevice::form_freq_chan_groups(int code_0, int code_1, int code_p)
-{
+
+void KPRDModuleDevice::form_freq_chan_groups(int code_0, int code_1, int code_p) {
 	int n = 0;
 	// FIXME: Oleg: magic -> static const 
-	for (int i=0; i<26; i++)
-	{
+	for (int i=0; i<26; i++) {
 		CHAN_LIST chan_list;
 		//коды частот передаются вместе. здесь сборка пакета
 		if(code_0 & (1 << (25-i)))
@@ -260,38 +248,32 @@ void KPRDModuleDevice::form_freq_chan_groups(int code_0, int code_1, int code_p)
 	set_channels(freq_group);
 	freq_group.set_channels(QList<int>() << FREQ_P_ENABLE << FREQ_0_ENABLE << FREQ_1_ENABLE);
 }
-void KPRDModuleDevice::throw_error(int stat)
-{
+
+void KPRDModuleDevice::throw_error(int stat) {
 	if (stat)
 		format_message("Ошибка ОЛС КПРД 0x%X (%s)", stat);
 }
 
-float KPRDModuleDevice::get_input_freq()
-{
+float KPRDModuleDevice::get_input_freq() {
 	return ols()->get_ols_freq();
 }
 
-
-void KPRDModuleDevice::set_kprd_freq(int code_0, int code_1, int code_p)
-{
+void KPRDModuleDevice::set_kprd_freq(int code_0, int code_1, int code_p) {
 	float _freq = get_input_freq();
 	set_input_freq(LIT*1e-6f);
 	form_freq_chan_groups(code_0, code_1, code_p);
 	set_input_freq(_freq);
 }
-void KPRDModuleDevice::set_kprd_power(int _power)
-{
+
+void KPRDModuleDevice::set_kprd_power(int _power) {
 	CHAN_LIST chan_list;
 	// FIXME: Oleg: magic -> static const 
 	int first_atten = 45; //было = 60
 	int second_atten=0;
 	if (_power<45) //было < 60
-	{
 		first_atten = _power;
-	}else
-	{
+	else
 		second_atten = _power - 45; //было - 60
-	}
 	form_list_one_num(first_atten, ATTEN_1_1, ATTEN_1_32, chan_list);
 	form_list_one_num(second_atten, ATTEN_2_1, ATTEN_2_32, chan_list);
 	power_group.set_channels(chan_list);
@@ -299,24 +281,22 @@ void KPRDModuleDevice::set_kprd_power(int _power)
 	set_channels(power_group);
 	cur_kprd_power = _power;
 }
-void KPRDModuleDevice::vch_sync(QString com_chan_mnem)
-{
+
+void KPRDModuleDevice::vch_sync(QString com_chan_mnem) {
 	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:2;
 	CreateSync(kpi.schzk, kpi.pr, kpi.nkp, kpi.nkl, kpi.nvs, kpi.sync);
 	vch_message(kpi.sync);
 	kpi.nvs++;
 }
 
-void KPRDModuleDevice::vch_sync_new(QString com_chan_mnem)
-{
+void KPRDModuleDevice::vch_sync_new(QString com_chan_mnem) {
 	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:2;
 	CreateSync_new(kpi.schzk, kpi.pr, kpi.nkp, kpi.nkl, kpi.nvs, kpi.sync);
 	vch_message(kpi.sync);
 	kpi.nvs++;
 }
 
-void KPRDModuleDevice::vch_autosync(QString com_chan_mnem, int k)
-{
+void KPRDModuleDevice::vch_autosync(QString com_chan_mnem, int k) {
 	int res = 0;
 	kpi.pr =  (!com_chan_mnem.compare("ПК1"))?0:2;
 	if((res = AutoSync(kpi.pr,kpi.nkp, kpi.nkl, kpi.nvs, k)) != 5)
@@ -326,23 +306,25 @@ void KPRDModuleDevice::vch_autosync(QString com_chan_mnem, int k)
 	kpi.nvs++;
 }
 
-int KPRDModuleDevice::sravnit_kpi_rez(QString word, QString str)
-{
+int KPRDModuleDevice::sravnit_kpi_rez(QString word, QString str) {
 	bitset<16> b_word(word.toStdString());
 	bitset<16> b_str(str.toStdString());
 	int count = 0;
-	for (int i = 0; i < b_word.size(); i++)
-	{
+	for (int i = 0; i < b_word.size(); i++) 
 		if (!(b_word.at(i) && b_str.at(i)))
-		{
 			count++;
-		}
-	}
 	return count;
 }
 
-void KPRDModuleDevice::vch_message(unsigned char* msg)
-{
+void KPRDModuleDevice::set_kpi_device_kprd(bool _kprd) {
+	kpi_device_kprd = _kprd;
+}
+
+bool KPRDModuleDevice::get_kpi_device_kprd() {
+	return kpi_device_kprd;
+}
+
+void KPRDModuleDevice::vch_message(unsigned char* msg) {
 	unsigned int* msg_int = (unsigned int*)msg;
 	QString tmp_str = "0x";
 	for (int i = 3; i>= 0; --i)
@@ -358,13 +340,11 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 #ifdef MBK02_SERVER
 
 	MBK02ModuleDevice* mbk = (*SMBK02Module::Instance());
-	int periods_to_receive = 50000;
+	int periods_to_receive = 300000;
 	mbk->start_register(periods_to_receive);
 #endif
 	if (kpi_device_kprd)
-	{
 		set_channels(kpi_group);
-	}
 	else
 		SCHWARZModule::Instance().send_kpi(msg);
 #ifdef MBK02_SERVER
@@ -377,36 +357,21 @@ void KPRDModuleDevice::vch_message(unsigned char* msg)
 	int tmp_res = 0;
 	QString tmp_word = mbk->get_word();
 	SSignalClass::Instance().toProtocol(QString("Приняты данные: %1").arg(tmp_word));
-	if (tmp_n > 128)
-	{
+	if (tmp_n > 128) {
 		tmp_res = tmp_n - 128;
-		
 		SSignalClass::Instance().toProtocol(QString("Лишние импульсы: %1").arg(tmp_res));
-		
-		//throw std::exception(QString("Лишние импульсы: %1").arg(tmp_n).toStdString().c_str());
-	}
-	else if (tmp_n < 128)
-	{
+	} else if (tmp_n < 128) {
 		tmp_res = 128 - tmp_n;
-		
 		SSignalClass::Instance().toProtocol(QString("Не хватает импульсов: %1").arg(tmp_res));
-		
-		//throw std::exception(QString("Нехватает импульсов: %1").arg(tmp_n).toStdString().c_str());
-	}
-	else if (mbk->get_word().compare(tmp_str))
-	{
+	} else if (mbk->get_word().compare(tmp_str)) {
 		tmp_res = sravnit_kpi_rez(mbk->get_word(), tmp_str);
-		
 		SSignalClass::Instance().toProtocol(QString("Принятые данные не совпали на %1").arg(tmp_res));
-		
-		//throw std::exception(QString("Принятые данные не совпали %1").arg(sravnit_kpi_rez(mbk->get_word(), tmp_str)).toStdString().c_str());
 	}
 	count_nesovpad = tmp_res;
 #endif
 }
 
-void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
-{
+void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout) {
 	unsigned int* msg_int = (unsigned int*)msg;
 	QString tmp_str = "0x";
 	for (int i = 3; i>= 0; --i)
@@ -417,7 +382,6 @@ void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
 #endif
 
 	kpi.nvs++;
-
 	SSignalClass::Instance().toProtocol("Данные для выдачи на ОЛС: " + tmp_str);
 	form_kpi_channels(msg);
 	int tmp_cycles = ((double)timeout)/cur_ols_freq/256.0;
@@ -425,15 +389,13 @@ void KPRDModuleDevice::vch_message_timer(unsigned char* msg, int timeout)
 	kpi_group.set_channels(KPI_P);
 }
 
-void KPRDModuleDevice::vch_message_tech(int CHISLO, int Tz, QString SIMV, int Tv)
-{
+void KPRDModuleDevice::vch_message_tech(int CHISLO, int Tz, QString SIMV, int Tv) {
 	kpi_tech_group.clear_channels();
 	int tmp_pause_length = Tz/cur_ols_freq-1;
 	int tmp_symb_length = tmp_pause_length+CHISLO+2;
 	int tmp_cycles = Tv/cur_ols_freq/tmp_symb_length;
 	kpi_tech_group.set_periods(tmp_symb_length);
-	for (int i = 0; i < SIMV.size(); i++)
-	{
+	for (int i = 0; i < SIMV.size(); i++) {
 		for (int j = 0; j < tmp_pause_length; j++)
 			kpi_tech_group.set_channels(KPI_P, i*tmp_symb_length+j);
 		if (SIMV.at(i) == QChar('0'))
@@ -445,8 +407,7 @@ void KPRDModuleDevice::vch_message_tech(int CHISLO, int Tz, QString SIMV, int Tv
 	set_channels(kpi_tech_group, tmp_cycles);
 }
 
-void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si)
-{
+void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si) {
 	CreateZKPI((BYTE*)&_word, 1, 0, 0, kpi.nk, kpi.sync);
 	if(_si)
 		FirstZKPI(kpi.sync);
@@ -454,8 +415,8 @@ void KPRDModuleDevice::vch_kpi1(unsigned int _word, bool _si)
 	kpi.nk++;
 	vch_message(kpi.sync);
 }
-void KPRDModuleDevice::vch_kpi2(unsigned int _word, int mkpi2, bool _si)
-{
+
+void KPRDModuleDevice::vch_kpi2(unsigned int _word, int mkpi2, bool _si) {
 	CreateZKPI((BYTE*)&_word, 3, 0, mkpi2, kpi.nk, kpi.sync);
 	if(_si)
 		FirstZKPI(kpi.sync);
@@ -463,20 +424,16 @@ void KPRDModuleDevice::vch_kpi2(unsigned int _word, int mkpi2, bool _si)
 	vch_message(kpi.sync);
 }
 
-void KPRDModuleDevice::vch_rkn(unsigned int _word)
-{
+void KPRDModuleDevice::vch_rkn(unsigned int _word) {
 	CreateZKPI((BYTE*)&_word, 3, 1, 0, kpi.nk, kpi.sync);
 	kpi.nk++;
 	vch_message(kpi.sync);
 }
 
-void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
-{
-	// FIXME: Oleg: magic -> static const 
+void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2) {
 	if (_incr && (cur_kprd_power > (110-25)))
 		throw std::exception("Недостаточный запас до границы диапазона");
 
-	// FIXME: Oleg: magic -> static const 
 	if ((!_incr) && (cur_kprd_power < 25))
 		throw std::exception("Недостаточный запас до границы диапазона");
 
@@ -487,14 +444,10 @@ void KPRDModuleDevice::vch_kpi2_din(bool _incr, unsigned int _word, int mkpi2)
 	kpi_group.set_channels(KPI_P);
 }
 
-
-void KPRDModuleDevice::vch_kpi_din(bool _incr, int _kprd)
-{
-	// FIXME: Oleg: magic -> static const 
+void KPRDModuleDevice::vch_kpi_din(bool _incr, int _kprd) {
 	if (_incr && (cur_kprd_power < 40))
 		throw std::exception(QString("Недостаточный запас до границы диапазона. Выдана мощность %1 (больше -40)").arg(QString::number(cur_kprd_power)).toLatin1());
 
-	// FIXME: Oleg: magic -> static const 
 	if ((!_incr) && (cur_kprd_power > 50))
 		throw std::exception(QString("Недостаточный запас до границы диапазона. Выдана мощность %1 (меньше -50)").arg(QString::number(cur_kprd_power)).toLatin1());
 
@@ -506,7 +459,6 @@ void KPRDModuleDevice::vch_kpi_din(bool _incr, int _kprd)
 	kpi_group.clear_channels();
 	kpi_group.set_channels(CHAN_LIST() << KPI_P);
 	kpi_din_group.set_periods(5001);
-	// FIXME: Oleg: magic -> static const 
 	for (int k = 0; k < 5001; k++)//циклограмма мощности
 	{
 		kpi_group.clear_channels();
@@ -523,13 +475,9 @@ void KPRDModuleDevice::vch_kpi_din(bool _incr, int _kprd)
 			int first_atten = 45;
 			int second_atten = 0;
 			if (cur_kprd_power<45)
-			{
 				first_atten = cur_kprd_power;
-			}
 			else
-			{
 				second_atten = cur_kprd_power - 45;
-			}
 			form_list_one_num(first_atten, ATTEN_1_1, ATTEN_1_32, chan_list);
 			form_list_one_num(second_atten, ATTEN_2_1, ATTEN_2_32, chan_list);
 		}
@@ -552,8 +500,7 @@ void KPRDModuleDevice::vch_kpi_din(bool _incr, int _kprd)
 
 ///////////////////////////////////////////////////////////////
 
-void KPRDModuleDevice::vch_kpi1_new(unsigned int _word, QString vid)
-{
+void KPRDModuleDevice::vch_kpi1_new(unsigned int _word, QString vid) {
 	QMap<QString, int>::iterator itr = kpi_type_code.find(vid);
 	if (itr == kpi_type_code.end())
 		throw std::exception("Неизвестный тип КПИ1");
@@ -561,8 +508,8 @@ void KPRDModuleDevice::vch_kpi1_new(unsigned int _word, QString vid)
 	kpi.nk++;
 	vch_message(kpi.sync);
 }
-void KPRDModuleDevice::vch_kpi2_new(unsigned int _word, int mkpi2, bool _si)
-{
+
+void KPRDModuleDevice::vch_kpi2_new(unsigned int _word, int mkpi2, bool _si) {
 	int code = KPI2_IS;
 	if (mkpi2==1)
 		code = KPI2_KS;
@@ -571,8 +518,7 @@ void KPRDModuleDevice::vch_kpi2_new(unsigned int _word, int mkpi2, bool _si)
 	vch_message(kpi.sync);
 }
 
-void KPRDModuleDevice::vch_rkn_new(unsigned int _word, int rkn_type)
-{
+void KPRDModuleDevice::vch_rkn_new(unsigned int _word, int rkn_type) {
 	int code = RKN1;
 	if (rkn_type==1)
 		code = RKN2;
@@ -581,9 +527,7 @@ void KPRDModuleDevice::vch_rkn_new(unsigned int _word, int rkn_type)
 	vch_message(kpi.sync);
 }
 
-void KPRDModuleDevice::vch_kpi2_din_new(bool _incr, unsigned int _word, int mkpi2)
-{
-	// FIXME: Oleg: move to separate method
+void KPRDModuleDevice::vch_kpi2_din_new(bool _incr, unsigned int _word, int mkpi2) {
 	if (_incr && (cur_kprd_power > (110-25)))
 		throw std::exception("Недостаточный запас до границы диапазона");
 
@@ -599,12 +543,9 @@ void KPRDModuleDevice::vch_kpi2_din_new(bool _incr, unsigned int _word, int mkpi
 	kpi_group.set_channels(KPI_P);
 }
 
-
 //////////////////////////////////////////////////////////////
 
-void KPRDModuleDevice::add_channels(Chan_group& _group, int n)
-{
-	// FIXME: Oleg: закешировать результаты вызова функций
+void KPRDModuleDevice::add_channels(Chan_group& _group, int n) {
 	_group.set_channels_mask(_group.get_data()[n]&_group.get_mask()[n], n);
 	_group.add_channels_mask(power_group.get_data()[0]&power_group.get_mask()[0], n);
 	_group.add_channels_mask(ant_group.get_data()[0]&ant_group.get_mask()[0], n);
@@ -614,26 +555,20 @@ void KPRDModuleDevice::add_channels(Chan_group& _group, int n)
 		_group.add_channels_mask(freq_group.get_data()[0]&freq_group.get_mask()[0], n);
 }
 
-bool KPRDModuleDevice::toggle_ant(const CHAN_LIST& channels)
-{
+bool KPRDModuleDevice::toggle_ant(const CHAN_LIST& channels) {
 	ant_group.set_channels(channels);
 	add_channels(ant_group);
 	set_channels(ant_group);
-
 	return true;
 }
 
-void KPRDModuleDevice::form_list_one_num(int num, int start_chan, int stop_chan, CHAN_LIST& chan_list)
-{
+void KPRDModuleDevice::form_list_one_num(int num, int start_chan, int stop_chan, CHAN_LIST& chan_list) {
 	int st_chan = start_chan; 
 	for (int i = 0; i <= stop_chan - st_chan; i++)
-	{
 		if(num & (1 << i))
 			chan_list.push_back(OLS2_CHANNELS(i+st_chan));
-	}
 }
 
-OLS2_CHANNELS KPRDModuleDevice::make_isk(bool val, int byte_num, int bit_num) const
-{
+OLS2_CHANNELS KPRDModuleDevice::make_isk(bool val, int byte_num, int bit_num) const {
 	return (val ^ ((byte_num*8 + bit_num) == kpi.nr)) ? KPI_1 : KPI_0;
 }
