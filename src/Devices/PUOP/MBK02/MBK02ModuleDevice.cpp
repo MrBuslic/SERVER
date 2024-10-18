@@ -225,6 +225,8 @@ void MBK02ModuleDevice::start_register(uint periods_count) {
 void MBK02ModuleDevice::stop_register(uint expected_periods) {
 	int received_periods = ols()->get_count();
 
+	SSignalClass::Instance().toProtocol(QString("Считано периодов: %1, ожидалось периодов %2").arg(received_periods).arg(expected_periods));
+
 	if (expected_periods > received_periods)
 		throw std::exception("Принято недостаточно периодов");
 
