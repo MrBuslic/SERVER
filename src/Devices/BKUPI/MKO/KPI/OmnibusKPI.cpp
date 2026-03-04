@@ -1,5 +1,5 @@
 #include "OmnibusKPI.h"
-#if _MSC_VER > 1800
+#ifndef MBK02_SERVER
 
 #include "BaseListeners.hpp"
 #include "KPIListeners.hpp"
@@ -20,7 +20,7 @@ OmnibusKPI::OmnibusKPI()
 
 void OmnibusKPI::clearMsgsKpi()
 {
-#if _MSC_VER > 1800
+#ifndef MBK02_SERVER
 	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
@@ -36,7 +36,7 @@ void OmnibusKPI::clearMsgsKpi()
 }
 bool OmnibusKPI::waitKPI(int timeout)
 {
-#if _MSC_VER > 1800
+#ifndef MBK02_SERVER
 	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");
@@ -48,7 +48,7 @@ bool OmnibusKPI::waitKPI(int timeout)
 
 void OmnibusKPI::setNoWaitListener(int timeout)
 {
-#if _MSC_VER > 1800
+#ifndef MBK02_SERVER
 	OMNI_Abonent* abonent = omnibus_handler->getDefaultAbonent((**omnibus_handler)->getSourceChannel());
 	if(!abonent)
 		throw std::exception("Не настроен режим ОУ МКПА");

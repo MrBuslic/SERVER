@@ -311,7 +311,7 @@ int KPRDModuleDevice::sravnit_kpi_rez(QString word, QString str) {
 	bitset<16> b_str(str.toStdString());
 	int count = 0;
 	for (int i = 0; i < b_word.size(); i++) 
-		if (!(b_word.at(i) && b_str.at(i)))
+		if (!(b_word[i] && b_str[i]))
 			count++;
 	return count;
 }

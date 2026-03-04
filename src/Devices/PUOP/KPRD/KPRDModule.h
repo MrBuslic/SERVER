@@ -27,7 +27,7 @@ public:
 	KPRDModule(KPRDModule const&) = delete;
 	KPRDModule& operator= (KPRDModule const&) = delete;
 	bool getRezh();
-#if _MSC_VER > 1800
+#ifndef MBK02_SERVER
 	/**
 	*	\brief Передача указателя на OMNIBUSModule
 	*	\param omni - указатель на OMNIBUSModule

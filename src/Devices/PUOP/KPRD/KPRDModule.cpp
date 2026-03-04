@@ -334,7 +334,7 @@ KPI_SYNC_CODE KPRDModule::getKPI_SYNC_code(const QString& SOM) const
 	return *itr;
 }
 
-#if _MSC_VER > 1800
+#ifndef MBK02_SERVER
 void KPRDModule::setTransport(OMNIBUSModule* omni)
 {
 	omnibusKPI = boost::shared_ptr<OmnibusKPI>(new OmnibusKPI(omni));

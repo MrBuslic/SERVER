@@ -126,6 +126,7 @@ void OLSModuleDevice::throw_error(int stat) {
 	}
 }
 
+//Ожидание готовности устройства формирования к запуску
 void OLSModuleDevice::wait_ready() {
 	int n =0;
 	while (1) {
@@ -141,6 +142,7 @@ void OLSModuleDevice::wait_ready() {
 	}
 }
 
+//Ожидание готовности устройства регистрации к запуску
 void OLSModuleDevice::wait_ready_reg() {
 	int n =0;
 	while (1) {
@@ -189,13 +191,16 @@ void OLSModuleDevice::wait_received(int count) {
 
 void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag, int _cycles) {
 	int stat;
-
+	//Получаем число периодов формирования
 	ViUInt32 periods_form[1];
 	int tmp_periods = chan_group.get_periods();
 	periods_form[0] = tmp_periods;
+	//Задаем число циклов формирования
 	ViUInt32 cycles_form[1]={_cycles};
+	//Задаем маску по умолчанию
 	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
 	std::fill(tmp_mask.get(), tmp_mask.get()+tmp_periods, mask);
+	//Выводим отладочную информацию
 	ErrorLog::Instance().writeln("=============================================================");
 	ErrorLog::Instance().writeln("ols output");
 	ErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
@@ -211,9 +216,79 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 			ErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) +(mask_flag?(" " +QString::number(chan_group.get_mask()[i], 16)):""));
 
 	ErrorLog::Instance().writeln("=============================================================");
+	//Для формирования задаем число пакетов (1), число периодов и число циклов
+	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);
+	throw_error(stat);
+	//Записываем данные для формирования и маску
+	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask_flag?chan_group.get_mask():tmp_mask.get()));
+	throw_error(stat);
+	//Задаем режим формирования: однократный, бесконечный/непрерывный отключен, пошаговый отключен
+	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0);
+	throw_error(stat);
+	//Предварительный запуск устройства формирования
+	stat = unols_trigger(handler, GENERATOR); //подготовка
+	throw_error(stat);
+	//Ждем готовности устройства формирования к запуску
+	wait_ready();
+	sent = false;
+
+	//Если обмен с МБК02
+	if (mode == MBK) {
+		//Задаем число периодов для регистарации
+		ViUInt32 periods_reg;
+		int tmp_periods = chan_group.get_periods();
+		periods_reg = 100;
+		//Задаем число циклов для регистрации
+		ViUInt32 cycles_reg = 1;
+		//Задаем число пакетов(1), периодов и циклов для регистрации
+		stat = unols_config_mode(handler, REGISTER, 1, &periods_reg, &cycles_reg);//форм 100пакетов 1период 1цикл
+		throw_error(stat);
+		//Предварительный запуск устройства регистрации
+		stat = unols_trigger(handler, REGISTER); //подготовка
+		throw_error(stat);
+		//Ждем готовности устройства регистрации к запуску
+		wait_ready_reg();
+		//Запуск формирования сигналов (и регистрации для синхронного режима)
+		stat = unols_trigger_imm(handler, REGISTER); //запуск
+		throw_error(stat);
+		//Если обмен с любым другим блоком
+	} else {
+		//Запуск формирования сигналов (и регистрации для синхронного режима)
+		stat = unols_trigger_imm(handler, GENERATOR); //запуск
+		throw_error(stat);
+	}
+
+	//Ожидаем завершения формирования сигналов
+	wait_sended(_cycles);
+}
+
+/*void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag, int _cycles) {
+	int stat;
+
+	ViUInt32 periods_form[1];
+	int tmp_periods = chan_group.get_periods();
+	periods_form[0] = tmp_periods;
+	ViUInt32 cycles_form[1] = { _cycles };
+	boost::shared_array<VERY_LONG> tmp_mask(new VERY_LONG[tmp_periods]);
+	std::fill(tmp_mask.get(), tmp_mask.get() + tmp_periods, mask);
+	ErrorLog::Instance().writeln("=============================================================");
+	ErrorLog::Instance().writeln("ols output");
+	ErrorLog::Instance().writeln(QString("%1 periods").arg(tmp_periods));
+	SSignalClass::Instance().toLog(QString("%1 периодов записано в ОЛС").arg(tmp_periods));
+	if (tmp_periods < 100) {
+		SSignalClass::Instance().toLog("=======================Передано========================");
+		for (int i = 0; i< tmp_periods; i++)
+			SSignalClass::Instance().toLog(QString("данные 0x%1 маска 0x%2").arg(chan_group.get_data()[i], 32, 16, QChar('0')).arg(mask_flag ? (chan_group.get_mask()[i]) : (tmp_mask.get()[i]), 32, 16, QChar('0')));
+		SSignalClass::Instance().toLog("=============================================================");
+	}
+	if (tmp_periods < 100)
+		for (int i = 0; i< tmp_periods; i++)
+			ErrorLog::Instance().writeln(QString::number(chan_group.get_data()[i], 16) + (mask_flag ? (" " + QString::number(chan_group.get_mask()[i], 16)) : ""));
+
+	ErrorLog::Instance().writeln("=============================================================");
 	stat = unols_config_mode(handler, GENERATOR, 1, periods_form, cycles_form);//форм 1пакет 1период 1цикл
 	throw_error(stat);
-	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask_flag?chan_group.get_mask():tmp_mask.get()));//формирование tmp_periods периодов без смещения
+	stat = unols_write_dataKF(handler, tmp_periods, 0, (void*)(chan_group.get_data()), (void*)(mask_flag ? chan_group.get_mask() : tmp_mask.get()));//формирование tmp_periods периодов без смещения
 	throw_error(stat);
 	stat = unols_set_mode(handler, GENERATOR, 1, 0, 0); //формирование однократный НЕбесконечный
 	throw_error(stat);
@@ -226,7 +301,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	if (mode == MBK) {
 		ViUInt32 periods_reg;
 		int tmp_periods = chan_group.get_periods();
-		periods_reg = 100;
+		periods_reg = 100000;
 		ViUInt32 cycles_reg = 1;
 
 		stat = unols_config_mode(handler, REGISTER, 1, &periods_reg, &cycles_reg);//форм 100пакетов 1период 1цикл
@@ -249,7 +324,7 @@ void OLSModuleDevice::set_channels(const Chan_group& chan_group, bool mask_flag,
 	throw_error(stat);
 
 	wait_sended(_cycles);
-}
+}*/
 
 void OLSModuleDevice::set_channel(int _chan, int _value) {
 	Chan_group chan_group(_chan, _chan, 1, true);
@@ -352,7 +427,54 @@ void OLSModuleDevice::gsch_init() {
 	throw_error(stat);
 }
 
+//Инициализация ОЛС для работы с МБК02
 void OLSModuleDevice::mbk02_init(float _freq) {
+	SSignalClass::Instance().toProtocol(QString("Частота заданная извне %1").arg(_freq));
+	//Установка частоты работы формирования и регистрации ОЛС
+	int stat = unols_synhro_gener(handler, REGISTER|GENERATOR, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_AUTO, 1.25e-6); //регистрация внешний фронт авто ...
+	SSignalClass::Instance().toProtocol(QString("Установленная частота %1").arg(1.25e-6));
+	throw_error(stat);
+
+	freq = _freq;
+	mode = MBK;
+//	set_ols_freq(_freq);
+
+	//Устанавливаем программный запуск
+	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0);
+	throw_error(stat);
+
+	//Устанавливаем программный останов
+	stat = unols_synhro_stop(handler, REGISTER | GENERATOR, 0); //оба не код
+	throw_error(stat);
+
+	//Синхронная работа чтения и записи
+	stat = unols_set_synhro_mode(handler, UNOLS_MODE_SYNCH);
+	throw_error(stat);
+
+	//Установка режима работы ОЛС: однократный, непрерывный/бесконечный отключен, пошаговый отключен
+	stat = unols_set_mode(handler, REGISTER|GENERATOR, 1, 0, 0);
+	throw_error(stat);
+
+	//Настройка состояния каналов
+	ViUInt32 reg_mask[2] = {0x0FFFFFFF,0x0FFFFFFF}; //Задаем каналы регистрации
+	ViUInt32 form_mask[2] = {0xFE1FFFFF,0xFE1FFFFF}; //Задаем каналы формирования
+	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF}; //Задаем маски установок каналов регистрации/формирования
+	//Включаем/отключаем каналы регистрации
+	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);
+	throw_error(stat);
+	//Включаем/отключаем каналы формирования
+	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,0);
+	throw_error(stat);
+	//Задаем уровни формирования сигналов
+	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
+	stat = unols_config_Uout(handler,u);
+	throw_error(stat);
+	//Задаем процедуру обработки событий ОЛС: разрешены прерывания для всех событий устройства регистрации: 0x1F, разрешены прерывания всех событий устройства формирования: 0xF
+	stat = unols_config_handler(handler, &myOLSCallback_MBK, 0x1F, 0xF, 3);
+	throw_error(stat);
+}
+
+/*void OLSModuleDevice::mbk02_init(float _freq) {
 	int stat = unols_synhro_gener(handler, REGISTER, UNOLS_INT_GEN, UNOLS_FRONT, UNOLS_DI_AUTO, 1.25e-6); //регистрация внешний фронт авто ...
 	throw_error(stat);
 
@@ -360,34 +482,34 @@ void OLSModuleDevice::mbk02_init(float _freq) {
 	mode = MBK;
 	set_ols_freq(_freq);
 
-	stat = unols_synhro_trigger(handler, REGISTER|GENERATOR, 0); // оба программный
+	stat = unols_synhro_trigger(handler, REGISTER | GENERATOR, 0); // оба программный
 	throw_error(stat);
 
 	stat = unols_set_synhro_mode(handler, UNOLS_MODE_ASYNCH);
 	throw_error(stat);
 
-	stat = unols_synhro_stop(handler, REGISTER|GENERATOR, 0); //оба не код
+	stat = unols_synhro_stop(handler, REGISTER | GENERATOR, 0); //оба не код
 	throw_error(stat);
 
-	stat = unols_set_mode(handler, REGISTER|GENERATOR, 1, 0, 0); //формирование однократный +бесконечный
+	stat = unols_set_mode(handler, REGISTER | GENERATOR, 1, 0, 0); //формирование однократный +бесконечный
 	throw_error(stat);
 
-	ViUInt32 reg_mask[2] = {0x0FFFFFFF,0x0FFFFFFF};
-	ViUInt32 form_mask[2] = {0xFE1FFFFF,0xFE1FFFFF};
-	ViUInt32 both_mask[2] = {0xFFFFFFFF,0xFFFFFFFF};
-	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask,0);//регистрация ... после форм-я - тек сост
+	ViUInt32 reg_mask[2] = { 0x0FFFFFFF,0x0FFFFFFF };
+	ViUInt32 form_mask[2] = { 0xFE1FFFFF,0xFE1FFFFF };
+	ViUInt32 both_mask[2] = { 0xFFFFFFFF,0xFFFFFFFF };
+	stat = unols_config_channel(handler, REGISTER, reg_mask, both_mask, 0);//регистрация ... после форм-я - тек сост
 	throw_error(stat);
 
-	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask,0);//формирование ... после форм-я - тек сост
+	stat = unols_config_channel(handler, GENERATOR, form_mask, both_mask, 0);//формирование ... после форм-я - тек сост
 	throw_error(stat);
 
-	ViReal64 u[4] = {5.0,5.0,5.0,5.0};
-	stat = unols_config_Uout(handler,u);
+	ViReal64 u[4] = { 5.0,5.0,5.0,5.0 };
+	stat = unols_config_Uout(handler, u);
 	throw_error(stat);
 
 	stat = unols_config_handler(handler, &myOLSCallback_MBK, 0x1F, 0xF, 3);
 	throw_error(stat);
-}
+}*/
 
 float OLSModuleDevice::set_ols_freq(float _freq) {
 	int stat = 0;
